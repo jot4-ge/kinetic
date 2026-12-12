@@ -29,10 +29,10 @@ const viteConfig = defineConfig({
         // "hoje" no desktop) — travar em portrait bloquearia esse layout em
         // tablets/foldables landscape. Sem trava: o SO/usuário decide.
         orientation: 'any',
-        // Negro (brand §4.2) — combina com a Splash (sempre escura,
+        // Negro (brand §4.2, ADR-0020) — combina com a Splash (sempre escura,
         // independente do tema) e com o wordmark sobre fundo negro.
-        background_color: '#0A0806',
-        theme_color: '#0A0806',
+        background_color: '#07090C',
+        theme_color: '#07090C',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

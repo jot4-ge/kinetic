@@ -1,7 +1,11 @@
 /* ─── Kinetic design tokens ──────────────────────────────────────────────────
-   Fonte da verdade: docs/brand.md (ADR-0013). Só tokens + base — nenhum
+   Fonte da verdade: docs/brand.md v2 (ADR-0020). Só tokens + base — nenhum
    componente. O que não está no brand book é decisão pendente; não inventar
    valores aqui.
+
+   Fase 1 da remodelagem (ADR-0022): só as CORES (paletas Pedra e Negro) e os
+   tokens novos de cor/hero vieram de tokens-v2. Espaçamento, raios,
+   tipografia e @font-face seguem como estavam e mudam nas fases seguintes.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Cinzel/Inter auto-hospedadas (PWA offline-first: nada de dependência de
@@ -68,6 +72,10 @@
   /* Toque mínimo (brand §9) */
   --touch-target-min: 44px;
 
+  /* Hero (ADR-0020) — ainda sem consumidor; entra com o componente Hero */
+  --hero-altura: 324px;
+  --hero-altura-compacta: 128px;
+
   /* Safe area (PWA bottom nav) */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -76,64 +84,140 @@
      formulário). sucesso/aviso continuam pendentes (brand §10). */
 }
 
-/* ─── Paleta light — "Mármore Carrara" (brand §4.1) ──────────────────────── */
+/* ─── Paleta light — "Pedra" (ADR-0020; brand §4.1) ───────────────────────── */
+/* Valores vindos de tokens-v2 (gerado de tokens.json). Os nomes das variáveis
+   históricas (--bg, --text, --accent…) foram mantidos para as telas atuais;
+   --secondary, --pilar-*, --ouro-*, --sombra-cartao e --hero-* são novos e
+   ainda sem consumidor — entram nas fases seguintes (ADR-0022). */
 
 :root {
   color-scheme: light;
 
-  --bg:          #F5F3EE; /* Carrara */
-  --bg-elevated: #ECEAE3; /* Veio */
-  --text:        #2C2A25; /* Escrita */
-  --text-muted:  #7C7870; /* Suporte */
+  --bg:               #F1F3F3;
+  --bg-elevated:      #E4E8E9;
+  --text:             #1D2329;
+  --text-muted:       #505A63;
 
-  --accent:      #C9A84C; /* Ouro — único acento; nunca decorativo */
-  --accent-text: #A07C1A; /* Ouro profundo — texto dourado sobre fundos claros (WCAG AA) */
-  --on-accent:   #2C2A25; /* texto sobre botão ouro — nunca branco puro */
+  --accent:           #C9A84C;
+  --accent-text:      #6E5509;
+  --on-accent:        #14110A;
+  --secondary:        #285583;
 
-  --border-hairline: rgba(44, 42, 37, 0.12);
+  --pilar-refeicoes:  #C9A84C;
+  --pilar-treino:     #285583;
+  --pilar-agua:       #5E9BD4;
 
-  --feedback-erro: #93413D; /* vinho/bordô dessaturado — AA sobre Carrara */
+  --border-hairline:  rgba(29, 35, 41, 0.16);
+  --ouro-moldura:     rgba(110, 85, 9, 0.34);
+  --ouro-tint:        rgba(201, 168, 76, 0.20);
+  --ouro-grad-1:      #8F7326;
+  --ouro-grad-2:      #E3BF5E;
+  --sombra-cartao:    rgba(40, 50, 60, 0.13);
+  --feedback-erro:    #93413D;
+
+  --hero-fundo-1:     #E9EEEF;
+  --hero-fundo-2:     #CBD4D8;
+  --hero-veu:         #DCE3E6;
+  --hero-texto:       #1D2329;
+  --hero-texto-suave: #505A63;
+  --hero-eyebrow:     #6E5509;
+  --hero-veio-1:      #7A5F10;
+  --hero-veio-2:      #285583;
+  --hero-veio-3:      #7A5F10;
+  --hero-veio-fino:   #6E7B86;
+  --hero-logo:        #8F7326;
+  --hero-brilho-1:    #D4B04A;
+  --hero-brilho-2:    #6E9BCB;
+  --hero-brilho-3:    #E0B93C;
 }
 
-/* ─── Paleta dark — "Negro profundo" (brand §4.2) ────────────────────────── */
-/* Não é inversão do light: negro profundo com elementos emergindo da
-   escuridão. Blocos duplicados de propósito — o mesmo conjunto vale para a
+/* ─── Paleta dark — "Negro" (ADR-0020; brand §4.2) ───────────────────────── */
+/* Mesmo peso do claro; não é inversão: negro profundo com elementos emergindo
+   da escuridão. Blocos duplicados de propósito — o mesmo conjunto vale para a
    preferência do sistema e para o toggle manual via data-theme. */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --bg:          #0A0806; /* Negro — NÃO cinza escuro genérico */
-    --bg-elevated: #171411; /* Veio escuro */
-    --text:        #E8E5DE; /* Escrita clara */
-    --text-muted:  #8A867E; /* Suporte escuro */
+    --bg:               #07090C;
+    --bg-elevated:      #10151B;
+    --text:             #E9EDF1;
+    --text-muted:       #9AA3AD;
 
-    --accent:      #C9A84C; /* Ouro — idêntico ao light */
-    --accent-text: #C9A84C; /* sobre fundo negro o ouro já tem contraste */
-    --on-accent:   #2C2A25;
+    --accent:           #C9A84C;
+    --accent-text:      #C9A84C;
+    --on-accent:        #14110A;
+    --secondary:        #7FA8D8;
 
-    --border-hairline: rgba(232, 229, 222, 0.10);
+    --pilar-refeicoes:  #C9A84C;
+    --pilar-treino:     #7FA8D8;
+    --pilar-agua:       #B9D6F0;
 
-    --feedback-erro: #D68B85; /* vinho/bordô claro dessaturado — AA sobre Negro */
+    --border-hairline:  rgba(233, 237, 241, 0.13);
+    --ouro-moldura:     rgba(201, 168, 76, 0.30);
+    --ouro-tint:        rgba(201, 168, 76, 0.14);
+    --ouro-grad-1:      #8F7326;
+    --ouro-grad-2:      #E3BF5E;
+    --sombra-cartao:    rgba(0, 0, 0, 0.34);
+    --feedback-erro:    #D68B85;
+
+    --hero-fundo-1:     #0E141C;
+    --hero-fundo-2:     #070A0F;
+    --hero-veu:         #040609;
+    --hero-texto:       #EEF1F4;
+    --hero-texto-suave: #B9C2CC;
+    --hero-eyebrow:     #D9B957;
+    --hero-veio-1:      #C9A84C;
+    --hero-veio-2:      #7FA8D8;
+    --hero-veio-3:      #E3BF5E;
+    --hero-veio-fino:   #E8ECF0;
+    --hero-logo:        #C9A84C;
+    --hero-brilho-1:    #C9A84C;
+    --hero-brilho-2:    #7FA8D8;
+    --hero-brilho-3:    #E3BF5E;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg:          #0A0806;
-  --bg-elevated: #171411;
-  --text:        #E8E5DE;
-  --text-muted:  #8A867E;
+  --bg:               #07090C;
+  --bg-elevated:      #10151B;
+  --text:             #E9EDF1;
+  --text-muted:       #9AA3AD;
 
-  --accent:      #C9A84C;
-  --accent-text: #C9A84C;
-  --on-accent:   #2C2A25;
+  --accent:           #C9A84C;
+  --accent-text:      #C9A84C;
+  --on-accent:        #14110A;
+  --secondary:        #7FA8D8;
 
-  --border-hairline: rgba(232, 229, 222, 0.10);
+  --pilar-refeicoes:  #C9A84C;
+  --pilar-treino:     #7FA8D8;
+  --pilar-agua:       #B9D6F0;
 
-  --feedback-erro: #D68B85;
+  --border-hairline:  rgba(233, 237, 241, 0.13);
+  --ouro-moldura:     rgba(201, 168, 76, 0.30);
+  --ouro-tint:        rgba(201, 168, 76, 0.14);
+  --ouro-grad-1:      #8F7326;
+  --ouro-grad-2:      #E3BF5E;
+  --sombra-cartao:    rgba(0, 0, 0, 0.34);
+  --feedback-erro:    #D68B85;
+
+  --hero-fundo-1:     #0E141C;
+  --hero-fundo-2:     #070A0F;
+  --hero-veu:         #040609;
+  --hero-texto:       #EEF1F4;
+  --hero-texto-suave: #B9C2CC;
+  --hero-eyebrow:     #D9B957;
+  --hero-veio-1:      #C9A84C;
+  --hero-veio-2:      #7FA8D8;
+  --hero-veio-3:      #E3BF5E;
+  --hero-veio-fino:   #E8ECF0;
+  --hero-logo:        #C9A84C;
+  --hero-brilho-1:    #C9A84C;
+  --hero-brilho-2:    #7FA8D8;
+  --hero-brilho-3:    #E3BF5E;
 }
 
 /* ─── Base reset ─────────────────────────────────────────────────────────── */
