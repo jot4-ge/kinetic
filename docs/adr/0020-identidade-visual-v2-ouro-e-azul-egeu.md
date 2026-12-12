@@ -1,6 +1,6 @@
 # Identidade visual v2: ouro e azul egeu, claro e escuro com o mesmo peso, ornamento concentrado
 
-> Status: proposta, aguarda aprovação do dono do projeto. Substitui parcialmente [ADR-0013](0013-identidade-visual-kinetic.md) (paleta e regra de acento único) e [ADR-0016](0016-ornamentacao-expressiva-voz-contida.md) (vocabulário ornamental espalhado). O nome, o conceito de ordem e movimento, a tagline e a separação entre voz contida e visual expressivo continuam como decididos.
+> Status: aceita. Revisa parcialmente o [ADR-0013](0013-identidade-visual-kinetic.md) (paleta e regra de acento único) e o [ADR-0016](0016-ornamentacao-expressiva-voz-contida.md) (ornamentação concentrada; "dados sempre limpos" continua valendo). O nome, o conceito de ordem e movimento, a tagline e a separação entre voz contida e visual expressivo continuam como decididos.
 
 A identidade de [ADR-0013](0013-identidade-visual-kinetic.md) e a ornamentação generosa de [ADR-0016](0016-ornamentacao-expressiva-voz-contida.md) estão implementadas. A remodelagem de marca e de front muda três pontos, pelas razões abaixo: o ouro como única cor faz refeição, treino e água dividirem a mesma cor, o que enfraquece a leitura do dia; o dark mode era o tema principal e o claro, uma adaptação; e a ornamentação espalhada em vários cartões compete com telas de dados densos, apesar da linha "ornamento sobre dados é proibido" de ADR-0016.
 

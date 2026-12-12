@@ -1,6 +1,6 @@
 # Kinetic — Brand Book
 
-> Rascunho da versão 2, que substitui a versão baseada em [ADR-0013](adr/0013-identidade-visual-kinetic.md) e [ADR-0016](adr/0016-ornamentacao-expressiva-voz-contida.md), conforme a proposta de [ADR-0020](adr/0020-identidade-visual-v2-ouro-e-azul-egeu.md). Aguarda aprovação.
+> Versão 2 (aceita; implementação em fases, ver [ADR-0022](adr/0022-camada-ui-e-remodelagem-em-fases.md)), que revisa parcialmente o [ADR-0013](adr/0013-identidade-visual-kinetic.md) (paleta) e o [ADR-0016](adr/0016-ornamentacao-expressiva-voz-contida.md) (ornamentação concentrada; "dados sempre limpos" continua valendo), conforme o [ADR-0020](adr/0020-identidade-visual-v2-ouro-e-azul-egeu.md) (aceita).
 >
 > Documento de referência visual do projeto. Toda decisão de UI (cor, tipografia, espaçamento, imagem, componente) deriva daqui. Se algo não está definido aqui, é decisão pendente: pergunte antes de assumir. O Design System publicado traz os mesmos tokens e os componentes com pré-visualização.
 
