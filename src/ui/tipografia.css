@@ -1,0 +1,85 @@
+/* ─── Camada src/ui — classes de tipografia (ADR-0022, fase 2a) ──────────────
+   De tokens-v2, com prefixo .ui- para não colidir com as classes das telas.
+   O prefixo some ao fim da remodelagem (ver tokens.css). Depende de
+   tokens.css. A .ui-etiqueta (11px) é a única exceção ao piso de 12px, só com
+   texto curto em caixa alta (brand §5).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.ui-wordmark {
+  font-family: var(--ui-font-display);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.ui-titulo-hero {
+  font-family: var(--ui-font-display);
+  font-size: 38px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+.ui-titulo-tela {
+  font-family: var(--ui-font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ui-titulo-secao {
+  font-family: var(--ui-font-display);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.ui-corpo {
+  font-family: var(--ui-font-body);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.ui-corpo-ui {
+  font-family: var(--ui-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.ui-meta {
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.ui-dado {
+  font-family: var(--ui-font-data);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.ui-dado-destaque {
+  font-family: var(--ui-font-data);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 500;
+}
+
+.ui-etiqueta {
+  font-family: var(--ui-font-data);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.ui-dado, .ui-dado-destaque, .ui-etiqueta {
+  font-variant-numeric: tabular-nums;
+}

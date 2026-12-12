@@ -1,0 +1,53 @@
+/* ─── Camada src/ui — tokens que não são de cor (ADR-0022, fase 2a) ──────────
+   Fonte: tokens-v2 (ADR-0020; docs/brand.md). São os tokens dos componentes de
+   src/ui/; as telas atuais seguem nos de src/styles/theme.css.
+
+   Por que o prefixo --ui-: as duas escalas colidem em nome e divergem em valor.
+     espaçamento  --space-5/6/7:     24/32/48px hoje → 20/24/40px no v2
+     raios        --radius-sm/md/lg:  8/10/12px hoje → 10/14/20px no v2
+   Sobrescrever mudaria a aparência de telas ainda não remodeladas.
+
+   Migração: ao fim da remodelagem os nomes antigos saem e o prefixo some
+   (ADR-0022).
+
+   Cores seguem em theme.css. @font-face também (fontes em src/assets/fonts/).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-7: 40px;
+  --ui-space-8: 64px;
+
+  --ui-radius-sm: 10px;
+  --ui-radius-md: 14px;
+  --ui-radius-lg: 20px;
+  --ui-radius-xl: 28px;
+  --ui-radius-pill: 999px;
+
+  --ui-duration-fast: 150ms;
+  --ui-duration-base: 200ms;
+  --ui-duration-slow: 250ms;
+  --ui-ease: cubic-bezier(0.25, 0, 0.35, 1);
+
+  --ui-touch-target-min: 44px;
+
+  --ui-text-size-min-meta: 12px;
+  --ui-text-size-min-body: 14px;
+
+  --ui-font-display: "Cinzel", "Times New Roman", serif;
+  --ui-font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --ui-font-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-duration-fast: 0ms;
+    --ui-duration-base: 0ms;
+    --ui-duration-slow: 0ms;
+  }
+}
