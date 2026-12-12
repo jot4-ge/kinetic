@@ -17,10 +17,10 @@ export type PreferenciaTema = "sistema" | "light" | "dark"
 
 const STORAGE_KEY = "kinetic-tema"
 
-// Espelham --bg de theme.css (light "Carrara" / dark "Negro") — só para o
+// Espelham --bg de theme.css (light "Pedra" / dark "Negro") — só para o
 // meta theme-color; a fonte da verdade visual continua sendo o CSS.
-const BG_CLARO = "#F5F3EE"
-const BG_ESCURO = "#0A0806"
+const BG_CLARO = "#F1F3F3"
+const BG_ESCURO = "#07090C"
 
 function lerPreferencia(): PreferenciaTema {
   const salvo = localStorage.getItem(STORAGE_KEY)

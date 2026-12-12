@@ -4,7 +4,7 @@
    fino é aceitável, a intensidade não.
 
    - Splash: SEMPRE o tratamento escuro, independente do tema (é um momento à
-     parte). Fundo negro do brand (#0A0806).
+     parte). Fundo negro do brand (#07090C).
    - Estados vazios: intenso no dark (figura de alto contraste emergindo do
      negro); sutil no light (marca discreta sobre o mármore Carrara). Segue o
      mesmo padrão de três blocos do theme.css: default = light; @media dark
@@ -27,8 +27,8 @@
   justify-content: center;
   gap: var(--space-6);
   padding: var(--space-7) var(--space-6);
-  background: #0A0806; /* Negro do brand — hardcoded: a splash ignora o tema */
-  color: #E8E5DE;      /* Escrita clara — idem, tratamento fixo */
+  background: #07090C; /* Negro do brand — hardcoded: a splash ignora o tema */
+  color: #E9EDF1;      /* Escrita clara — idem, tratamento fixo */
 }
 
 .splash__figura-wrap {
@@ -73,7 +73,7 @@
   font-size: 40px;
   font-weight: 500;
   letter-spacing: var(--tracking-wordmark);
-  color: #E8E5DE;
+  color: #E9EDF1;
 }
 
 .splash__tagline {
