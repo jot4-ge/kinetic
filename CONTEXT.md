@@ -4,9 +4,9 @@ App de acompanhamento de rotina personalizada: exibe o Plano do usuário (o que 
 
 ## Identidade visual
 
-O produto se chama **Kinetic** (conceito greco-romano: ordem + movimento; paleta mármore/negro/ouro). A fonte da verdade para toda decisão visual — cores, tipografia, logo, imagens, componentes — é [`docs/brand.md`](docs/brand.md); decisão registrada em ADR-0013. Os design tokens estão implementados em `src/styles/theme.css`. O que não está definido no brand book é decisão pendente do dono do projeto.
+O produto se chama **Kinetic** (conceito greco-romano: ordem + movimento; paleta ouro + azul-egeu, em dois temas de mesmo peso: Pedra e Negro). A fonte da verdade para toda decisão visual — cores, tipografia, logo, imagens, componentes — é [`docs/brand.md`](docs/brand.md); decisão registrada em ADR-0020, que revisa parcialmente o ADR-0013. Os design tokens atuais estão em `src/styles/theme.css`; a migração para a identidade v2 segue o ADR-0022. O que não está definido no brand book é decisão pendente do dono do projeto.
 
-O princípio de expressão é **voz contida, visual expressivo** (ADR-0016): a copy é enxuta, mas a ornamentação greco-romana — molduras, meandros, colunas de ambiente, frontões — é generosa. O limite inegociável: ornamento no ambiente é livre, ornamento sobre os dados (macros, kcal, números, listas) é proibido.
+O princípio de expressão é **voz contida, visual expressivo** (ADR-0016, revisado parcialmente pelo ADR-0020): a copy é enxuta, e a ornamentação greco-romana fica concentrada no ambiente — Hero, Frontão e Medalha — em vez de espalhada pelos cartões. O limite inegociável continua: ornamento sobre os dados (macros, kcal, números, listas) é proibido; os dados ficam sempre limpos.
 
 ## Linguagem
 
