@@ -7,58 +7,10 @@ priorizada, ou ser descartada. Registrar não é comprometer.
 
 ---
 
-## Navegação temporal de Registros (ver/editar qualquer dia, não só hoje)
+## Retoque de ornamentação nas telas antigas
 
-Hoje a tela "hoje" só permite registrar Aderência do dia atual, e o Histórico
-mostra Registros de forma read-only, resumida por Plano. Falta uma forma de o
-usuário navegar por dias arbitrários (ex: um calendário ou linha do tempo) para
-ver e **editar** o Registro de qualquer data — inclusive corrigir um dia
-esquecido retroativamente.
-
-**Ponto-chave: o domínio já suporta isso.** O [ADR-0008](adr/0008-dois-carimbos-de-tempo-no-registro.md)
-(dois carimbos de tempo: `data` imutável + `editado_em` mutável) foi desenhado
-exatamente para permitir edição retroativa preservando quando cada edição
-aconteceu de fato. A capacidade existe na persistência; falta a UI que a use.
-
-Candidata a fase própria futura. Surgiu ao validar o Histórico (que expõe os
-Registros passados, mas sem edição).
-
-> **Implementada** na fase de navegação temporal ([ADR-0015](adr/0015-navegacao-temporal-registro-retroativo.md)).
-
----
-
-## Retoque de ornamentação nas telas feitas sob o princípio antigo
-
-O [ADR-0016](adr/0016-ornamentacao-expressiva-voz-contida.md) trocou a contenção
-visual estrita pela ornamentação generosa ("voz contida, visual expressivo"). As
-telas construídas **antes** dessa mudança seguiram o princípio anterior e podem
-ficar visivelmente mais sóbrias que as novas — o risco é o app acumular **dois
-dialetos visuais permanentes**, um contido e um expressivo, sem que nenhum dos
-dois esteja errado isoladamente.
-
-> **Tela "hoje": resolvida** na fase de refino da home + header. Título do dia e
-> títulos de seção (Refeições, Hidratação, Atividade, Checklist) ganharam frontão
-> com filete dourado que desvanece; cards de refeição e cards do aside ganharam
-> moldura (remate no topo, mesmo desenho dos cards de era do histórico); a
-> jornada do dia ganhou uma barra mais robusta com glow contido. Vocabulário
-> idêntico ao do Calendário e do Histórico — nenhum dialeto novo.
-
-Telas ainda nesta situação:
-
-- **Splash e estados vazios** (`src/styles/esculturas.css`) — já usam esculturas
-  gregas, então estão parcialmente alinhados; falta o vocabulário ornamental
-  geométrico (moldura, filete) ao redor das peças.
-- **Perfil** — ainda não refinado visualmente; nascerá sob o novo princípio
-  quando chegar a vez dele, sem dívida a pagar.
-
-**Não é decisão tomada, e não é urgente.** A dívida é consciente: alinhar tudo de
-uma vez agora custaria uma fase inteira de retrabalho visual antes de o novo
-princípio ter sido validado em uso real. O caminho provável é retocar cada tela
-quando ela for tocada por outro motivo, com o Calendário (primeira tela sob o
-ADR-0016) servindo de referência do que "expressivo" significa na prática.
-
-Ao retocar, o limite do ADR-0016 vale igual: ornamento entra no ambiente
-(molduras, cabeçalhos, laterais), nunca sobre macros, kcal e listas.
+> Superado pelos [ADR-0020](adr/0020-identidade-visual-v2-ouro-e-azul-egeu.md) e
+> [ADR-0022](adr/0022-camada-ui-e-remodelagem-em-fases.md): a remodelagem v2 refaz as telas.
 
 ---
 
