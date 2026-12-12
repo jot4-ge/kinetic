@@ -7,8 +7,14 @@
 
 import { test, expect, type Page } from "@playwright/test"
 
+// Quarta-feira (Perfil CEDO, 6 refeições), mesma data do HOJE da fixture: o
+// número de refeições e o título do dia não dependem de quando o teste roda.
+// Sem "Z": meio-dia local, para o fuso não mudar o dia.
+const HOJE_FIXO = new Date("2026-07-29T12:00:00")
+
 async function abrir(page: Page, rota: string, tema: "light" | "dark") {
   await page.emulateMedia({ colorScheme: tema })
+  await page.clock.setFixedTime(HOJE_FIXO)
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(rota)}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".hoje__titulo")
