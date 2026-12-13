@@ -1,0 +1,8 @@
+.k-numero { display: grid; grid-template-columns: 1fr auto auto; gap: var(--ui-space-2); align-items: center; padding: var(--ui-space-3); background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-lg); }
+.k-numero__corpo { display: grid; }
+.k-numero__rotulo { font-size: 12px; color: var(--text-muted); }
+.k-numero__linha { display: flex; align-items: baseline; gap: var(--ui-space-1); }
+.k-numero__valor { font: 500 26px/30px var(--ui-font-data); font-variant-numeric: tabular-nums; }
+.k-numero__unidade { font: 13px var(--ui-font-data); color: var(--text-muted); }
+.k-numero__btn { width: var(--ui-touch-target-min); height: var(--ui-touch-target-min); border-radius: var(--ui-radius-md); border: 1px solid var(--border-hairline); background: transparent; color: var(--text); font: 400 22px var(--ui-font-body); cursor: pointer; }
+.k-numero__btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

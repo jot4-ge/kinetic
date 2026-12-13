@@ -1,0 +1,12 @@
+/* Só o arranjo da página de visualização; nada disto vai para o app. */
+.galeria { max-width: 1200px; margin: 0 auto; padding: var(--ui-space-5); display: grid; gap: var(--ui-space-6); }
+.galeria__barra { display: grid; grid-template-columns: 1fr auto; gap: var(--ui-space-4); align-items: center; }
+.galeria__grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-7); align-items: start; }
+@media (min-width: 768px) { .galeria__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.galeria__secao { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.galeria__nome { font: 400 12px/16px var(--ui-font-data); color: var(--text-muted); border-bottom: 1px solid var(--border-hairline); }
+.galeria__linha { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; }
+.galeria__sobre { margin: calc(-1 * var(--ui-space-6)) var(--ui-space-4) 0; position: relative; }
+.galeria__legenda { font-size: 12px; color: var(--text-muted); }
+.galeria__legenda span { display: flex; align-items: center; gap: var(--ui-space-1); }
+.galeria__legenda i { width: 10px; height: 10px; border-radius: var(--ui-radius-pill); }

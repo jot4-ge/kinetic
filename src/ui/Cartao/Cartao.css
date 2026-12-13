@@ -1,0 +1,5 @@
+.k-cartao { background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-lg); padding: var(--ui-space-4); display: grid; gap: var(--ui-space-3); }
+.k-cartao--destaque { border-color: var(--ouro-moldura); background: linear-gradient(180deg, var(--ouro-tint), transparent 70%), var(--bg-elevated); }
+.k-cartao--treino { border-color: var(--border-hairline); border-left: 3px solid var(--pilar-treino); }
+.k-cartao--livre { border-style: dashed; background: transparent; }
+.k-cartao--sobreposto { box-shadow: 0 8px 24px var(--sombra-cartao); }
