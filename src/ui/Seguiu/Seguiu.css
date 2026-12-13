@@ -1,0 +1,5 @@
+.k-seguiu { display: inline-grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-1); padding: var(--ui-space-1); border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-md); }
+.k-seguiu__btn { min-height: var(--ui-touch-target-min); padding: 0 var(--ui-space-4); border-radius: var(--ui-radius-sm); border: 0; background: transparent; color: var(--text-muted); font: 500 14px var(--ui-font-body); cursor: pointer; transition: background var(--ui-duration-fast) var(--ui-ease); }
+.k-seguiu__btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.k-seguiu__btn--seguiu.is-ativo { background: linear-gradient(135deg, var(--ouro-grad-1), var(--ouro-grad-2)); color: var(--on-accent); }
+.k-seguiu__btn--nao.is-ativo { background: var(--border-hairline); color: var(--text); }

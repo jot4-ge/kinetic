@@ -1,0 +1,43 @@
+// Camada src/ui — componentes do Design System (ADR-0022, fase 2b).
+//
+// Divergências da implementação de referência, para levar de volta ao DS:
+// - Anel com uma só meta: círculo completo (o arco de 360° não desenhava).
+// - 11px → 12px fora da etiqueta: Colunas (meta, rótulo), Arco (legenda), Anel
+//   (número), Medalha (detalhe).
+// - Anel de hoje: número em 500, não 700.
+// - Seguiu: botões de 44px (eram 40).
+// - Colunas: a selecionada ganhou estilo (ouro-tint, raio sm).
+// - Acessibilidade: aria-label das Colunas diz os valores; o do Anel diz "hoje"
+//   e "selecionado"; Medalha bloqueada tem "bloqueada" para leitor de tela;
+//   BarraProgresso sem rótulo se chama "Progresso" (e max <= 0 vale 0%); o do
+//   Arco diz também o número e a legenda do centro.
+// - Colunas: linha de meta no topo real de uma coluna nesse valor (o
+//   deslocamento fixo de 34px a deixava alta).
+// - Navegacao: safe area por --safe-bottom.
+// - Hero: eyebrow em caixa alta (condição dos 11px no brand §5); altura vem de
+//   --hero-altura e --hero-altura-compacta.
+// - Tipos: Campo e Botao aceitam os atributos nativos; Botao só com ícone exige
+//   rotulo; todos aceitam className.
+
+export { Anel, type AnelProps } from "./Anel/Anel"
+export type { EstadoAnel } from "./Anel/anel-core"
+export { Arco, type ArcoProps } from "./Arco/Arco"
+export { BarraProgresso, type BarraProgressoProps } from "./BarraProgresso/BarraProgresso"
+export { Botao, type BotaoProps } from "./Botao/Botao"
+export { Campo, type CampoProps } from "./Campo/Campo"
+export { Cartao, type CartaoProps } from "./Cartao/Cartao"
+export { Colunas, type ColunasProps } from "./Colunas/Colunas"
+export type { DadoColuna } from "./Colunas/colunas-core"
+export { Copos, type CoposProps } from "./Copos/Copos"
+export { Etiqueta, type EtiquetaProps } from "./Etiqueta/Etiqueta"
+export { Frontao, type FrontaoProps } from "./Frontao/Frontao"
+export { Hero, type HeroProps } from "./Hero/Hero"
+export type { EstadoHero } from "./Hero/HeroArte"
+export { Icone, type IconeNome, type IconeProps } from "./Icone/Icone"
+export { Marcadores, type MarcadoresProps } from "./Marcadores/Marcadores"
+export { Medalha, type MedalhaProps } from "./Medalha/Medalha"
+export { Metrica, type MetricaProps } from "./Metrica/Metrica"
+export { Navegacao, type ItemNavegacao, type NavegacaoProps } from "./Navegacao/Navegacao"
+export { Numero, type NumeroProps } from "./Numero/Numero"
+export { Seguiu, type SeguiuProps, type ValorSeguiu } from "./Seguiu/Seguiu"
+export { Simbolo, type SimboloProps } from "./Simbolo/Simbolo"

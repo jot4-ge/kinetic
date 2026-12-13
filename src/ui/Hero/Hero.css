@@ -1,0 +1,16 @@
+.k-hero { position: relative; overflow: hidden; height: var(--hero-altura); border-radius: 0 0 var(--ui-radius-xl) var(--ui-radius-xl); background: var(--hero-fundo-2); color: var(--hero-texto); transition: height var(--ui-duration-slow) var(--ui-ease); }
+.k-hero--compacto { height: var(--hero-altura-compacta); }
+.k-hero__fundo { position: absolute; inset: 0; }
+.k-hero__arte { display: block; }
+.k-hero__veu { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, var(--hero-veu) 100%); opacity: .55; pointer-events: none; }
+.k-hero__topo { position: absolute; top: var(--ui-space-4); left: var(--ui-space-5); right: var(--ui-space-5); display: flex; align-items: center; justify-content: space-between; }
+.k-hero__marca { display: flex; align-items: center; gap: var(--ui-space-2); }
+.k-hero__marca .ui-wordmark { color: var(--hero-texto); }
+.k-hero__avatar { width: 36px; height: 36px; border-radius: var(--ui-radius-pill); display: grid; place-items: center; border: 1px solid var(--ouro-moldura); color: var(--hero-texto); background: var(--ouro-tint); }
+.k-hero__texto { position: absolute; left: var(--ui-space-5); right: var(--ui-space-5); bottom: var(--ui-space-6); display: grid; gap: var(--ui-space-1); }
+.k-hero__eyebrow { color: var(--hero-eyebrow); text-transform: uppercase; }
+.k-hero__titulo { margin: 0; font-family: var(--ui-font-display); font-size: 38px; line-height: 40px; font-weight: 600; letter-spacing: .015em; color: var(--hero-texto); }
+.k-hero__sub { font-size: 14px; line-height: 20px; color: var(--hero-texto-suave); }
+.k-hero--compacto .k-hero__texto { bottom: var(--ui-space-3); }
+.k-hero--compacto .k-hero__linha { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); }
+.k-hero--compacto .k-hero__titulo { font-size: 28px; line-height: 32px; letter-spacing: .02em; }

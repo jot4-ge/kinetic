@@ -1,0 +1,10 @@
+.k-botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); min-height: var(--ui-touch-target-min); padding: var(--ui-space-2) var(--ui-space-4); border-radius: var(--ui-radius-md); border: 1px solid transparent; font-family: var(--ui-font-body); font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background var(--ui-duration-fast) var(--ui-ease), border-color var(--ui-duration-fast) var(--ui-ease), transform var(--ui-duration-fast) var(--ui-ease); }
+.k-botao:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.k-botao:active { transform: translateY(1px); }
+.k-botao--grande { width: 100%; min-height: 52px; font-size: 15px; }
+.k-botao--icone { width: var(--ui-touch-target-min); padding: 0; }
+.k-botao--primario { background: linear-gradient(135deg, var(--ouro-grad-1), var(--ouro-grad-2)); color: var(--on-accent); }
+.k-botao--secundario { background: transparent; border-color: var(--border-hairline); color: var(--text); }
+.k-botao--secundario:hover { border-color: var(--ouro-moldura); }
+.k-botao--fantasma { background: transparent; color: var(--accent-text); }
+.k-botao:disabled { opacity: .45; cursor: not-allowed; }

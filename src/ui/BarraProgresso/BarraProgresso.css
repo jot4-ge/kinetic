@@ -1,0 +1,6 @@
+.k-barra { display: grid; gap: 6px; }
+.k-barra__texto { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+.k-barra__valores { font-family: var(--ui-font-data); font-variant-numeric: tabular-nums; }
+.k-barra__valores b { color: var(--text); font-weight: 500; }
+.k-barra__trilha { height: 6px; border-radius: var(--ui-radius-pill); background: var(--border-hairline); overflow: hidden; }
+.k-barra__preenchimento { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ouro-grad-1), var(--ouro-grad-2)); transition: width var(--ui-duration-base) var(--ui-ease); }

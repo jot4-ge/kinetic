@@ -1,0 +1,4 @@
+.k-etiqueta { display: inline-flex; justify-self: start; width: fit-content; align-items: center; padding: 2px var(--ui-space-2); border-radius: var(--ui-radius-pill); text-transform: uppercase; }
+.k-etiqueta--ouro { background: var(--ouro-tint); color: var(--accent-text); }
+.k-etiqueta--azul { background: transparent; border: 1px solid var(--border-hairline); color: var(--secondary); }
+.k-etiqueta--neutra { border: 1px solid var(--border-hairline); color: var(--text-muted); }

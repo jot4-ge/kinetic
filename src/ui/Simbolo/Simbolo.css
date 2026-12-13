@@ -1,0 +1,2 @@
+.k-simbolo { --k-sim: var(--accent); --k-sim-fundo: var(--bg); display: block; flex: none; }
+.k-simbolo--hero { --k-sim: var(--hero-logo); --k-sim-fundo: var(--hero-fundo-1); }

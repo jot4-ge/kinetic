@@ -1,0 +1,3 @@
+.k-copos { display: flex; gap: 3px; }
+.k-copo { flex: 1; height: 22px; border-radius: 3px 3px 7px 7px; border: 1px solid var(--border-hairline); }
+.k-copo.is-cheio { background: var(--pilar-agua); border-color: var(--pilar-agua); }

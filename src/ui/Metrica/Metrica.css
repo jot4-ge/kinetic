@@ -1,0 +1,7 @@
+.k-metrica { display: grid; gap: 2px; }
+.k-metrica__rotulo { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.k-metrica__linha { display: flex; align-items: baseline; gap: var(--ui-space-1); }
+.k-metrica__valor { font: 500 26px/30px var(--ui-font-data); font-variant-numeric: tabular-nums; }
+.k-metrica--destaque .k-metrica__valor { color: var(--accent-text); }
+.k-metrica__unidade { font: 13px var(--ui-font-data); color: var(--text-muted); }
+.k-metrica__nota { font-size: 12px; color: var(--text-muted); }
