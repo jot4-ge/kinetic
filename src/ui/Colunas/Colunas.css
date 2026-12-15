@@ -10,3 +10,4 @@
 .k-coluna__valor { font: 12px var(--ui-font-data); font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .k-coluna.is-ok .k-coluna__valor { color: var(--accent-text); font-weight: 500; }
 .k-coluna__rotulo { font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--text-muted); }
+.k-coluna.is-vazia .k-coluna__valor { opacity: .6; }

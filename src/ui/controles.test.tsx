@@ -44,4 +44,22 @@ describe("Navegacao", () => {
     expect(saida).toContain("k-nav--lateral")
     expect(saida).toContain(">KINETIC<")
   })
+
+  it("usa o href do item quando informado", () => {
+    const itens = [
+      { id: "hoje", rotulo: "Hoje", icone: "hoje" as const, href: "/hoje" },
+      { id: "semana", rotulo: "Semana", icone: "calendario" as const },
+    ]
+    const saida = html(<Navegacao ativo="hoje" itens={itens} />)
+    expect(saida).toContain('href="/hoje"')
+    expect(saida).toContain('href="#semana"')
+  })
+
+  it("rodapé só aparece na lateral", () => {
+    const rodape = <span>Atleta</span>
+    expect(html(<Navegacao ativo="hoje" modo="lateral" rodape={rodape} />)).toContain(
+      '<div class="k-nav__rodape"><span>Atleta</span></div>',
+    )
+    expect(html(<Navegacao ativo="hoje" rodape={rodape} />)).not.toContain("k-nav__rodape")
+  })
 })

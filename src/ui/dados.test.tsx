@@ -128,6 +128,15 @@ describe("Colunas", () => {
       'aria-label="Aderência por semana: S1 95% (selecionado); S2 50% (atual). Meta 90%."',
     )
   })
+
+  it("valor null: coluna vazia, sem altura e dita como sem dado", () => {
+    expect(alturaDaColuna(null)).toBe(0)
+    const saida = html(<Colunas meta={100} rotulo="Semana" dados={[{ valor: 100, rotulo: "1" }, { valor: null, rotulo: "2" }]} />)
+    expect(saida).toContain("k-coluna is-ok")
+    expect(saida).toContain("k-coluna is-vazia")
+    expect(contar(saida, ">·<")).toBe(1)
+    expect(saida).toContain('aria-label="Semana: 1 100%; 2 sem dado. Meta 100%."')
+  })
 })
 
 describe("Copos, Marcadores e Medalha", () => {

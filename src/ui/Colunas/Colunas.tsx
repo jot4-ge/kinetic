@@ -18,6 +18,18 @@ export function Colunas({ dados, meta = 90, rotulo = "Aderência por semana", cl
       <div className="k-colunas__grade">
         {dados.map((d, i) => {
           const altura = alturaDaColuna(d.valor)
+          if (d.valor === null) {
+            // Sem dado: só a base, para a semana manter o ritmo das colunas.
+            return (
+              <div key={i} className={cx("k-coluna", "is-vazia", d.atual && "is-atual", d.selecionado && "is-sel")}>
+                <span className="k-coluna__valor">·</span>
+                <svg width={18} height={4} viewBox="0 0 18 4" aria-hidden="true">
+                  <rect x="0" y="1" width="18" height="3" opacity=".6" />
+                </svg>
+                <span className="k-coluna__rotulo">{d.rotulo}</span>
+              </div>
+            )
+          }
           return (
             <div
               key={i}

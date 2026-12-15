@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { cx } from "../cx"
 import { Icone, type IconeNome } from "../Icone/Icone"
 import { Simbolo } from "../Simbolo/Simbolo"
@@ -7,13 +8,19 @@ export interface ItemNavegacao {
   id: string
   rotulo: string
   icone: IconeNome
+  /** Endereço real do destino; sem ele, `#id`. */
+  href?: string
 }
 
 export interface NavegacaoProps {
   ativo: string
+  /** Com ele, o clique simples é interceptado (roteamento do app); clique com
+   *  modificador (nova aba, nova janela) segue o href. */
   onSelect?: (id: string) => void
   modo?: "barra" | "lateral"
   itens?: ItemNavegacao[]
+  /** Só na lateral: conteúdo no pé da barra (cartão do usuário, por exemplo). */
+  rodape?: ReactNode
   className?: string
 }
 
@@ -24,7 +31,7 @@ const ITENS: ItemNavegacao[] = [
   { id: "perfil", rotulo: "Perfil", icone: "perfil" },
 ]
 
-export function Navegacao({ ativo, onSelect, modo = "barra", itens = ITENS, className }: NavegacaoProps) {
+export function Navegacao({ ativo, onSelect, modo = "barra", itens = ITENS, rodape, className }: NavegacaoProps) {
   return (
     <nav className={cx("k-nav", `k-nav--${modo}`, className)} aria-label="Principal">
       {modo === "lateral" ? (
@@ -38,12 +45,14 @@ export function Navegacao({ ativo, onSelect, modo = "barra", itens = ITENS, clas
         return (
           <a
             key={item.id}
-            href={`#${item.id}`}
+            href={item.href ?? `#${item.id}`}
             className={cx("k-nav__item", estaAtivo && "is-ativo")}
             aria-current={estaAtivo ? "page" : undefined}
             onClick={(evento) => {
+              if (!onSelect) return
+              if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey || evento.button !== 0) return
               evento.preventDefault()
-              onSelect?.(item.id)
+              onSelect(item.id)
             }}
           >
             <Icone nome={item.icone} tamanho={22} />
@@ -51,6 +60,7 @@ export function Navegacao({ ativo, onSelect, modo = "barra", itens = ITENS, clas
           </a>
         )
       })}
+      {modo === "lateral" && rodape ? <div className="k-nav__rodape">{rodape}</div> : null}
     </nav>
   )
 }
