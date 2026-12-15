@@ -45,18 +45,18 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const destino = destinoDaRota(pathname)
+  const ehHoje = pathname === "/hoje"
 
-  // Telas de duas colunas no desktop (main + aside) abrem a largura; as demais
-  // rotas seguem estreitas: /hoje e /dia/:data (registro + água/treino),
-  // /calendario (grade + painel do mês), /historico (eras + painel da jornada)
-  // e /progresso (métricas + gráfico, mais larga no desktop).
+  // A Hoje (v2) ocupa a largura toda: o Hero vai de borda a borda e o cabeçalho
+  // antigo sai (o Hero traz wordmark e acesso ao Perfil). As demais telas seguem
+  // como estavam: cabeçalho antigo, coluna estreita ou ampla (main + aside):
+  // /calendario, /dia/:data, /historico e /progresso abrem a largura no desktop.
   const ampla =
-    pathname === "/hoje" ||
     pathname === "/calendario" ||
     pathname.startsWith("/dia/") ||
     pathname.startsWith("/historico") ||
     pathname === "/progresso"
-  const classeShell = ampla ? "app-shell app-shell--ampla" : "app-shell"
+  const classeShell = ehHoje ? "app-shell app-shell--hoje" : ampla ? "app-shell app-shell--ampla" : "app-shell"
 
   const irPara = (id: string) => {
     const alvo = DESTINOS.find((d) => d.id === id)
@@ -76,14 +76,18 @@ function Shell({ children }: { children: React.ReactNode }) {
         />
       ) : null}
       <div className={classeShell}>
-        <div className="app-header-meandro" aria-hidden="true" />
-        <header className="app-header">
-          <span className="app-header__wordmark">KINETIC</span>
-          <div className="app-header__acoes">
-            <AcaoHeader />
-            <ThemeToggle />
-          </div>
-        </header>
+        {ehHoje ? null : (
+          <>
+            <div className="app-header-meandro" aria-hidden="true" />
+            <header className="app-header">
+              <span className="app-header__wordmark">KINETIC</span>
+              <div className="app-header__acoes">
+                <AcaoHeader />
+                <ThemeToggle />
+              </div>
+            </header>
+          </>
+        )}
         {children}
         <AtualizacaoPWA />
       </div>

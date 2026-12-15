@@ -9,6 +9,7 @@
 // Nada aqui é persistido: o consumidor é o criarAdapterMemoria.
 
 import { construirUsuarioEPlano, ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
+import { BANCO_EXERCICIOS } from "@/banco-opcoes"
 import type { EntradaCalculo } from "@/motor-geracao"
 import { resolverPerfilDia } from "@/motor-geracao/selecao-refeicoes"
 import { diaDaSemanaDeISO, formatarISODate } from "@/utils/data"
@@ -196,7 +197,33 @@ const entradaBulk: EntradaCalculo & { nome: string } = {
   fator_atividade: "MuitoAtivo", objetivo: "Bulk",
 }
 
-export function montarSemente(cenarioPesos?: CenarioPesos): DadosSemente {
+// ─── Cenários da tela Hoje (verificação visual da fase 3) ──────────────────
+// ?hoje=treino|descanso|cumprido acrescenta Registros relativos ao dia do
+// RELÓGIO (o Playwright o fixa com page.clock), sem mexer no resto da jornada:
+// sem o parâmetro a fixture é a mesma de sempre (o Histórico conta 18 dias).
+//   treino   — os dias desde o último da era até ontem cumpridos (sequência)
+//              e hoje com as duas primeiras refeições seguidas e 1,5 L de água;
+//   descanso — igual, para um dia sem sessão de treino (o teste escolhe a data);
+//   cumprido — hoje com todas as refeições seguidas e o treino feito.
+
+export type CenarioHoje = "treino" | "descanso" | "cumprido"
+
+function registrosDoCenario(plano: Plano, cenario: CenarioHoje, ultimoDaEra: ISODate, seq: number) {
+  const hoje = formatarISODate(new Date())
+  const registros: RegistroDeAderencia[] = []
+  for (let d = somarDias(ultimoDaEra, 1); d < hoje; d = somarDias(d, 1)) {
+    registros.push(registroDe(plano, { data: d, nivel: 3, aguaMl: 3000, treino: true, jj: false }, seq++))
+  }
+  const base = registroDe(plano, { data: hoje, nivel: 3, aguaMl: 1500, treino: false, jj: false }, seq)
+  if (cenario === "cumprido") {
+    registros.push({ ...base, agua_consumida_ml: 2750, treino_realizado: true })
+  } else {
+    registros.push({ ...base, registros_refeicao: base.registros_refeicao.slice(0, 2), treino_realizado: null })
+  }
+  return registros
+}
+
+export function montarSemente(cenarioPesos?: CenarioPesos, cenarioHoje?: CenarioHoje): DadosSemente {
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
   const plano3 = gerarPlanoAtivo(entradaBulk, "fixture-plano-3", ERA_3_INICIO)
@@ -214,10 +241,13 @@ export function montarSemente(cenarioPesos?: CenarioPesos): DadosSemente {
     ...dias2.map((d) => registroDe(plano2, d, seq++)),
     ...dias3.map((d) => registroDe(plano3, d, seq++)),
   ]
+  if (cenarioHoje) {
+    registros.push(...registrosDoCenario(plano3, cenarioHoje, dias3[dias3.length - 1].data, seq))
+  }
 
   const usuario: Usuario = {
     id: ID_USUARIO_LOCAL,
-    nome: "Marina",
+    nome: "Atleta",
     email: "usuario@exemplo.invalid",
     peso_kg: 76,
     altura_cm: 178,
@@ -229,7 +259,15 @@ export function montarSemente(cenarioPesos?: CenarioPesos): DadosSemente {
     criado_em: `${ERA_1_INICIO}T12:00:00.000Z` as ISOTimestamp,
   }
 
-  return { usuario, planos: [plano1, plano2, plano3], registros, pesos: montarPesos(cenarioPesos) }
+  return {
+    usuario,
+    planos: [plano1, plano2, plano3],
+    registros,
+    // O Banco de Opções real, como o IndexedDB semeia: o cartão de treino
+    // precisa dos nomes, séries e grupos musculares dos exercícios.
+    exercicios: BANCO_EXERCICIOS,
+    pesos: montarPesos(cenarioPesos),
+  }
 }
 
 // Ids estáveis, para o teste navegar direto a uma era sem depender de clique.

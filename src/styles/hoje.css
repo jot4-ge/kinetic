@@ -1,0 +1,430 @@
+/* ─── Tela Hoje — identidade v2 (fase 3 da remodelagem, ADR-0020/0022) ──────
+   Só composição e disposição dos componentes de src/ui/: cores de theme.css,
+   espaço, raio, fonte e movimento de src/ui/tokens.css. A tela antiga
+   (tela-hoje.css) continua servindo /dia/:data até a fase da Semana.
+
+   Os seletores de componente (.k-*) vão sempre prefixados por .hoje-tela: o
+   CSS dos componentes chega depois deste no bundle, e um seletor de uma classe
+   só perderia para ele.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.app-shell.app-shell--hoje {
+  max-width: none;
+  padding: 0;
+}
+
+.hoje-tela {
+  font-family: var(--ui-font-body);
+}
+
+/* ─── Topo: Hero (e, ao rolar no celular, Hero compacto + resumo compacto) ───
+   O topo tem SEMPRE a altura do Hero completo e prende no topo com top
+   negativo: rola normalmente até sobrar só a altura compacta e então fica.
+   Nesse ponto o Hero passa a compacto, alinhado ao pé do topo, então a parte
+   visível não muda de lugar e o conteúdo abaixo não salta. */
+
+.hoje-tela__topo {
+  position: sticky;
+  top: calc(var(--hero-altura-compacta) - var(--hero-altura));
+  z-index: 1;
+  height: var(--hero-altura);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.hoje-tela.is-compacto .hoje-tela__topo {
+  z-index: 3;
+}
+
+.hoje-tela .hoje-tela__topo .k-hero {
+  flex: none;
+}
+
+.hoje-tela__avatar {
+  width: var(--ui-touch-target-min);
+  height: var(--ui-touch-target-min);
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ouro-moldura);
+  background: var(--ouro-tint);
+  color: var(--hero-texto);
+}
+
+.hoje-tela__avatar:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.hoje-tela__resumo-compacto {
+  position: absolute;
+  top: 100%;
+  left: var(--ui-space-5);
+  right: var(--ui-space-5);
+  margin-top: var(--ui-space-2);
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: var(--ui-space-3);
+  row-gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--ouro-moldura);
+  border-radius: var(--ui-radius-lg);
+}
+
+.hoje-tela__resumo-compacto[hidden] {
+  display: none;
+}
+
+.hoje-tela .hoje-tela__resumo-compacto .k-arco {
+  grid-row: 1 / 3;
+}
+
+.hoje-tela .hoje-tela__resumo-compacto .k-copos,
+.hoje-tela .hoje-tela__resumo-compacto .k-marcadores {
+  justify-self: end;
+}
+
+.hoje-tela .hoje-tela__resumo-compacto .k-copo {
+  flex: none;
+  width: 8px;
+  height: 16px;
+}
+
+/* As três métricas do Hero são do PC. */
+.hoje-tela__metricas {
+  display: none;
+}
+
+/* ─── Conteúdo ──────────────────────────────────────────────────────────── */
+
+.hoje-tela__grade {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--ui-space-6);
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-6);
+}
+
+/* O cartão da refeição atual sobe sobre o pé do Hero (a única sombra do
+   sistema, brand §7.1). */
+.hoje-tela__area-agora {
+  margin-top: calc(-1 * (var(--ui-space-5) + var(--ui-space-4)));
+}
+
+.hoje-tela__area-resumo,
+.hoje-tela__area-dia,
+.hoje-tela__area-dia > section {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.hoje-tela__area-dia {
+  gap: var(--ui-space-6);
+}
+
+.hoje-tela__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.hoje-tela__suave {
+  color: var(--text-muted);
+}
+
+.hoje-tela__sem-margem {
+  margin: 0;
+}
+
+.hoje-tela__erro {
+  margin: var(--ui-space-3) var(--ui-space-5) 0;
+  color: var(--feedback-erro);
+  font-size: 14px;
+}
+
+/* Refeição atual */
+.hoje-tela__agora-nome {
+  margin: 0;
+  font: 500 20px/28px var(--ui-font-body);
+  color: var(--text);
+}
+
+/* Como está o dia */
+.hoje-tela__resumo-topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+
+.hoje-tela__arco {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-1);
+}
+
+.hoje-tela__pilares {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+.hoje-tela__pilar {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.hoje-tela__agua-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ui-space-2);
+}
+
+.hoje-tela__macros {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Esta semana */
+.hoje-tela .hoje-tela__semana .k-frontao {
+  flex: 1;
+}
+
+/* A legenda embaixo já diz a meta; com meta em 100% o rótulo do componente
+   cairia em cima dos valores das colunas cheias. */
+.hoje-tela .hoje-tela__semana .k-colunas__meta span {
+  display: none;
+}
+
+.hoje-tela__legenda-meta {
+  display: inline-block;
+  width: var(--ui-space-4);
+  vertical-align: middle;
+  border-top: 1px dashed var(--ouro-moldura);
+}
+
+/* O dia: lista de refeições */
+.hoje-tela__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.hoje-tela__refeicao {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-lg);
+}
+
+.hoje-tela__refeicao.is-atual {
+  border-color: var(--ouro-moldura);
+}
+
+.hoje-tela__refeicao-botao {
+  appearance: none;
+  width: 100%;
+  min-height: var(--ui-touch-target-min);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hoje-tela__refeicao-botao:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.hoje-tela__marca {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--border-hairline);
+}
+
+.hoje-tela__marca.is-feita {
+  background: var(--pilar-refeicoes);
+  border-color: var(--pilar-refeicoes);
+  color: var(--on-accent);
+}
+
+.hoje-tela__refeicao-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hoje-tela__refeicao-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.hoje-tela__refeicao-numeros {
+  display: grid;
+  justify-items: end;
+}
+
+.hoje-tela__refeicao-painel {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
+}
+
+.hoje-tela__refeicao-painel[hidden] {
+  display: none;
+}
+
+/* O dia: treino e Jiu-jitsu */
+.hoje-tela__treino-nome {
+  margin: 0;
+  font: 500 17px/24px var(--ui-font-body);
+  color: var(--text);
+}
+
+.hoje-tela__exercicios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hoje-tela__exercicios li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) 0;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.hoje-tela__prescricao {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hoje-tela .hoje-tela__treino .k-botao--fantasma {
+  justify-self: start;
+  padding-left: 0;
+}
+
+.hoje-tela__alternar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.hoje-tela .hoje-tela__alternar .k-botao[aria-pressed="true"] {
+  border-color: var(--pilar-treino);
+}
+
+/* Checklist */
+.hoje-tela .hoje-tela__checklist {
+  gap: 0;
+  padding-block: var(--ui-space-2);
+}
+
+.hoje-tela__check {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-touch-target-min);
+  cursor: pointer;
+}
+
+.hoje-tela__check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.hoje-tela__check input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* ─── PC (≥768px): Hero estático, duas colunas ───────────────────────────── */
+
+@media (min-width: 768px) {
+  .hoje-tela__topo {
+    position: relative;
+    top: auto;
+    height: auto;
+    display: block;
+  }
+
+  /* Wordmark e Perfil já estão na navegação lateral. */
+  .hoje-tela .hoje-tela__topo .k-hero__topo {
+    display: none;
+  }
+
+  .hoje-tela__metricas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4) var(--ui-space-7) 0;
+  }
+
+  .hoje-tela .hoje-tela__metricas .k-metrica {
+    min-width: 132px;
+    padding: var(--ui-space-3) var(--ui-space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--ui-radius-md);
+  }
+
+  /* Cada coluna corre por conta própria: o resumo ocupa as linhas 1–2 e a
+     refeição atual só a 1, então "O dia" começa logo abaixo da refeição atual
+     e a semana logo abaixo do resumo. A última linha (1fr) absorve a altura
+     da lista, sem empurrar a semana. */
+  .hoje-tela__grade {
+    max-width: 1200px;
+    padding: var(--ui-space-6) var(--ui-space-7) var(--ui-space-7);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--ui-space-6);
+    align-items: start;
+  }
+
+  .hoje-tela__area-agora {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .hoje-tela__area-resumo { grid-column: 2; grid-row: 1 / 3; }
+  .hoje-tela__area-semana { grid-column: 2; grid-row: 3; }
+  .hoje-tela__area-dia { grid-column: 1; grid-row: 2 / 4; }
+  .hoje-tela__grade--sem-agora .hoje-tela__area-dia { grid-row: 1 / 4; }
+}
+
+/* PC largo: as métricas sobem para dentro do Hero, à direita do título. */
+@media (min-width: 1200px) {
+  .hoje-tela__metricas {
+    position: absolute;
+    right: var(--ui-space-7);
+    bottom: var(--ui-space-6);
+    padding: 0;
+  }
+}

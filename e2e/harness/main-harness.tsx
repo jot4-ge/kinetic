@@ -25,17 +25,20 @@ import "@/styles/perfil.css"
 import "@/styles/progresso.css"
 import "@/styles/atualizacao-pwa.css"
 import "@/styles/shell.css"
+import "@/styles/hoje.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
-import { montarSemente, type CenarioPesos } from "./semente"
+import { montarSemente, type CenarioHoje, type CenarioPesos } from "./semente"
 
 const params = new URLSearchParams(location.search)
 const rota = params.get("rota") ?? "/historico"
 // ?pesos=vazio|unico|serie — só usado por /progresso (verificação visual da
 // fase 2b); omitido, o resto da fixture não muda (equivale a "vazio").
 const cenarioPesos = (params.get("pesos") ?? undefined) as CenarioPesos | undefined
-const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos))
+// ?hoje=treino|descanso|cumprido — só usado pela tela Hoje (fase 3).
+const cenarioHoje = (params.get("hoje") ?? undefined) as CenarioHoje | undefined
+const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos, cenarioHoje))
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
