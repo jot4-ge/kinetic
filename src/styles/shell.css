@@ -1,0 +1,79 @@
+/* ─── Shell de navegação (fase 3 da remodelagem, ADR-0020/0022) ──────────────
+   Navegacao de src/ui/ em barra inferior fixa no celular (com safe area, que o
+   próprio componente soma) e lateral fixa no PC. As telas ainda não migradas
+   ficam onde estavam, só deslocadas pelo espaço da navegação.
+
+   Seletores com .app-layout na frente: o CSS de .k-nav chega depois deste no
+   bundle e venceria um seletor de uma classe só.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.app-layout .app-nav-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+}
+
+.app-layout .app-nav-lateral {
+  display: none;
+}
+
+/* Espaço da barra fixa no pé de toda tela com navegação. */
+.app-layout--com-nav {
+  padding-bottom: calc(var(--ui-space-8) + var(--safe-bottom));
+}
+
+@media (min-width: 768px) {
+  .app-layout .app-nav-barra {
+    display: none;
+  }
+
+  .app-layout .app-nav-lateral {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    overflow-y: auto;
+  }
+
+  .app-layout--com-nav {
+    padding-bottom: 0;
+    padding-left: 200px;
+  }
+}
+
+/* Cartão do usuário no pé da lateral */
+.cartao-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-lg);
+}
+
+.cartao-usuario__avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ouro-moldura);
+  background: var(--ouro-tint);
+  color: var(--accent-text);
+}
+
+.cartao-usuario__texto {
+  display: grid;
+  min-width: 0;
+  color: var(--text);
+}
+
+.cartao-usuario__sequencia {
+  font-size: 12px;
+  color: var(--text-muted);
+}

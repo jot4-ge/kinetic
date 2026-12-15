@@ -1,0 +1,50 @@
+// Capturas das telas ainda não migradas (Semana/Calendário, Progresso, Perfil,
+// Histórico e um dia passado), nos dois temas e nos dois tamanhos — evidência de
+// que a fase 3 da remodelagem (ADR-0022) só trocou o shell de navegação nelas.
+//
+// CAPTURA_FASE=antes|depois escolhe a pasta (padrão: depois), para comparar as
+// duas rodadas lado a lado. Relógio fixo: o Calendário e o Progresso leem o dia
+// real, e a comparação só vale se as duas rodadas virem o mesmo "hoje".
+
+import { test, expect, type Page } from "@playwright/test"
+
+const HOJE_FIXO = new Date("2026-07-29T12:00:00")
+// O projeto e2e não carrega os tipos do Node; só esta leitura precisa deles.
+declare const process: { env: Record<string, string | undefined> }
+const FASE = process.env.CAPTURA_FASE ?? "depois"
+
+const TELAS = [
+  { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" },
+  { nome: "progresso", rota: "/progresso?pesos=serie", pronto: ".progresso__meandro" },
+  { nome: "perfil", rota: "/perfil", pronto: ".perfil__card" },
+  { nome: "historico", rota: "/historico", pronto: ".historico__frontao" },
+  { nome: "historico-era", rota: "/historico/fixture-plano-3", pronto: ".historico__frontao" },
+  { nome: "dia-passado", rota: "/dia/2026-07-20", pronto: ".hoje__titulo" },
+] as const
+
+const TEMAS = ["light", "dark"] as const
+
+async function abrir(page: Page, rota: string, pronto: string, tema: "light" | "dark") {
+  await page.emulateMedia({ colorScheme: tema })
+  await page.clock.setFixedTime(HOJE_FIXO)
+  // ?pesos vai como parâmetro do harness, não da rota.
+  const [caminho, busca] = rota.split("?")
+  const extra = busca ? `&${busca}` : ""
+  await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(caminho)}${extra}`)
+  await page.waitForSelector("html[data-harness-pronto='sim']")
+  await page.waitForSelector(pronto)
+  await page.evaluate(() => document.fonts.ready)
+}
+
+for (const tela of TELAS) {
+  for (const tema of TEMAS) {
+    test(`${tela.nome} — ${tema}`, async ({ page }, testInfo) => {
+      await abrir(page, tela.rota, tela.pronto, tema)
+      await expect(page.locator(tela.pronto).first()).toBeVisible()
+      await page.screenshot({
+        path: `e2e/capturas/outras-telas/${FASE}/${tela.nome}-${tema}-${testInfo.project.name}.png`,
+        fullPage: true,
+      })
+    })
+  }
+}
