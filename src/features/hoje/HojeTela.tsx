@@ -22,8 +22,10 @@ import {
 import { resolverPerfilDia } from "@/motor-geracao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type {
-  Exercicio, ISODate, Plano, Refeicao, RegistroDeAderencia, StatusDeRefeicao,
+  AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, Refeicao, RegistroDeAderencia, StatusDeRefeicao,
 } from "@/types"
+import { ordenarAtividades, rotuloDaAtividade } from "@/features/semana/atividade-livre-core"
+import { PainelAtividade, type AlvoPainelAtividade } from "@/features/semana/PainelAtividade"
 import { useEdicaoRegistro } from "./useEdicaoRegistro"
 import {
   alternarStatusRefeicao, definirChecklistItem, definirJJ, definirTreino, incrementarAgua,
@@ -275,6 +277,30 @@ function CartaoTreino({
   )
 }
 
+// Atividade livre do dia (ADR-0023): só mostra; tocar abre o painel, onde se
+// edita ou remove. Não é Aderência, então não tem botão de concluído.
+function CartaoAtividadeLivre({ atividade, onAbrir }: { atividade: AtividadeLivre; onAbrir: () => void }) {
+  const nome = rotuloDaAtividade(atividade.atividade)
+  return (
+    <Cartao variante="livre" como="article" className="hoje-tela__livre">
+      <button type="button" className="hoje-tela__livre-botao" onClick={onAbrir} aria-label={`${nome}, atividade livre às ${atividade.horario}, ${atividade.duracao_min} minutos. Editar`}>
+        <span className="hoje-tela__livre-icone" aria-hidden="true">
+          <Icone nome="livre" tamanho={20} />
+        </span>
+        <span className="hoje-tela__livre-texto" aria-hidden="true">
+          <span className="hoje-tela__livre-nome">
+            {nome} <Etiqueta>Livre</Etiqueta>
+          </span>
+          <span className="ui-dado hoje-tela__suave">{atividade.duracao_min} min · adicionada por você</span>
+        </span>
+        <span className="ui-dado" aria-hidden="true">
+          {atividade.horario}
+        </span>
+      </button>
+    </Cartao>
+  )
+}
+
 // ─── Tela ─────────────────────────────────────────────────────────────────────
 
 export interface HojeTelaProps {
@@ -285,9 +311,17 @@ export interface HojeTelaProps {
   registrosAnteriores: readonly RegistroDeAderencia[]
   planos: readonly Plano[]
   exercicios: ReadonlyMap<string, Exercicio>
+  /** Atividades livres do dia (ADR-0023). */
+  atividades: readonly AtividadeLivre[]
+  onSalvarAtividade: (atividade: AtividadeLivre) => Promise<void>
+  onRemoverAtividade: (id: AtividadeLivreId) => Promise<void>
 }
 
-export function HojeTela({ data, plano, registroExistente, registrosAnteriores, planos, exercicios }: HojeTelaProps) {
+export function HojeTela({
+  data, plano, registroExistente, registrosAnteriores, planos, exercicios, atividades, onSalvarAtividade,
+  onRemoverAtividade,
+}: HojeTelaProps) {
+  const [alvoAtividade, setAlvoAtividade] = useState<AlvoPainelAtividade | null>(null)
   const { registro, erroSalvar, aplicar } = useEdicaoRegistro({
     data,
     plano,
@@ -500,6 +534,13 @@ export function HojeTela({ data, plano, registroExistente, registrosAnteriores, 
                 </div>
               </Cartao>
             )}
+            {ordenarAtividades(atividades).map((atividade) => (
+              <CartaoAtividadeLivre
+                key={atividade.id}
+                atividade={atividade}
+                onAbrir={() => setAlvoAtividade({ editar: atividade })}
+              />
+            ))}
           </section>
 
           {plano.checklist_template.length > 0 ? (
@@ -526,6 +567,13 @@ export function HojeTela({ data, plano, registroExistente, registrosAnteriores, 
           ) : null}
         </div>
       </div>
+
+      <PainelAtividade
+        alvo={alvoAtividade}
+        onFechar={() => setAlvoAtividade(null)}
+        onSalvar={onSalvarAtividade}
+        onRemover={onRemoverAtividade}
+      />
     </div>
   )
 }
