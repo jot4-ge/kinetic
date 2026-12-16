@@ -23,10 +23,18 @@ export {
   registroDeExercicioSchema,
   registroDeAderenciaSchema,
   registroDePesoSchema,
+  treinoNaRotinaSchema,
+  rotinaDeTreinoSchema,
+  tipoAtividadeLivreSchema,
+  atividadeLivreSchema,
+  DURACAO_MIN_MINIMA,
+  DURACAO_MIN_MAXIMA,
+  NOME_OUTRA_MAX,
   // Parse functions (primary interface for src/persistencia/)
   parseUsuario,
   parsePlano,
   parseExercicio,
   parseRegistroDeAderencia,
   parseRegistroDePeso,
+  parseAtividadeLivre,
 } from "./schema"

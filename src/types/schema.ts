@@ -17,6 +17,8 @@ import type {
   Usuario,
   RegistroDeRefeicao, RegistroDeExercicio, RegistroDeAderencia,
   RegistroDePeso,
+  RotinaDeTreino, TreinoNaRotina,
+  AtividadeLivre, AtividadeLivreId, TipoAtividadeLivre,
 } from "./domain"
 
 // ─── Brand helpers ────────────────────────────────────────────────────────────
@@ -26,6 +28,7 @@ const planoId        = z.string().min(1).transform(s => s as PlanoId)
 const exercicioId    = z.string().min(1).transform(s => s as ExercicioId)
 const registroId     = z.string().min(1).transform(s => s as RegistroId)
 const registroPesoId = z.string().min(1).transform(s => s as RegistroPesoId)
+const atividadeLivreId = z.string().min(1).transform(s => s as AtividadeLivreId)
 const isoDate     = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "ISODate must be YYYY-MM-DD")
                     .transform(s => s as ISODate)
 const isoTimestamp = z.string().datetime({ offset: true })
@@ -173,6 +176,27 @@ export const planoSchema = z.union([
   planoArquivadoSchema,
 ]) satisfies z.ZodType<Plano>
 
+// ─── Rotina de treino (ADR-0021) ──────────────────────────────────────────────
+
+const horarioHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "horário deve ser HH:MM")
+// Limites compartilhados por Rotina e Atividade livre (minutos inteiros).
+export const DURACAO_MIN_MINIMA = 1
+export const DURACAO_MIN_MAXIMA = 600
+const duracaoMin = z.number().int().min(DURACAO_MIN_MINIMA).max(DURACAO_MIN_MAXIMA)
+
+export const treinoNaRotinaSchema = z.object({
+  dia_da_semana: diaDaSemanaSchema,
+  horario: horarioHHMM,
+  duracao_min: duracaoMin,
+}) satisfies z.ZodType<TreinoNaRotina>
+
+export const rotinaDeTreinoSchema = z.object({
+  treinos: z.array(treinoNaRotinaSchema).refine(
+    (ts) => new Set(ts.map((t) => t.dia_da_semana)).size === ts.length,
+    "no máximo um treino por dia da semana",
+  ),
+}) satisfies z.ZodType<RotinaDeTreino>
+
 // ─── Usuario ──────────────────────────────────────────────────────────────────
 
 export const usuarioSchema = z.object({
@@ -187,6 +211,7 @@ export const usuarioSchema = z.object({
   objetivo: objetivoDePlanoSchema,
   plano_ativo_id: planoId.nullable(),
   criado_em: isoTimestamp,
+  rotina_treino: rotinaDeTreinoSchema.optional(),
 }) satisfies z.ZodType<Usuario>
 
 // ─── Registros de Aderência ───────────────────────────────────────────────────
@@ -241,6 +266,30 @@ export const registroDePesoSchema = z.object({
   editado_em: isoTimestamp.nullable(),
 }) satisfies z.ZodType<RegistroDePeso>
 
+// ─── AtividadeLivre (ADR-0023) ───────────────────────────────────────────────
+
+export const NOME_OUTRA_MAX = 40
+
+export const tipoAtividadeLivreSchema = z.discriminatedUnion("tipo", [
+  z.object({ tipo: z.literal("JiuJitsu") }),
+  z.object({ tipo: z.literal("Corrida") }),
+  z.object({ tipo: z.literal("Caminhada") }),
+  z.object({ tipo: z.literal("Futebol") }),
+  z.object({ tipo: z.literal("Natacao") }),
+  z.object({ tipo: z.literal("Outra"), nome: z.string().trim().min(1).max(NOME_OUTRA_MAX) }),
+]) satisfies z.ZodType<TipoAtividadeLivre>
+
+export const atividadeLivreSchema = z.object({
+  id: atividadeLivreId,
+  usuario_id: usuarioId,
+  data: isoDate,
+  atividade: tipoAtividadeLivreSchema,
+  horario: horarioHHMM,
+  duracao_min: duracaoMin,
+  criado_em: isoTimestamp,
+  editado_em: isoTimestamp.nullable(),
+}) satisfies z.ZodType<AtividadeLivre>
+
 // ─── Parse functions (primary interface for src/persistencia/) ────────────────
 // Each function takes `unknown` and returns a typed value, throwing ZodError
 // on invalid data. Callers do not need to import Zod directly.
@@ -263,4 +312,8 @@ export function parseRegistroDeAderencia(raw: unknown): RegistroDeAderencia {
 
 export function parseRegistroDePeso(raw: unknown): RegistroDePeso {
   return registroDePesoSchema.parse(raw)
+}
+
+export function parseAtividadeLivre(raw: unknown): AtividadeLivre {
+  return atividadeLivreSchema.parse(raw)
 }

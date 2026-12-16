@@ -6,6 +6,7 @@ export const STORE_PLANOS         = "planos"              as const
 export const STORE_EXERCICIOS     = "exercicios"          as const
 export const STORE_REGISTROS      = "registros_aderencia" as const
 export const STORE_REGISTROS_PESO = "registros_peso"      as const
+export const STORE_ATIVIDADES_LIVRES = "atividades_livres" as const
 
 // ─── Branded IDs (only for fields that cross IDB store boundaries) ────────────
 // Internal IDs (slugs unique within a parent record) stay as plain string.
@@ -15,6 +16,7 @@ export type PlanoId        = string & { readonly _brand: "PlanoId" }
 export type ExercicioId    = string & { readonly _brand: "ExercicioId" }
 export type RegistroId     = string & { readonly _brand: "RegistroId" }
 export type RegistroPesoId = string & { readonly _brand: "RegistroPesoId" }
+export type AtividadeLivreId = string & { readonly _brand: "AtividadeLivreId" }
 
 // Temporal brands: prevent passing a full timestamp where only a date is expected.
 export type ISODate      = string & { readonly _brand: "ISODate" }       // "YYYY-MM-DD"
@@ -213,6 +215,21 @@ export interface PlanoArquivado extends PlanoBase {
 
 export type Plano = PlanoAtivo | PlanoArquivado
 
+// ─── Rotina de treino (embedded inside Usuario) — ADR-0021 ───────────────────
+// Mutável, fora do Plano. Os DIAS de treino vêm das sessões do Plano vigente;
+// a Rotina só diz horário e duração de cada um. Entrada de dia sem sessão é
+// ignorada na leitura. Planejamento: não entra na Aderência nem no Motor.
+
+export interface TreinoNaRotina {
+  readonly dia_da_semana: DiaDaSemana
+  readonly horario: string       // "HH:MM"
+  readonly duracao_min: number   // inteiro, 1..600
+}
+
+export interface RotinaDeTreino {
+  readonly treinos: readonly TreinoNaRotina[]  // no máximo um por dia da semana
+}
+
 // ─── Usuario — top-level IDB store (STORE_USUARIOS) ──────────────────────────
 // Includes Motor de Geração inputs (Mifflin-St Jeor) and a denormalized
 // plano_ativo_id so loading the active plan is a single IDB get() with no scan.
@@ -232,6 +249,9 @@ export interface Usuario {
 
   readonly plano_ativo_id: PlanoId | null  // null until first plan is generated
   readonly criado_em: ISOTimestamp
+
+  // ADR-0021 (fase 4): opcional — Usuários gravados antes não o têm.
+  readonly rotina_treino?: RotinaDeTreino
 }
 
 // ─── Registro de Refeição — discriminated union (ADR-0001) ────────────────────
@@ -301,4 +321,27 @@ export interface RegistroDePeso {
   readonly peso_kg: number
   readonly criado_em: ISOTimestamp
   readonly editado_em: ISOTimestamp | null  // null até a primeira edição
+}
+
+// ─── AtividadeLivre — top-level IDB store (STORE_ATIVIDADES_LIVRES) ──────────
+// ADR-0023: atividade física declarada fora do Plano. Sem plano_id, fora da
+// Aderência, sem estado "realizada" no v1. Ponto único; editável e apagável.
+
+export type TipoAtividadeFixo = "JiuJitsu" | "Corrida" | "Caminhada" | "Futebol" | "Natacao"
+
+export type TipoAtividadeLivre =
+  | { readonly tipo: TipoAtividadeFixo }
+  | { readonly tipo: "Outra"; readonly nome: string }  // nome: 1..40 caracteres
+
+export interface AtividadeLivre {
+  readonly id: AtividadeLivreId
+  readonly usuario_id: UsuarioId
+
+  readonly data: ISODate
+  readonly atividade: TipoAtividadeLivre
+  readonly horario: string       // "HH:MM"
+  readonly duracao_min: number   // inteiro, 1..600
+
+  readonly criado_em: ISOTimestamp
+  readonly editado_em: ISOTimestamp | null  // null até a primeira edição (ADR-0008)
 }
