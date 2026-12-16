@@ -1,9 +1,12 @@
 import { openDB, type IDBPDatabase, type DBSchema } from "idb"
-import type { Usuario, Plano, Exercicio, RegistroDeAderencia, RegistroDePeso } from "@/types"
+import type { Usuario, Plano, Exercicio, RegistroDeAderencia, RegistroDePeso, AtividadeLivre } from "@/types"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
 
 export const DB_NAME    = "rotina-sync"
-export const DB_VERSION = 2
+// v3 (fase 4, ADR-0023): store atividades_livres. IndexedDB não volta de
+// versão — um código v2 não abre um banco v3. Rollback é PARA FRENTE: reverte-se
+// a UI e mantém-se DB_VERSION = 3 com o bloco de criação abaixo.
+export const DB_VERSION = 3
 
 interface RotinaDB extends DBSchema {
   usuarios: {
@@ -33,6 +36,13 @@ interface RotinaDB extends DBSchema {
   registros_peso: {
     key: string
     value: RegistroDePeso
+    indexes: {
+      por_usuario_e_data: [string, string]
+    }
+  }
+  atividades_livres: {
+    key: string
+    value: AtividadeLivre
     indexes: {
       por_usuario_e_data: [string, string]
     }
@@ -83,6 +93,18 @@ export async function openDb(name = DB_NAME): Promise<RotinaIDB> {
         // (ADR-0018) leem por este índice dentro da mesma transação de escrita.
         pesos.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
       }
+
+      if (oldVersion < 3) {
+        // Aditivo (ADR-0023): só cria o store novo; nenhum dado existente é lido
+        // ou reescrito. [usuario_id, data]: listarPorPeriodo da Semana.
+        const atividades = db.createObjectStore("atividades_livres", { keyPath: "id" })
+        atividades.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
+      }
+    },
+    // Outra aba (ou o próprio app recém-atualizado) pede uma versão mais nova:
+    // fechar esta conexão para a atualização não ficar bloqueada por ela.
+    blocking() {
+      db.close()
     },
   })
   await seedIfNeeded(db)

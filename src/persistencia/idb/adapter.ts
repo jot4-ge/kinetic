@@ -5,9 +5,10 @@ import type {
   ExercicioRepositorio,
   RegistroRepositorio,
   PesoRepositorio,
+  AtividadeLivreRepositorio,
 } from "../contratos"
 import type {
-  UsuarioId, PlanoId, ExercicioId, RegistroId,
+  UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId,
   ISODate,
   PlanoAtivo,
 } from "@/types"
@@ -18,6 +19,7 @@ import {
   parseExercicio,
   parseRegistroDeAderencia,
   parseRegistroDePeso,
+  parseAtividadeLivre,
 } from "@/types"
 import { arquivarPlano } from "@/dominio/plano"
 import type { RotinaIDB } from "./db"
@@ -195,6 +197,30 @@ function makePesos(db: RotinaIDB): PesoRepositorio {
   }
 }
 
+function makeAtividades(db: RotinaIDB): AtividadeLivreRepositorio {
+  return {
+    async salvar(atividade) {
+      // Valida antes de gravar: a atividade vem de um formulário, não do Motor.
+      await db.put("atividades_livres", parseAtividadeLivre(atividade))
+    },
+
+    async buscar(id: AtividadeLivreId) {
+      const raw = await db.get("atividades_livres", id)
+      return raw ? parseAtividadeLivre(raw) : null
+    },
+
+    async remover(id: AtividadeLivreId) {
+      await db.delete("atividades_livres", id)
+    },
+
+    async listarPorPeriodo(usuarioId: UsuarioId, de: ISODate, ate: ISODate) {
+      const range = IDBKeyRange.bound([usuarioId, de], [usuarioId, ate])
+      const raws = await db.getAllFromIndex("atividades_livres", "por_usuario_e_data", range)
+      return raws.map(parseAtividadeLivre)
+    },
+  }
+}
+
 export function createIdbAdapter(db: RotinaIDB): CamadaDePersistencia {
   return {
     usuarios:   makeUsuarios(db),
@@ -202,5 +228,6 @@ export function createIdbAdapter(db: RotinaIDB): CamadaDePersistencia {
     exercicios: makeExercicios(db),
     registros:  makeRegistros(db),
     pesos:      makePesos(db),
+    atividades: makeAtividades(db),
   }
 }
