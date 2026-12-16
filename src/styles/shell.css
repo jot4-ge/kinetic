@@ -19,6 +19,13 @@
   display: none;
 }
 
+/* Telas v2 além da Hoje (Semana, /dia/:data): largura toda, sem o cabeçalho
+   antigo — o Hero traz wordmark e Perfil. */
+.app-shell.app-shell--v2 {
+  max-width: none;
+  padding: 0;
+}
+
 /* Espaço da barra fixa no pé de toda tela com navegação. */
 .app-layout--com-nav {
   padding-bottom: calc(var(--ui-space-8) + var(--safe-bottom));

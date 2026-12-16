@@ -1,0 +1,528 @@
+/* ─── Tela Semana — identidade v2 (fase 4 da remodelagem, ADR-0020/0022) ────
+   Só composição e disposição dos componentes de src/ui/: cores de theme.css,
+   espaço, raio, fonte e movimento de src/ui/tokens.css. Cores de pilar fixas
+   (brand §4.1): treino = azul egeu (--pilar-treino), atividade livre e
+   refeições = ouro; sempre com ícone ou texto ao lado.
+
+   Seletores de componente (.k-*) prefixados por .semana-tela: o CSS dos
+   componentes chega depois deste no bundle. O mesmo vale para o painel
+   (.painel-atividade), que vive dentro de um <dialog>.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.semana-tela {
+  font-family: var(--ui-font-body);
+}
+
+.semana-tela__suave { color: var(--text-muted); }
+.semana-tela__sem-margem { margin: 0; }
+
+.semana-tela__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+/* ─── Topo ──────────────────────────────────────────────────────────────── */
+
+.semana-tela__avatar {
+  width: var(--ui-touch-target-min);
+  height: var(--ui-touch-target-min);
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ouro-moldura);
+  background: var(--ouro-tint);
+  color: var(--hero-texto);
+}
+
+.semana-tela__avatar:focus-visible,
+.semana-tela a:focus-visible,
+.semana-tela button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* As três métricas do Hero são do PC; no celular, os cartões de resumo. */
+.semana-tela__metricas { display: none; }
+
+/* ─── Conteúdo ──────────────────────────────────────────────────────────── */
+
+.semana-tela__grade {
+  display: grid;
+  gap: var(--ui-space-6);
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-6);
+}
+
+.semana-tela__so-celular {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.semana-tela__so-pc { display: none; }
+
+.semana-tela__esta-semana {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+/* No celular, "Esta semana" é só o acesso ao mês (a faixa faz o resto). */
+.semana-tela__esta-semana > .semana-tela__linha { display: none; }
+
+.semana-tela__ver-mes,
+.semana-tela__link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-touch-target-min);
+  padding: 0 var(--ui-space-1);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--ui-radius-sm);
+}
+
+.semana-tela__ver-mes { margin-top: calc(-1 * var(--ui-space-4)); }
+
+/* ─── Faixa de dias (celular) ───────────────────────────────────────────── */
+
+.semana-tela .semana-tela__faixa { gap: var(--ui-space-2); padding: var(--ui-space-3) var(--ui-space-2); }
+
+.semana-tela__faixa-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.semana-tela__faixa-dia {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-touch-target-min);
+  padding: var(--ui-space-1) 0 var(--ui-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.semana-tela__faixa-dia.is-selecionado {
+  border-color: var(--ouro-moldura);
+  background: var(--ouro-tint);
+}
+
+.semana-tela__faixa-letra {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.semana-tela__faixa-numero,
+.semana-tela__cartao-dia-numero {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ui-radius-pill);
+  font: 500 16px var(--ui-font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.semana-tela__faixa-dia.is-hoje .semana-tela__faixa-numero,
+.semana-tela__cartao-dia.is-hoje .semana-tela__cartao-dia-numero {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.semana-tela__marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 24px;
+}
+
+.semana-tela__marca-treino,
+.semana-tela__marca-livre {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.semana-tela__marca-treino {
+  color: var(--pilar-treino);
+  background: color-mix(in srgb, var(--pilar-treino) 16%, transparent);
+}
+
+.semana-tela__marca-livre {
+  color: var(--accent-text);
+  background: var(--ouro-tint);
+}
+
+.semana-tela__marca-descanso { color: var(--text-muted); }
+
+.semana-tela__ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ui-radius-pill);
+}
+
+.semana-tela__ponto.is-cumprido { background: var(--accent); }
+
+.semana-tela__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.semana-tela__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.semana-tela__legenda .semana-tela__marca-treino,
+.semana-tela__legenda .semana-tela__marca-livre {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── Resumo (celular) ──────────────────────────────────────────────────── */
+
+.semana-tela__resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semana-tela .semana-tela__resumo .k-cartao { height: 100%; padding: var(--ui-space-3); }
+
+/* Número em cima, rótulo embaixo, como no design. */
+.semana-tela .k-metrica { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.semana-tela .semana-tela__resumo .k-metrica__valor { font-size: 22px; line-height: 28px; }
+
+/* ─── Próximos dias ─────────────────────────────────────────────────────── */
+
+.semana-tela__proximos { display: grid; gap: var(--ui-space-3); }
+
+.semana-tela__lista-proximos,
+.semana-tela__itens {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semana-tela__proximo {
+  display: grid;
+  grid-template-columns: 40px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-lg);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.semana-tela__proximo { cursor: pointer; }
+button.semana-tela__proximo:hover { border-color: var(--ouro-moldura); }
+
+.semana-tela__proximo--livre {
+  border-style: dashed;
+  border-color: var(--ouro-moldura);
+  background: transparent;
+}
+
+.semana-tela__data {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+
+.semana-tela__data-dia { font-size: 12px; color: var(--text-muted); }
+.semana-tela__data-numero { font: 500 20px var(--ui-font-data); font-variant-numeric: tabular-nums; }
+
+.semana-tela__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ui-radius-md);
+}
+
+.semana-tela__icone--treino {
+  color: var(--pilar-treino);
+  background: color-mix(in srgb, var(--pilar-treino) 16%, transparent);
+}
+
+.semana-tela__icone--livre { color: var(--accent-text); background: var(--ouro-tint); }
+.semana-tela__icone--descanso { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 16%, transparent); }
+
+.semana-tela__proximo-texto { display: grid; gap: 2px; min-width: 0; }
+
+.semana-tela__proximo-titulo,
+.semana-tela__item-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.semana-tela__hora { font-size: 13px; color: var(--text); }
+
+/* ─── Lista do dia ──────────────────────────────────────────────────────── */
+
+.semana-tela .semana-tela__dia { gap: var(--ui-space-3); }
+
+.semana-tela__item {
+  display: grid;
+  grid-template-columns: 48px 22px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: var(--ui-touch-target-min);
+  padding: var(--ui-space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.semana-tela__item { cursor: pointer; border-radius: var(--ui-radius-sm); }
+
+.semana-tela__item-hora { font-size: 13px; color: var(--text-muted); }
+.semana-tela__item.is-atual .semana-tela__item-hora { color: var(--accent-text); }
+.semana-tela__item-texto { display: grid; gap: 2px; min-width: 0; }
+.semana-tela__item-nome--treino { color: var(--secondary); }
+
+.semana-tela__status {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--ui-radius-pill);
+  border: 1.5px solid var(--border-hairline);
+  color: var(--on-accent);
+}
+
+.semana-tela__status.is-seguiu { background: var(--accent); border-color: var(--accent); }
+.semana-tela__status.is-atual { border-color: var(--accent-text); box-shadow: inset 0 0 0 4px var(--bg-elevated), inset 0 0 0 11px var(--accent); }
+.semana-tela__status--treino { border-color: var(--pilar-treino); color: var(--bg-elevated); }
+.semana-tela__status--treino.is-feito { background: var(--pilar-treino); }
+.semana-tela__status--livre { border-style: dashed; border-color: var(--ouro-moldura); color: var(--accent-text); }
+
+.semana-tela__adicionar,
+.semana-tela__mais-atividade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-height: var(--ui-touch-target-min);
+  border: 1px dashed var(--ouro-moldura);
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--accent-text);
+  font: 500 14px var(--ui-font-body);
+  cursor: pointer;
+}
+
+.semana-tela__adicionar:hover,
+.semana-tela__mais-atividade:hover { background: var(--ouro-tint); }
+
+/* ─── Cartões de dia (PC) ───────────────────────────────────────────────── */
+
+.semana-tela__cartoes-dia {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semana-tela__cartao-dia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-lg);
+  background: var(--bg-elevated);
+}
+
+.semana-tela__cartao-dia.is-selecionado {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.semana-tela__cartao-dia-botao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--ui-radius-md);
+}
+
+.semana-tela__cartao-dia-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.semana-tela__cartao-dia-numero { width: 32px; height: 32px; font-size: 15px; color: var(--text); }
+
+.semana-tela__bloco {
+  display: grid;
+  gap: 2px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.semana-tela__bloco .ui-dado { font-size: 12px; line-height: 16px; }
+
+.semana-tela__bloco--treino {
+  border: 1px solid color-mix(in srgb, var(--pilar-treino) 40%, transparent);
+  background: color-mix(in srgb, var(--pilar-treino) 14%, transparent);
+}
+
+.semana-tela__bloco-titulo { font-weight: 600; }
+
+.semana-tela__bloco--descanso {
+  background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  color: var(--text-muted);
+}
+
+.semana-tela__bloco--livre {
+  border: 1px dashed var(--ouro-moldura);
+  background: var(--ouro-tint);
+}
+
+.semana-tela__bloco--refeicoes { border: 1px solid var(--border-hairline); }
+
+.semana-tela__cartao-dia .semana-tela__ponto { align-self: center; }
+.semana-tela__mais-atividade { margin-top: auto; font-size: 13px; }
+
+/* ─── Painéis (Adicionar atividade, Horário do treino) ──────────────────── */
+
+.painel-atividade {
+  display: grid;
+  gap: var(--ui-space-4);
+  font-family: var(--ui-font-body);
+}
+
+.painel-atividade__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--ui-space-2);
+}
+
+.painel-atividade__campos--dois { grid-template-columns: 1fr 1fr; }
+
+/* Três campos numa linha no celular: um pouco menos de respiro, para a data
+   (com o ícone nativo do seletor) caber inteira. */
+.painel-atividade .k-campo__input { width: 100%; min-width: 0; padding: 0 var(--ui-space-2); font-size: 14px; }
+
+.painel-atividade__nota,
+.painel-atividade__texto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-muted);
+}
+
+.painel-atividade__nota {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ouro-tint);
+}
+
+.painel-atividade__destaque { color: var(--accent-text); }
+
+.painel-atividade__erro {
+  margin: 0;
+  font-size: 13px;
+  color: var(--feedback-erro);
+}
+
+/* ─── PC ────────────────────────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .semana-tela .semana-tela__topo .k-hero__topo { display: none; }
+
+  .semana-tela__topo { position: relative; }
+
+  .semana-tela__metricas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4) var(--ui-space-7) 0;
+  }
+
+  .semana-tela .semana-tela__metricas .k-metrica {
+    min-width: 96px;
+    padding: var(--ui-space-3) var(--ui-space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--ui-radius-md);
+  }
+
+  .semana-tela__so-celular { display: none; }
+  .semana-tela__so-pc { display: inline; }
+  .semana-tela__cartoes-dia.semana-tela__so-pc { display: grid; }
+
+  .semana-tela__esta-semana > .semana-tela__linha { display: flex; }
+  .semana-tela__ver-mes { justify-self: end; margin-top: 0; }
+
+  .semana-tela__grade {
+    max-width: 1280px;
+    padding: var(--ui-space-6) var(--ui-space-7) var(--ui-space-7);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--ui-space-6);
+    align-items: start;
+  }
+
+  .semana-tela__esta-semana { grid-column: 1 / -1; }
+  .semana-tela__area-dia { grid-column: 1; grid-row: 2; }
+  .semana-tela__area-proximos { grid-column: 2; grid-row: 2; }
+}
+
+/* PC largo: as métricas sobem para dentro do Hero, à direita do título. */
+@media (min-width: 1200px) {
+  .semana-tela__metricas {
+    position: absolute;
+    right: var(--ui-space-7);
+    bottom: var(--ui-space-6);
+    padding: 0;
+  }
+}
