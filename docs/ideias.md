@@ -107,18 +107,20 @@ uso mostrar que a repetição manual pesa.
 
 ---
 
-## JJ em dois lugares: `jj_realizado` e Atividade livre "Jiu-jítsu"
+## JJ: aposentar `tem_jj` e `jj_realizado`
 
-Desde a fase 4 da remodelagem o jiu-jítsu existe de dois jeitos: dentro do
-Plano (`SessaoTreino.tem_jj`, com o botão "Jiu-jitsu concluído" da Hoje gravando
-`RegistroDeAderencia.jj_realizado`) e fora dele, como Atividade livre do tipo
-Jiu-jítsu (ADR-0023). A Semana ignora `jj_realizado` e mostra só as Atividades
-livres. Direções candidatas, nenhuma decidida:
+Decidido na fase 4 (ADR-0023): o jiu-jítsu passa a ser registrado só como
+Atividade livre do tipo Jiu-jítsu. O botão "Jiu-jitsu concluído" saiu da Hoje e
+de /dia/:data. Os campos ficaram, sem migração: o Motor ainda grava
+`SessaoTreino.tem_jj` (que nada lê) e `RegistroDeAderencia.jj_realizado`
+nasce `null` e não é mais gravado; Registros antigos com `true`/`false`
+continuam aparecendo no painel do Calendário e no Histórico, que escondem a
+linha quando o valor é `null`.
 
-- tirar o JJ do Plano e da Hoje e tratá-lo só como Atividade livre (o
-  `jj_realizado` antigo continua legível no Histórico, sem migração);
-- manter o JJ do Plano e excluir "Jiu-jítsu" dos tipos de Atividade livre;
-- unificar na leitura: a Semana mostrar `jj_realizado === true` como uma
-  atividade do dia, sem gravar nada novo.
+O que resta da unificação:
 
-A primeira é a mais simples de explicar; as três precisam de ADR.
+- aposentar `tem_jj` e `jj_realizado` do schema e do Motor (e `dias_jj` da
+  entrada do Motor, se nada mais o usar), com migração que não apague o
+  histórico de quem já registrou JJ;
+- decidir se o Histórico e o Diário leem as Atividades livres do dia (hoje só a
+  Semana, a Hoje e /dia/:data as mostram).

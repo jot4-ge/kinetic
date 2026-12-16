@@ -14,7 +14,7 @@ import {
 import type { AtividadeLivre, Plano, Refeicao, RegistroDeAderencia, StatusDeRefeicao } from "@/types"
 import { rotuloDaAtividade } from "@/features/semana/atividade-livre-core"
 import {
-  alternarStatusRefeicao, definirChecklistItem, definirJJ, definirTreino, incrementarAgua, statusDaRefeicao,
+  alternarStatusRefeicao, definirChecklistItem, definirTreino, incrementarAgua, statusDaRefeicao,
 } from "./hoje-core"
 import {
   ML_POR_COPO, consumoDoDia, contarCopos, formatarLitros, kcalRestantes, refeicoesSeguidas, type ResumoTreino,
@@ -203,11 +203,6 @@ export function CartaoTreino({
           rotulo="Treino"
           onAlternar={() => aplicar((r) => definirTreino(r, r.treino_realizado !== true))}
         />
-        <BotaoAlternar
-          feito={registro.jj_realizado === true}
-          rotulo="Jiu-jitsu"
-          onAlternar={() => aplicar((r) => definirJJ(r, r.jj_realizado !== true))}
-        />
       </div>
     </Cartao>
   )
@@ -237,27 +232,14 @@ export function CartaoAtividadeLivre({ atividade, onAbrir }: { atividade: Ativid
   )
 }
 
-// Sem sessão no dia: o Jiu-jitsu (que o Plano não marca fora dos dias de
-// musculação) ganha cartão próprio, como na tela antiga.
-export function CartaoSemSessao({
-  registro,
-  aplicar,
-  ehHoje = true,
-}: {
-  registro: RegistroDeAderencia
-  aplicar: Aplicar
-  ehHoje?: boolean
-}) {
+// Sem sessão no dia: só o aviso. O Jiu-jitsu deixou de ter botão de concluído
+// (ADR-0023): registra-se como Atividade livre, que aparece em "O dia".
+// jj_realizado continua no schema e é lido em Registros antigos (Calendário,
+// Histórico), mas nada mais o grava.
+export function CartaoSemSessao({ ehHoje = true }: { ehHoje?: boolean }) {
   return (
     <Cartao como="article" className="hoje-tela__jj">
       <span className="ui-corpo-ui">{ehHoje ? "Sem treino de musculação hoje." : "Sem treino de musculação neste dia."}</span>
-      <div className="hoje-tela__alternar">
-        <BotaoAlternar
-          feito={registro.jj_realizado === true}
-          rotulo="Jiu-jitsu"
-          onAlternar={() => aplicar((r) => definirJJ(r, r.jj_realizado !== true))}
-        />
-      </div>
     </Cartao>
   )
 }

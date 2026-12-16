@@ -178,7 +178,9 @@ export interface ResumoRegistro {
   readonly data: string
   readonly refeicoesSeguidas: readonly string[]
   readonly treinoRealizado: boolean
-  readonly jjRealizado: boolean
+  // null = sem registro de JJ no dia (o botão saiu na fase 4; JJ agora é
+  // Atividade livre): a linha some, como no painel do Calendário.
+  readonly jjRealizado: boolean | null
   readonly aguaConsumidaMl: number
 }
 
@@ -195,7 +197,7 @@ export function resumirRegistro(
     data: formatarDataCurta(registro.data),
     refeicoesSeguidas,
     treinoRealizado: registro.treino_realizado === true,
-    jjRealizado: registro.jj_realizado === true,
+    jjRealizado: registro.jj_realizado,
     aguaConsumidaMl: registro.agua_consumida_ml ?? 0,
   }
 }

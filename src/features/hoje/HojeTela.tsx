@@ -226,7 +226,7 @@ export function HojeTela({
             {treino ? (
               <CartaoTreino treino={treino} registro={registro} aplicar={aplicar} />
             ) : (
-              <CartaoSemSessao registro={registro} aplicar={aplicar} />
+              <CartaoSemSessao />
             )}
             {ordenarAtividades(atividades).map((atividade) => (
               <CartaoAtividadeLivre

@@ -101,7 +101,7 @@ export function DiaTela({
             {treino ? (
               <CartaoTreino treino={treino} registro={registro} aplicar={aplicar} />
             ) : (
-              <CartaoSemSessao registro={registro} aplicar={aplicar} ehHoje={false} />
+              <CartaoSemSessao ehHoje={false} />
             )}
             {ordenarAtividades(atividades).map((atividade) => (
               <CartaoAtividadeLivre

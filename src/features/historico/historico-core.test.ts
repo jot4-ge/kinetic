@@ -337,13 +337,18 @@ describe("resumirRegistro", () => {
     })
   })
 
-  it("trata treino/JJ null como false e água null como 0", () => {
+  it("trata treino null como false, JJ null como sem registro e água null como 0", () => {
     const r = registro({ id: "r1", data: "2026-07-01", plano_id: "p1" })
     const resumo = resumirRegistro(r, nomes)
     expect(resumo.treinoRealizado).toBe(false)
-    expect(resumo.jjRealizado).toBe(false)
+    expect(resumo.jjRealizado).toBeNull()
     expect(resumo.aguaConsumidaMl).toBe(0)
     expect(resumo.refeicoesSeguidas).toEqual([])
+  })
+
+  it("JJ de Registro antigo continua lido: true é sim, false é não", () => {
+    expect(resumirRegistro(registro({ id: "r1", data: "2026-07-01", plano_id: "p1", jj: true }), nomes).jjRealizado).toBe(true)
+    expect(resumirRegistro(registro({ id: "r1", data: "2026-07-01", plano_id: "p1", jj: false }), nomes).jjRealizado).toBe(false)
   })
 
   it("cai no id quando o nome não está no mapa (defensivo)", () => {

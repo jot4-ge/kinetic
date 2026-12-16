@@ -105,13 +105,6 @@ export function definirTreino(
   return { ...registro, treino_realizado: feito }
 }
 
-export function definirJJ(
-  registro: RegistroDeAderencia,
-  feito: boolean,
-): RegistroDeAderencia {
-  return { ...registro, jj_realizado: feito }
-}
-
 export function definirChecklistItem(
   registro: RegistroDeAderencia,
   item_id: string,

@@ -95,7 +95,9 @@ function CardDia({ dia, metaAguaMl }: { dia: DiaExibicao; metaAguaMl: number }) 
         )}
       </Atributo>
       <Atributo rotulo="Treino">{resumo.treinoRealizado ? "sim" : "não"}</Atributo>
-      <Atributo rotulo="Jiu-jitsu">{resumo.jjRealizado ? "sim" : "não"}</Atributo>
+      {resumo.jjRealizado !== null ? (
+        <Atributo rotulo="Jiu-jitsu">{resumo.jjRealizado ? "sim" : "não"}</Atributo>
+      ) : null}
       <Atributo rotulo="Água" mono>
         {resumo.aguaConsumidaMl}
         <span className="dias__ausente"> / {metaAguaMl} ml</span>
