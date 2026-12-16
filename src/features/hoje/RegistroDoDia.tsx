@@ -1,6 +1,10 @@
-// Editor de Registro de Aderência de UM dia — o mesmo para "hoje" e para
-// qualquer dia passado (ADR-0015). Recebe a data, o Plano vigente naquela data e
-// o Registro já existente (ou null); resolve o restante e escreve o upsert.
+// Editor de Registro de Aderência de UM dia — o editor da v1, hoje usado só por
+// /dia/:data (DiaPage). A tela Hoje migrou para a identidade v2 (HojeTela, fase
+// 3 da remodelagem, ADR-0022); este editor migra junto com a tela Semana. Os dois
+// gravam pelo mesmo hook (useEdicaoRegistro) e pelos mesmos reducers
+// (hoje-core), então o Registro é o mesmo nos dois caminhos (ADR-0015).
+// Recebe a data, o Plano vigente naquela data e o Registro já existente (ou
+// null); resolve o restante e escreve o upsert.
 //
 // Toda "today-ness" some daqui: a data vem por prop, o dia da semana e o rótulo
 // derivam dela, e `retroativo` (data != hoje) decide o carimbo de editado_em
@@ -11,7 +15,7 @@
 // (progresso), coluna principal de refeições e aside de água/treino/checklist
 // (brand.md). Puramente visual — nenhuma regra de negócio mora aqui.
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { BotaoIcone } from "@/components/BotaoIcone"
@@ -20,17 +24,16 @@ import { formatarISODate, diaDaSemanaDeISO } from "@/utils/data"
 import { formatarDataCurta } from "@/features/historico/historico-core"
 import type {
   Plano, PerfilDeRefeicao, SessaoTreino, Exercicio, ExercicioId,
-  RegistroDeAderencia, RegistroId, ISODate, DiaDaSemana,
+  RegistroDeAderencia, ISODate, DiaDaSemana,
 } from "@/types"
+import { useEdicaoRegistro } from "./useEdicaoRegistro"
 import {
-  resolverRegistroDoDia,
   statusDaRefeicao,
   alternarStatusRefeicao,
   incrementarAgua,
   definirTreino,
   definirJJ,
   definirChecklistItem,
-  carimbarEdicao,
   formatarRepeticao,
   saudacaoDoDia,
 } from "./hoje-core"
@@ -156,21 +159,14 @@ export function RegistroDoDia({
   const sessao: SessaoTreino | undefined = plano.sessoes_treino.find((s) => s.dia_da_semana === dia)
 
   const [exercicios, setExercicios] = useState<Map<string, Exercicio> | null>(null)
-  const [registro, setRegistro] = useState<RegistroDeAderencia>(() =>
-    resolverRegistroDoDia(registroExistente, {
-      id: crypto.randomUUID() as string as RegistroId,
-      usuario_id: plano.usuario_id,
-      plano_id: plano.id,
-      data,
-      checklist_template: plano.checklist_template,
-    }),
-  )
-  const [erroSalvar, setErroSalvar] = useState<string | null>(null)
-
-  // Refs evitam closures obsoletas em cliques rápidos e garantem que
-  // carimbarEdicao (ADR-0008) leia o estado de persistência mais recente.
-  const registroRef = useRef<RegistroDeAderencia>(registro)
-  const jaPersistidoRef = useRef(registroExistente !== null)
+  // retroativo = escrever num dia que não é hoje: carimba editado_em já na
+  // primeira gravação (ADR-0015).
+  const { registro, erroSalvar, aplicar } = useEdicaoRegistro({
+    data,
+    plano,
+    registroExistente,
+    retroativo: !ehHoje,
+  })
 
   useEffect(() => {
     let ativo = true
@@ -182,23 +178,6 @@ export function RegistroDoDia({
       ativo = false
     }
   }, [persistencia])
-
-  async function aplicar(reducer: (r: RegistroDeAderencia) => RegistroDeAderencia) {
-    const atual = registroRef.current
-    // retroativo = escrever num dia que não é hoje: carimba editado_em já na
-    // primeira gravação (ADR-0015).
-    const novo = carimbarEdicao(reducer(atual), jaPersistidoRef.current, !ehHoje, () => new Date())
-    registroRef.current = novo
-    jaPersistidoRef.current = true
-    setRegistro(novo)
-    setErroSalvar(null)
-    try {
-      await persistencia.registros.salvar(novo)
-    } catch (erro) {
-      console.error("Falha ao salvar o registro:", erro)
-      setErroSalvar("Não foi possível salvar. Tente de novo.")
-    }
-  }
 
   if (exercicios === null) return null
 

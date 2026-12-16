@@ -1,50 +1,75 @@
-// Capturas da tela "hoje" (RegistroDoDia) e do header compartilhado, nos dois
-// temas e nos dois tamanhos — refino de ornamentação (ADR-0016) + quitação do
-// bug de scroll horizontal do header em mobile (docs/ideias.md).
+// Capturas da tela Hoje (identidade v2, fase 3 da remodelagem) nos dois temas,
+// nos dois tamanhos e nos três estados do dia, no topo e rolada.
 //
-// Mesmo padrão de e2e/historico-visual.spec.ts: harness em memória, sem banco,
-// tema emulado por prefers-color-scheme (como useTheme resolve "sistema").
+// Harness em memória, sem banco; tema emulado por prefers-color-scheme. Os
+// cenários (?hoje=) acrescentam Registros relativos ao dia do relógio, que o
+// teste fixa: quarta 29/07/2026 (Perfil CEDO, 6 refeições, sessão de peito) e
+// sexta 31/07/2026 (sem sessão de musculação) para o descanso.
 
 import { test, expect, type Page } from "@playwright/test"
 
-// Quarta-feira (Perfil CEDO, 6 refeições), mesma data do HOJE da fixture: o
-// número de refeições e o título do dia não dependem de quando o teste roda.
-// Sem "Z": meio-dia local, para o fuso não mudar o dia.
-const HOJE_FIXO = new Date("2026-07-29T12:00:00")
+const QUARTA_15H = new Date("2026-07-29T15:00:00")
+const QUARTA_21H = new Date("2026-07-29T21:00:00")
+const SEXTA_15H = new Date("2026-07-31T15:00:00")
 
-async function abrir(page: Page, rota: string, tema: "light" | "dark") {
-  await page.emulateMedia({ colorScheme: tema })
-  await page.clock.setFixedTime(HOJE_FIXO)
-  await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(rota)}`)
-  await page.waitForSelector("html[data-harness-pronto='sim']")
-  await page.waitForSelector(".hoje__titulo")
-  await page.evaluate(() => document.fonts.ready)
-}
+const CENARIOS = [
+  { nome: "treino", relogio: QUARTA_15H, titulo: "Dia de treino" },
+  { nome: "descanso", relogio: SEXTA_15H, titulo: "Dia de descanso" },
+  { nome: "cumprido", relogio: QUARTA_21H, titulo: "Dia cumprido" },
+] as const
 
 const TEMAS = ["light", "dark"] as const
 
-for (const tema of TEMAS) {
-  test(`hoje — ${tema}`, async ({ page }, testInfo) => {
-    await abrir(page, "/hoje", tema)
+async function abrir(page: Page, cenario: string, relogio: Date, tema: "light" | "dark") {
+  await page.emulateMedia({ colorScheme: tema })
+  await page.clock.setFixedTime(relogio)
+  await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/hoje")}&hoje=${cenario}`)
+  await page.waitForSelector("html[data-harness-pronto='sim']")
+  await page.waitForSelector(".hoje-tela")
+  await page.evaluate(() => document.fonts.ready)
+}
 
-    // A tela real, não um esqueleto: título do dia, seções e cards do aside.
-    await expect(page.locator(".hoje__titulo")).toBeVisible()
-    await expect(page.locator(".refeicao")).toHaveCount(6)
-    await expect(page.getByText("Hidratação")).toBeVisible()
-    await expect(page.getByText("Atividade")).toBeVisible()
-    await expect(page.getByText("Checklist")).toBeVisible()
+for (const cenario of CENARIOS) {
+  for (const tema of TEMAS) {
+    test(`hoje ${cenario.nome} — ${tema}`, async ({ page }, testInfo) => {
+      await abrir(page, cenario.nome, cenario.relogio, tema)
+      const nome = `hoje-${cenario.nome}-${tema}-${testInfo.project.name}`
 
-    // O bug registrado em docs/ideias.md: o header não pode forçar scroll
-    // horizontal na página. Medição real, não suposição.
-    const larguras = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }))
-    expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
+      // A tela real: título do estado, as 6 (ou 5) refeições, a semana, o
+      // destino Hoje aceso na navegação visível.
+      await expect(page.getByRole("heading", { level: 1, name: cenario.titulo })).toBeVisible()
+      await expect(page.locator(".hoje-tela__refeicao")).not.toHaveCount(0)
+      await expect(page.getByRole("img", { name: /^Refeições seguidas por dia nesta semana/ })).toBeVisible()
+      const nav = page.getByRole("navigation", { name: "Principal" })
+      await expect(nav.getByRole("link", { name: "Hoje" })).toHaveAttribute("aria-current", "page")
 
-    await page.screenshot({
-      path: `e2e/capturas/hoje-${tema}-${testInfo.project.name}.png`,
-      fullPage: true,
+      // Sem rolagem horizontal, nos dois tamanhos.
+      const larguras = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }))
+      expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
+
+      await page.screenshot({ path: `e2e/capturas/hoje/${nome}-topo.png` })
+      await page.screenshot({ path: `e2e/capturas/hoje/${nome}-inteira.png`, fullPage: true })
+
+      // Rolada: no celular, Hero compacto preso no topo e o resumo compacto
+      // embaixo dele; no PC o Hero não muda.
+      // Rola até a semana ficar logo abaixo do topo compacto, como na
+      // referência: o resumo completo já passou por baixo do Hero.
+      await page.locator(".hoje-tela__semana").evaluate((el) =>
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 230),
+      )
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+      if (testInfo.project.name === "mobile") {
+        await expect(page.locator(".k-hero")).toHaveClass(/k-hero--compacto/)
+        await expect(page.locator(".hoje-tela__resumo-compacto")).toBeVisible()
+        const topoHero = await page.locator(".k-hero").evaluate((el) => el.getBoundingClientRect().top)
+        expect(topoHero).toBe(0)
+      } else {
+        await expect(page.locator(".k-hero")).not.toHaveClass(/k-hero--compacto/)
+      }
+      await page.screenshot({ path: `e2e/capturas/hoje/${nome}-rolada.png` })
     })
-  })
+  }
 }

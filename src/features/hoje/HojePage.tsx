@@ -1,22 +1,25 @@
-// Tela "hoje" — o caso particular de RegistroDoDia em que a data é a de hoje
-// (ADR-0015). Aqui só há o CAMINHO RÁPIDO de resolução de contexto: o Plano Ativo
-// (buscarAtivo, sem varrer Planos) e o Registro de hoje (buscarPorData). A UI de
-// edição inteira — refeições, água, treino/JJ, checklist — vive em RegistroDoDia
-// e é a mesma para qualquer dia; "hoje" não a duplica.
+// Tela "hoje" — o caso particular do dia em que a data é a de hoje (ADR-0015).
+// Aqui só se RESOLVE o contexto: o Plano Ativo (buscarAtivo, caminho rápido), o
+// Registro de hoje (buscarPorData) e, para a semana e a sequência do painel, os
+// Planos e os Registros desde o início do primeiro Plano. A tela em si é
+// HojeTela (identidade v2, fase 3 da remodelagem, ADR-0022); dias passados
+// seguem no editor antigo (RegistroDoDia, via DiaPage).
 
 import { useEffect, useState } from "react"
 import { Navigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { formatarISODate } from "@/utils/data"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
-import type { PlanoAtivo, RegistroDeAderencia, ISODate } from "@/types"
-import { RegistroDoDia } from "./RegistroDoDia"
+import type { Exercicio, ISODate, Plano, PlanoAtivo, RegistroDeAderencia } from "@/types"
+import { HojeTela } from "./HojeTela"
 
 interface EstadoCarregado {
   plano: PlanoAtivo
   data: ISODate
   registro: RegistroDeAderencia | null
-  nomeUsuario: string | null
+  registrosAnteriores: RegistroDeAderencia[]
+  planos: Plano[]
+  exercicios: Map<string, Exercicio>
 }
 
 export function HojePage() {
@@ -37,13 +40,27 @@ export function HojePage() {
         return
       }
       const data = formatarISODate(new Date())
-      const [registro, usuario] = await Promise.all([
+      const [registro, planos, exercicios] = await Promise.all([
         persistencia.registros.buscarPorData(ID_USUARIO_LOCAL, data),
-        persistencia.usuarios.buscar(ID_USUARIO_LOCAL),
+        persistencia.planos.listarPorUsuario(ID_USUARIO_LOCAL),
+        persistencia.exercicios.listarTodos(),
       ])
+      // A sequência pode atravessar Planos: lê desde o começo do primeiro.
+      const inicio = planos.reduce<ISODate>(
+        (min, p) => (p.vigencia.inicio < min ? p.vigencia.inicio : min),
+        plano.vigencia.inicio,
+      )
+      const registrosAnteriores = await persistencia.registros.listarPorPeriodo(ID_USUARIO_LOCAL, inicio, data)
       if (!ativo) return
 
-      setEstado({ plano, data, registro, nomeUsuario: usuario?.nome ?? null })
+      setEstado({
+        plano,
+        data,
+        registro,
+        registrosAnteriores: registrosAnteriores.filter((r) => r.data !== data),
+        planos,
+        exercicios: new Map(exercicios.map((e) => [e.id as string, e])),
+      })
       setCarregando(false)
     }
     void carregar()
@@ -57,11 +74,13 @@ export function HojePage() {
   if (!estado) return null
 
   return (
-    <RegistroDoDia
+    <HojeTela
       data={estado.data}
       plano={estado.plano}
       registroExistente={estado.registro}
-      nomeUsuario={estado.nomeUsuario}
+      registrosAnteriores={estado.registrosAnteriores}
+      planos={estado.planos}
+      exercicios={estado.exercicios}
     />
   )
 }

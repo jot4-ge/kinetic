@@ -229,6 +229,17 @@
   margin-bottom: var(--space-2);
 }
 
+.perfil__card--aparencia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.perfil__card .perfil__card-texto--solto {
+  margin-bottom: 0;
+}
+
 .perfil__card-texto {
   color: var(--text-muted);
   font-size: 14px;

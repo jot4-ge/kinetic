@@ -6,3 +6,4 @@
 .k-nav__item:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .k-nav--lateral .k-nav__item { flex-direction: row; justify-content: flex-start; gap: var(--ui-space-3); padding: 0 var(--ui-space-3); font-size: 14px; }
 .k-nav__item.is-ativo { color: var(--accent-text); background: var(--ouro-tint); font-weight: 500; }
+.k-nav__rodape { margin-top: auto; padding-top: var(--ui-space-4); }

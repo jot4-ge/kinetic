@@ -7,6 +7,27 @@ priorizada, ou ser descartada. Registrar não é comprometer.
 
 ---
 
+## Ritmo esperado do dia na tela Hoje ("adiantado" / "atrasado")
+
+A referência de design da Hoje (fase 3 da remodelagem, ADR-0022) mostra no
+`Arco` de calorias uma marca de **ritmo esperado** e uma etiqueta ADIANTADO. Ficou
+fora do v1 porque o domínio não define "ritmo": é uma regra de produto nova. A
+proposta da auditoria da fase 3, para decidir com ADR:
+
+- **Ritmo esperado** = kcal das refeições previstas com horário até agora ÷ kcal
+  previstas no dia inteiro, em [0, 1]. Usa só `Refeicao.horario` e as macros das
+  Opções; nenhum campo novo. O `Arco` já aceita `ritmo` (0 a 1) e desenha a marca.
+- **Consumo** = kcal das refeições com Seguiu (`macros_reais` quando houver) ÷
+  meta calórica — o mesmo valor que o `Arco` já mostra.
+- **Etiqueta:** consumo ≥ ritmo → ADIANTADO (ou NO RITMO, com uma tolerância a
+  definir); consumo abaixo → ATRASADO. Sempre com texto, nunca só cor.
+
+Questões para o ADR: a tolerância de NO RITMO; se refeição marcada antes do
+horário conta como adiantada; se "atrasado" ajuda ou só pressiona (a voz do app
+é contida, brand §3.1); e o que mostrar em dia passado (sem "agora").
+
+---
+
 ## Retoque de ornamentação nas telas antigas
 
 > Superado pelos [ADR-0020](adr/0020-identidade-visual-v2-ouro-e-azul-egeu.md) e

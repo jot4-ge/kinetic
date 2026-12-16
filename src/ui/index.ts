@@ -13,7 +13,10 @@
 //   Arco diz também o número e a legenda do centro.
 // - Colunas: linha de meta no topo real de uma coluna nesse valor (o
 //   deslocamento fixo de 34px a deixava alta).
-// - Navegacao: safe area por --safe-bottom.
+// - Navegacao: safe area por --safe-bottom; href real por item (clique simples
+//   vai para onSelect, clique com modificador segue o link) e rodapé na lateral
+//   (fase 3).
+// - Colunas: valor null é coluna vazia, dita "sem dado" (fase 3).
 // - Hero: eyebrow em caixa alta (condição dos 11px no brand §5); altura vem de
 //   --hero-altura e --hero-altura-compacta.
 // - Tipos: Campo e Botao aceitam os atributos nativos; Botao só com ícone exige

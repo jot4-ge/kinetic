@@ -1,8 +1,8 @@
-// Shell da aplicação. A rota "/" decide o destino (RotaRaiz); /onboarding, /hoje
-// e /perfil são as telas de produto.
+// Shell da aplicação. A rota "/" decide o destino (RotaRaiz); as telas de
+// produto ganham a navegação de primeiro nível (barra inferior no celular,
+// lateral no PC — src/styles/shell.css).
 
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom"
-import { ThemeToggle } from "@/components/ThemeToggle"
 import { BotaoIcone } from "@/components/BotaoIcone"
 import { AtualizacaoPWA } from "@/components/AtualizacaoPWA"
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage"
@@ -15,16 +15,9 @@ import { PlanoRegistrosPage } from "@/features/historico/PlanoRegistrosPage"
 import { CalendarioPage } from "@/features/calendario/CalendarioPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
 
-// Ícones do header — traço fino, herdam currentColor (cor de texto, nunca ouro).
-function IconePerfil() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" />
-    </svg>
-  )
-}
+import { Navegacao } from "@/ui"
+import { CartaoUsuario } from "@/components/CartaoUsuario"
+import { DESTINOS, destinoDaRota, voltarDaRota } from "@/features/shell/navegacao-core"
 
 function IconeVoltar() {
   return (
@@ -35,70 +28,70 @@ function IconeVoltar() {
   )
 }
 
-// Ação do header conforme a rota — padrão reutilizável de navegação para áreas
-// secundárias: uma única ação por tela, sempre no header. /hoje expõe a entrada
-// para /perfil; as demais expõem o retorno, um salto por vez (master → detail):
-//   /perfil            → /hoje
-//   /historico         → /perfil   (entrada mora no card de Plano do Perfil)
-//   /historico/:plano  → /historico
-//   /calendario        → /hoje     (entrada mora no ícone de calendário do dia)
-//   /dia/:data         → /calendario
-//   /progresso         → /perfil   (entrada mora no card "Progresso de peso" do Perfil)
-// Telas "pré-app" (raiz, onboarding) não têm ação secundária.
 function AcaoHeader() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-
-  if (pathname === "/hoje") {
-    return (
-      <BotaoIcone rotulo="Perfil" onClick={() => navigate("/perfil")}>
-        <IconePerfil />
-      </BotaoIcone>
-    )
-  }
-
-  let voltarPara: string | null = null
-  if (pathname === "/perfil") voltarPara = "/hoje"
-  else if (pathname === "/historico") voltarPara = "/perfil"
-  else if (pathname.startsWith("/historico/")) voltarPara = "/historico"
-  else if (pathname === "/calendario") voltarPara = "/hoje"
-  else if (pathname.startsWith("/dia/")) voltarPara = "/calendario"
-  else if (pathname === "/progresso") voltarPara = "/perfil"
-
-  if (voltarPara) {
-    return (
-      <BotaoIcone rotulo="Voltar" onClick={() => navigate(voltarPara)}>
-        <IconeVoltar />
-      </BotaoIcone>
-    )
-  }
-  return null
+  const voltarPara = voltarDaRota(pathname)
+  if (!voltarPara) return null
+  return (
+    <BotaoIcone rotulo="Voltar" onClick={() => navigate(voltarPara)}>
+      <IconeVoltar />
+    </BotaoIcone>
+  )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  // Telas de duas colunas no desktop (main + aside) abrem a largura; as demais
-  // rotas seguem estreitas: /hoje e /dia/:data (registro + água/treino),
-  // /calendario (grade + painel do mês), /historico (eras + painel da jornada)
-  // e /progresso (métricas + gráfico, mais larga no desktop).
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const destino = destinoDaRota(pathname)
+  const ehHoje = pathname === "/hoje"
+
+  // A Hoje (v2) ocupa a largura toda: o Hero vai de borda a borda e o cabeçalho
+  // antigo sai (o Hero traz wordmark e acesso ao Perfil). As demais telas seguem
+  // como estavam: cabeçalho antigo, coluna estreita ou ampla (main + aside):
+  // /calendario, /dia/:data, /historico e /progresso abrem a largura no desktop.
   const ampla =
-    pathname === "/hoje" ||
     pathname === "/calendario" ||
     pathname.startsWith("/dia/") ||
     pathname.startsWith("/historico") ||
     pathname === "/progresso"
+  const classeShell = ehHoje ? "app-shell app-shell--hoje" : ampla ? "app-shell app-shell--ampla" : "app-shell"
+
+  const irPara = (id: string) => {
+    const alvo = DESTINOS.find((d) => d.id === id)
+    if (alvo?.href) navigate(alvo.href)
+  }
+
   return (
-    <div className={ampla ? "app-shell app-shell--ampla" : "app-shell"}>
-      <div className="app-header-meandro" aria-hidden="true" />
-      <header className="app-header">
-        <span className="app-header__wordmark">KINETIC</span>
-        <div className="app-header__acoes">
-          <AcaoHeader />
-          <ThemeToggle />
-        </div>
-      </header>
-      {children}
-      <AtualizacaoPWA />
+    <div className={destino ? "app-layout app-layout--com-nav" : "app-layout"}>
+      {destino ? (
+        <Navegacao
+          modo="lateral"
+          className="app-nav-lateral"
+          ativo={destino}
+          itens={DESTINOS}
+          onSelect={irPara}
+          rodape={<CartaoUsuario chave={pathname} />}
+        />
+      ) : null}
+      <div className={classeShell}>
+        {ehHoje ? null : (
+          <>
+            <div className="app-header-meandro" aria-hidden="true" />
+            <header className="app-header">
+              <span className="app-header__wordmark">KINETIC</span>
+              <div className="app-header__acoes">
+                <AcaoHeader />
+              </div>
+            </header>
+          </>
+        )}
+        {children}
+        <AtualizacaoPWA />
+      </div>
+      {destino ? (
+        <Navegacao modo="barra" className="app-nav-barra" ativo={destino} itens={DESTINOS} onSelect={irPara} />
+      ) : null}
     </div>
   )
 }
