@@ -123,7 +123,7 @@ O mapa de áreas de foco usa uma figura vetorial de mármore em pé, simétrica 
 
 ## 8. Componentes
 
-`Simbolo`, `Hero`, `Cartao`, `Frontao`, `Etiqueta`, `Botao`, `Seguiu`, `Campo`, `Numero`, `Navegacao`, `Icone`, `Metrica`, `BarraProgresso`, `Anel`, `Arco`, `Colunas`, `Copos`, `Marcadores`, `Medalha`. Eles substituem `Moldura`, `Meandro` e `IndicadorAderencia` e formam a camada `src/ui/` ([ADR-0022](adr/0022-camada-ui-e-remodelagem-em-fases.md)).
+`Simbolo`, `Hero`, `Cartao`, `Frontao`, `Etiqueta`, `Botao`, `Seguiu`, `Campo`, `Numero`, `Navegacao`, `Icone`, `Metrica`, `BarraProgresso`, `Anel`, `Arco`, `Colunas`, `Copos`, `Marcadores`, `Medalha`, além de `Painel` e `Escolha` (fase da Semana). Eles substituem `Moldura`, `Meandro` e `IndicadorAderencia` e formam a camada `src/ui/` ([ADR-0022](adr/0022-camada-ui-e-remodelagem-em-fases.md)).
 
 - **Cartão:** fundo liso `bg-elevated`, hairline, `radius-lg` (20px), padding `space-4`. Sem textura, sem moldura.
 - **Métrica:** número grande em mono, rótulo pequeno em `text-muted`. Nada de ornamento dentro da caixa.

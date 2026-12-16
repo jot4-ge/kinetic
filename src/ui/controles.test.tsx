@@ -6,6 +6,8 @@ import { renderToStaticMarkup as html } from "react-dom/server"
 import { Navegacao } from "./Navegacao/Navegacao"
 import { Numero } from "./Numero/Numero"
 import { Seguiu } from "./Seguiu/Seguiu"
+import { Escolha } from "./Escolha/Escolha"
+import { Painel } from "./Painel/Painel"
 
 describe("Seguiu", () => {
   it("sem valor, nenhuma posição pressionada", () => {
@@ -61,5 +63,51 @@ describe("Navegacao", () => {
       '<div class="k-nav__rodape"><span>Atleta</span></div>',
     )
     expect(html(<Navegacao ativo="hoje" rodape={rodape} />)).not.toContain("k-nav__rodape")
+  })
+})
+
+describe("Escolha", () => {
+  const opcoes = [
+    { valor: "a", rotulo: "Corrida" },
+    { valor: "b", rotulo: "Natação" },
+  ] as const
+
+  it("um rádio por opção, com a legenda do grupo", () => {
+    const saida = html(<Escolha rotulo="Tipo de atividade" opcoes={opcoes} valor="b" />)
+    expect(saida.match(/type="radio"/g)).toHaveLength(2)
+    expect(saida).toContain(">Tipo de atividade</legend>")
+    expect(saida).toMatch(/k-escolha__opcao is-ativo"><input type="radio" class="k-escolha__radio" name="[^"]+" checked="" value="b"/)
+  })
+
+  it("erro fica ligado ao grupo por aria-describedby", () => {
+    const saida = html(<Escolha rotulo="Tipo" opcoes={opcoes} valor={null} erro="Escolha o tipo." />)
+    const id = saida.match(/aria-describedby="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(saida).toContain(`id="${id}" class="k-escolha__erro">Escolha o tipo.</span>`)
+    expect(saida).not.toContain("is-ativo")
+  })
+})
+
+describe("Painel", () => {
+  it("diálogo nomeado pelo título, com botão Fechar rotulado", () => {
+    const saida = html(
+      <Painel aberto onFechar={() => {}} titulo="Adicionar atividade">
+        <p>conteúdo</p>
+      </Painel>,
+    )
+    const id = saida.match(/<dialog[^>]*aria-labelledby="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(saida).toContain(`id="${id}" class="ui-titulo-secao k-painel__titulo">Adicionar atividade</h2>`)
+    expect(saida).toContain('aria-label="Fechar"')
+    expect(saida).toContain("<p>conteúdo</p>")
+  })
+
+  it("fechado não renderiza o conteúdo (o formulário recomeça a cada abertura)", () => {
+    const saida = html(
+      <Painel aberto={false} onFechar={() => {}} titulo="X">
+        <p>conteúdo</p>
+      </Painel>,
+    )
+    expect(saida).not.toContain("conteúdo")
   })
 })

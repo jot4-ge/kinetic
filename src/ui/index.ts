@@ -21,6 +21,11 @@
 //   --hero-altura e --hero-altura-compacta.
 // - Tipos: Campo e Botao aceitam os atributos nativos; Botao só com ícone exige
 //   rotulo; todos aceitam className.
+// - Fase 4 (Semana): dois componentes novos, fora da lista original do DS —
+//   Painel (bottom sheet no celular, diálogo no PC; <dialog> nativo, foco preso,
+//   Esc e toque fora fecham) e Escolha (chips de seleção única, rádios nativos).
+//   O DS não desenha o Painel no PC: centralizado, 480px, é decisão nossa.
+//   Icone ganhou "fechar" (o × do Painel).
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -42,5 +47,7 @@ export { Medalha, type MedalhaProps } from "./Medalha/Medalha"
 export { Metrica, type MetricaProps } from "./Metrica/Metrica"
 export { Navegacao, type ItemNavegacao, type NavegacaoProps } from "./Navegacao/Navegacao"
 export { Numero, type NumeroProps } from "./Numero/Numero"
+export { Painel, type PainelProps } from "./Painel/Painel"
+export { Escolha, type EscolhaProps, type OpcaoEscolha } from "./Escolha/Escolha"
 export { Seguiu, type SeguiuProps, type ValorSeguiu } from "./Seguiu/Seguiu"
 export { Simbolo, type SimboloProps } from "./Simbolo/Simbolo"

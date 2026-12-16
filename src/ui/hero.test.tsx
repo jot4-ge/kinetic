@@ -43,7 +43,7 @@ describe("Hero", () => {
 })
 
 describe("index", () => {
-  it("reexporta os 19 componentes", () => {
-    expect(Object.keys(ui)).toHaveLength(19)
+  it("reexporta os 21 componentes (19 do DS + Painel e Escolha, fase 4)", () => {
+    expect(Object.keys(ui)).toHaveLength(21)
   })
 })

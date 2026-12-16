@@ -14,7 +14,7 @@ for (const tema of TEMAS) {
     await page.waitForSelector("html[data-harness-pronto='sim']")
     await page.evaluate(() => document.fonts.ready)
 
-    await expect(page.locator("[data-componente]")).toHaveCount(19)
+    await expect(page.locator("[data-componente]")).toHaveCount(21)
 
     const larguras = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
