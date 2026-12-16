@@ -73,3 +73,25 @@ for (const cenario of CENARIOS) {
     })
   }
 }
+
+// Fase 4 (ADR-0023): a Atividade livre do dia aparece em "O dia", depois do
+// treino, como cartão "livre"; fora isso a Hoje não muda (comparar com as
+// capturas acima, sem ?semana=).
+for (const tema of TEMAS) {
+  test(`hoje com atividade livre — ${tema}`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: tema })
+    await page.clock.setFixedTime(QUARTA_15H)
+    await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/hoje")}&hoje=treino&semana=atividades`)
+    await page.waitForSelector("html[data-harness-pronto='sim']")
+    await page.waitForSelector(".hoje-tela")
+    await page.evaluate(() => document.fonts.ready)
+
+    const cartao = page.locator(".hoje-tela__livre")
+    await expect(cartao).toHaveCount(1)
+    await expect(cartao).toContainText("Remo")
+    await page.screenshot({
+      path: `e2e/capturas/hoje/hoje-atividade-livre-${tema}-${testInfo.project.name}-inteira.png`,
+      fullPage: true,
+    })
+  })
+}

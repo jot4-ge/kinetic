@@ -5,7 +5,7 @@ describe("destinoDaRota", () => {
   it("quatro destinos, nesta ordem", () => {
     expect(DESTINOS.map((d) => [d.id, d.href])).toEqual([
       ["hoje", "/hoje"],
-      ["semana", "/calendario"],
+      ["semana", "/semana"],
       ["progresso", "/progresso"],
       ["perfil", "/perfil"],
     ])
@@ -13,6 +13,7 @@ describe("destinoDaRota", () => {
 
   it("cada rota acende o seu destino", () => {
     expect(destinoDaRota("/hoje")).toBe("hoje")
+    expect(destinoDaRota("/semana")).toBe("semana")
     expect(destinoDaRota("/calendario")).toBe("semana")
     expect(destinoDaRota("/dia/2026-07-20")).toBe("semana")
     expect(destinoDaRota("/progresso")).toBe("progresso")
@@ -33,7 +34,7 @@ describe("destinoDaRota", () => {
 
 describe("voltarDaRota", () => {
   it("primeiro nível não tem retorno", () => {
-    for (const rota of ["/hoje", "/calendario", "/progresso", "/perfil", "/", "/onboarding"]) {
+    for (const rota of ["/hoje", "/semana", "/progresso", "/perfil", "/", "/onboarding"]) {
       expect(voltarDaRota(rota)).toBeNull()
     }
   })
@@ -41,6 +42,7 @@ describe("voltarDaRota", () => {
   it("segundo nível volta um salto", () => {
     expect(voltarDaRota("/historico")).toBe("/perfil")
     expect(voltarDaRota("/historico/plano-1")).toBe("/historico")
-    expect(voltarDaRota("/dia/2026-07-20")).toBe("/calendario")
+    expect(voltarDaRota("/calendario")).toBe("/semana")
+    expect(voltarDaRota("/dia/2026-07-20")).toBe("/semana")
   })
 })

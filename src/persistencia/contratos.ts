@@ -14,9 +14,9 @@
 //     not here).
 
 import type {
-  UsuarioId, PlanoId, ExercicioId, RegistroId,
+  UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId,
   ISODate,
-  Usuario, Plano, PlanoAtivo, Exercicio, RegistroDeAderencia, RegistroDePeso,
+  Usuario, Plano, PlanoAtivo, Exercicio, RegistroDeAderencia, RegistroDePeso, AtividadeLivre,
 } from "@/types"
 
 // ─── UsuarioRepositorio ────────────────────────────────────────────────────
@@ -98,6 +98,18 @@ export interface PesoRepositorio {
   buscarMaisRecente(usuarioId: UsuarioId): Promise<RegistroDePeso | null>
 }
 
+// ─── AtividadeLivreRepositorio ──────────────────────────────────────────────
+// ADR-0023: entidade própria, fora do Plano e da Aderência. `salvar` é upsert
+// por id (o chamador carimba editado_em, como no RegistroRepositorio); `remover`
+// apaga de fato — ao contrário do peso, aqui apagar é legítimo (planejamento).
+
+export interface AtividadeLivreRepositorio {
+  salvar(atividade: AtividadeLivre): Promise<void>
+  buscar(id: AtividadeLivreId): Promise<AtividadeLivre | null>
+  remover(id: AtividadeLivreId): Promise<void>
+  listarPorPeriodo(usuarioId: UsuarioId, de: ISODate, ate: ISODate): Promise<AtividadeLivre[]>
+}
+
 // ─── CamadaDePersistencia — unified seam ──────────────────────────────────
 // The single value the rest of the app receives (via React context or DI).
 // Camada 1: IdbAdapter (src/persistencia/idb/index.ts) — TODO
@@ -109,4 +121,5 @@ export interface CamadaDePersistencia {
   readonly exercicios: ExercicioRepositorio
   readonly registros:  RegistroRepositorio
   readonly pesos:      PesoRepositorio
+  readonly atividades: AtividadeLivreRepositorio
 }

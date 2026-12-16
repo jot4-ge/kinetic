@@ -13,6 +13,7 @@ import { PerfilPage } from "@/features/perfil/PerfilPage"
 import { HistoricoPage } from "@/features/historico/HistoricoPage"
 import { PlanoRegistrosPage } from "@/features/historico/PlanoRegistrosPage"
 import { CalendarioPage } from "@/features/calendario/CalendarioPage"
+import { SemanaPage } from "@/features/semana/SemanaPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
 
 import { Navegacao } from "@/ui"
@@ -45,17 +46,25 @@ function Shell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const destino = destinoDaRota(pathname)
   const ehHoje = pathname === "/hoje"
+  const ehV2 = pathname === "/semana" || pathname.startsWith("/dia/")
+  const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje (v2) ocupa a largura toda: o Hero vai de borda a borda e o cabeçalho
-  // antigo sai (o Hero traz wordmark e acesso ao Perfil). As demais telas seguem
-  // como estavam: cabeçalho antigo, coluna estreita ou ampla (main + aside):
-  // /calendario, /dia/:data, /historico e /progresso abrem a largura no desktop.
+  // A Hoje, a Semana e /dia/:data (v2) ocupam a largura toda: o Hero vai de
+  // borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e Perfil ou
+  // Voltar). As demais telas seguem como estavam: cabeçalho antigo, coluna
+  // estreita ou ampla (main + aside): /calendario, /historico e /progresso
+  // abrem a largura no desktop.
   const ampla =
     pathname === "/calendario" ||
-    pathname.startsWith("/dia/") ||
     pathname.startsWith("/historico") ||
     pathname === "/progresso"
-  const classeShell = ehHoje ? "app-shell app-shell--hoje" : ampla ? "app-shell app-shell--ampla" : "app-shell"
+  const classeShell = ehHoje
+    ? "app-shell app-shell--hoje"
+    : ehV2
+      ? "app-shell app-shell--v2"
+      : ampla
+        ? "app-shell app-shell--ampla"
+        : "app-shell"
 
   const irPara = (id: string) => {
     const alvo = DESTINOS.find((d) => d.id === id)
@@ -75,7 +84,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         />
       ) : null}
       <div className={classeShell}>
-        {ehHoje ? null : (
+        {semCabecalhoAntigo ? null : (
           <>
             <div className="app-header-meandro" aria-hidden="true" />
             <header className="app-header">
@@ -103,6 +112,7 @@ function App() {
         <Route path="/" element={<RotaRaiz />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/hoje" element={<HojePage />} />
+        <Route path="/semana" element={<SemanaPage />} />
         <Route path="/calendario" element={<CalendarioPage />} />
         <Route path="/dia/:data" element={<DiaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />

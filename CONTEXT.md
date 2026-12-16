@@ -111,8 +111,16 @@ Sessão de musculação na academia. Distinto de JJ. Parte do Plano semanal.
 _Evitar_: workout, sessão de treino, exercício (para a sessão inteira)
 
 **JJ**:
-Sessão de jiu-jitsu. Atividade física distinta do Treino, com impacto diferente em hidratação e caloria. Ocorre Seg/Qua/Sex.
+Sessão de jiu-jitsu. Atividade física distinta do Treino, com impacto diferente em hidratação e caloria. Ocorre Seg/Qua/Sex. Desde a fase 4 é registrado só como Atividade livre do tipo Jiu-jítsu (ADR-0023). O campo `jj_realizado` do Registro de Aderência não é mais gravado; o de Registros antigos continua sendo lido no Calendário e no Histórico. Aposentar `tem_jj`/`jj_realizado` fica em `docs/ideias.md`.
 _Evitar_: treino de jiu-jitsu, arte marcial (no contexto do Plano)
+
+**Rotina de treino**:
+Horário e duração planejados do Treino em cada dia da semana em que o Plano tem uma SessaoTreino. Pertence ao Usuário (campo opcional `rotina_treino`), fica fora do Plano e é mutável a qualquer momento sem criar Plano novo (ADR-0021). Os dias de treino vêm do Plano; a Rotina só diz a que horas e por quanto tempo. É planejamento: não entra na Aderência nem no Motor de Geração.
+_Evitar_: agenda, horário do plano, programação
+
+**Atividade livre**:
+Atividade física declarada pelo Usuário fora do que o Plano prescreve (Jiu-jítsu, Corrida, Caminhada, Futebol, Natação ou Outra, com nome), num dia e hora, com duração. Entidade própria, sem vínculo com Plano nem com Registro de Aderência: não conta na Aderência e não altera o Plano nem as metas (ADR-0023). Ponto único, editável e apagável.
+_Evitar_: atividade extra, treino extra, evento
 
 **Meta de Hidratação**:
 O volume diário de água definido pelo Plano, calculado como 35 ml por kg de peso corporal. Valor fixo ao longo da Vigência do Plano — não varia por dia de treino ou JJ (ADR-0010). Armazenado em `meta_agua_diaria_ml`. O usuário registra o consumo real em `RegistroDeAderencia.agua_consumida_ml`.

@@ -11,9 +11,10 @@
 
 import type { CamadaDePersistencia } from "@/persistencia"
 import type {
-  Usuario, Plano, PlanoAtivo, Exercicio, RegistroDeAderencia, RegistroDePeso,
-  UsuarioId, PlanoId, ExercicioId, RegistroId, ISODate,
+  Usuario, Plano, PlanoAtivo, Exercicio, RegistroDeAderencia, RegistroDePeso, AtividadeLivre,
+  UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId, ISODate,
 } from "@/types"
+import { parseAtividadeLivre } from "@/types"
 
 export interface DadosSemente {
   readonly usuario: Usuario
@@ -21,6 +22,7 @@ export interface DadosSemente {
   readonly registros: readonly RegistroDeAderencia[]
   readonly exercicios?: readonly Exercicio[]
   readonly pesos?: readonly RegistroDePeso[]
+  readonly atividades?: readonly AtividadeLivre[]
 }
 
 export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia {
@@ -34,6 +36,9 @@ export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia
   )
   const pesos = new Map<string, RegistroDePeso>(
     (semente.pesos ?? []).map((p) => [p.id, p]),
+  )
+  const atividades = new Map<string, AtividadeLivre>(
+    (semente.atividades ?? []).map((a) => [a.id, a]),
   )
 
   return {
@@ -124,6 +129,18 @@ export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia
           .filter((p) => p.usuario_id === usuarioId)
           .sort((a, b) => a.data.localeCompare(b.data))
         return doUsuario.length === 0 ? null : doUsuario[doUsuario.length - 1]
+      },
+    },
+
+    atividades: {
+      // Mesma validação do IdbAdapter: o que a tela grava passa pelo schema.
+      async salvar(atividade) { atividades.set(atividade.id, parseAtividadeLivre(atividade)) },
+      async buscar(id: AtividadeLivreId) { return atividades.get(id) ?? null },
+      async remover(id: AtividadeLivreId) { atividades.delete(id) },
+      async listarPorPeriodo(usuarioId: UsuarioId, de: ISODate, ate: ISODate) {
+        return [...atividades.values()].filter(
+          (a) => a.usuario_id === usuarioId && a.data >= de && a.data <= ate,
+        )
       },
     },
   }

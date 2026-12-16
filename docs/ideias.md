@@ -93,3 +93,34 @@ uma mudança isolada por desenho.
 > verdade. O harness não serve a isso (vive só no ambiente de teste), e é para
 > esse caso que as três direções acima continuam abertas — com a terceira ainda
 > sendo a mais promissora, pelo mesmo motivo.
+
+---
+
+## Atividade livre recorrente ("repetir toda semana")
+
+A Atividade livre (ADR-0023) é um ponto único: quem faz jiu-jítsu toda segunda,
+quarta e sexta precisa adicioná-lo semana a semana. Uma recorrência simples
+(dias da semana + horário + duração, com início e fim opcionais) resolveria,
+mas abre questões que o design da Semana não cobre: editar "só esta" ou "todas",
+apagar uma ocorrência, e como a série aparece no passado. Fica para quando o
+uso mostrar que a repetição manual pesa.
+
+---
+
+## JJ: aposentar `tem_jj` e `jj_realizado`
+
+Decidido na fase 4 (ADR-0023): o jiu-jítsu passa a ser registrado só como
+Atividade livre do tipo Jiu-jítsu. O botão "Jiu-jitsu concluído" saiu da Hoje e
+de /dia/:data. Os campos ficaram, sem migração: o Motor ainda grava
+`SessaoTreino.tem_jj` (que nada lê) e `RegistroDeAderencia.jj_realizado`
+nasce `null` e não é mais gravado; Registros antigos com `true`/`false`
+continuam aparecendo no painel do Calendário e no Histórico, que escondem a
+linha quando o valor é `null`.
+
+O que resta da unificação:
+
+- aposentar `tem_jj` e `jj_realizado` do schema e do Motor (e `dias_jj` da
+  entrada do Motor, se nada mais o usar), com migração que não apague o
+  histórico de quem já registrou JJ;
+- decidir se o Histórico e o Diário leem as Atividades livres do dia (hoje só a
+  Semana, a Hoje e /dia/:data as mostram).

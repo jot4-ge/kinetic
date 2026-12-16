@@ -16,6 +16,7 @@ import { diaDaSemanaDeISO, formatarISODate } from "@/utils/data"
 import type {
   Usuario, Plano, PlanoAtivo, RegistroDeAderencia, RegistroDePeso,
   RegistroDeRefeicao, ISODate, ISOTimestamp, PlanoId, RegistroId, RegistroPesoId,
+  AtividadeLivre, AtividadeLivreId, RotinaDeTreino, TipoAtividadeLivre,
 } from "@/types"
 import type { DadosSemente } from "./adapter-memoria"
 
@@ -223,7 +224,50 @@ function registrosDoCenario(plano: Plano, cenario: CenarioHoje, ultimoDaEra: ISO
   return registros
 }
 
-export function montarSemente(cenarioPesos?: CenarioPesos, cenarioHoje?: CenarioHoje): DadosSemente {
+// ─── Cenário da tela Semana (verificação visual da fase 4) ─────────────────
+// ?semana=atividades acrescenta a Rotina de treino (horário e duração de cada
+// dia com sessão) e quatro Atividades livres, relativas ao dia do RELÓGIO:
+// uma passada (segunda), uma hoje, uma depois de amanhã e uma no domingo
+// seguinte (cai nos Próximos dias, fora da semana). Sem o parâmetro: nenhuma
+// Rotina e nenhuma Atividade (a Semana "vazia" de quem nunca usou o painel).
+
+export type CenarioSemana = "atividades"
+
+const ROTINA_FIXTURE: RotinaDeTreino = {
+  treinos: [
+    { dia_da_semana: "Segunda", horario: "18:30", duracao_min: 55 },
+    { dia_da_semana: "Terca", horario: "18:30", duracao_min: 60 },
+    { dia_da_semana: "Quarta", horario: "18:30", duracao_min: 50 },
+    { dia_da_semana: "Quinta", horario: "18:30", duracao_min: 50 },
+    { dia_da_semana: "Sabado", horario: "10:00", duracao_min: 60 },
+  ],
+}
+
+function atividadesDoCenario(): AtividadeLivre[] {
+  const hoje = formatarISODate(new Date())
+  const a = (n: number, dias: number, atividade: TipoAtividadeLivre, horario: string, duracao_min: number): AtividadeLivre => ({
+    id: `fixture-atividade-${n}` as AtividadeLivreId,
+    usuario_id: ID_USUARIO_LOCAL,
+    data: somarDias(hoje, dias),
+    atividade,
+    horario,
+    duracao_min,
+    criado_em: `${hoje}T09:00:00.000Z` as ISOTimestamp,
+    editado_em: null,
+  })
+  return [
+    a(1, -2, { tipo: "Corrida" }, "07:00", 30),
+    a(2, 0, { tipo: "Outra", nome: "Remo" }, "06:30", 45),
+    a(3, 2, { tipo: "Caminhada" }, "07:30", 40),
+    a(4, 4, { tipo: "JiuJitsu" }, "10:00", 90),
+  ]
+}
+
+export function montarSemente(
+  cenarioPesos?: CenarioPesos,
+  cenarioHoje?: CenarioHoje,
+  cenarioSemana?: CenarioSemana,
+): DadosSemente {
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
   const plano3 = gerarPlanoAtivo(entradaBulk, "fixture-plano-3", ERA_3_INICIO)
@@ -257,6 +301,7 @@ export function montarSemente(cenarioPesos?: CenarioPesos, cenarioHoje?: Cenario
     objetivo: "Bulk",
     plano_ativo_id: plano3.id as PlanoId,
     criado_em: `${ERA_1_INICIO}T12:00:00.000Z` as ISOTimestamp,
+    ...(cenarioSemana === "atividades" ? { rotina_treino: ROTINA_FIXTURE } : {}),
   }
 
   return {
@@ -267,6 +312,7 @@ export function montarSemente(cenarioPesos?: CenarioPesos, cenarioHoje?: Cenario
     // precisa dos nomes, séries e grupos musculares dos exercícios.
     exercicios: BANCO_EXERCICIOS,
     pesos: montarPesos(cenarioPesos),
+    atividades: cenarioSemana === "atividades" ? atividadesDoCenario() : [],
   }
 }
 

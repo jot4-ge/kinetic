@@ -20,16 +20,16 @@ import "@/styles/esculturas.css"
 import "@/styles/indicador-aderencia.css"
 import "@/styles/calendario.css"
 import "@/styles/historico.css"
-import "@/styles/tela-hoje.css"
 import "@/styles/perfil.css"
 import "@/styles/progresso.css"
 import "@/styles/atualizacao-pwa.css"
 import "@/styles/shell.css"
 import "@/styles/hoje.css"
+import "@/styles/semana.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
-import { montarSemente, type CenarioHoje, type CenarioPesos } from "./semente"
+import { montarSemente, type CenarioHoje, type CenarioPesos, type CenarioSemana } from "./semente"
 
 const params = new URLSearchParams(location.search)
 const rota = params.get("rota") ?? "/historico"
@@ -38,7 +38,9 @@ const rota = params.get("rota") ?? "/historico"
 const cenarioPesos = (params.get("pesos") ?? undefined) as CenarioPesos | undefined
 // ?hoje=treino|descanso|cumprido — só usado pela tela Hoje (fase 3).
 const cenarioHoje = (params.get("hoje") ?? undefined) as CenarioHoje | undefined
-const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos, cenarioHoje))
+// ?semana=atividades — Rotina de treino e Atividades livres (fase 4).
+const cenarioSemana = (params.get("semana") ?? undefined) as CenarioSemana | undefined
+const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos, cenarioHoje, cenarioSemana))
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

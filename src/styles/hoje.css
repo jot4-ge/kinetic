@@ -1,7 +1,7 @@
 /* ─── Tela Hoje — identidade v2 (fase 3 da remodelagem, ADR-0020/0022) ──────
    Só composição e disposição dos componentes de src/ui/: cores de theme.css,
-   espaço, raio, fonte e movimento de src/ui/tokens.css. A tela antiga
-   (tela-hoje.css) continua servindo /dia/:data até a fase da Semana.
+   espaço, raio, fonte e movimento de src/ui/tokens.css. Desde a fase 4 estas
+   classes servem também /dia/:data (DiaTela, blocos-dia.tsx).
 
    Os seletores de componente (.k-*) vão sempre prefixados por .hoje-tela: o
    CSS dos componentes chega depois deste no bundle, e um seletor de uma classe
@@ -427,4 +427,51 @@
     bottom: var(--ui-space-6);
     padding: 0;
   }
+}
+
+/* ─── Atividade livre do dia (fase 4, ADR-0023) ─────────────────────────── */
+
+.hoje-tela .hoje-tela__livre { padding: 0; }
+
+.hoje-tela__livre-botao {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hoje-tela__livre-botao:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.hoje-tela__livre-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ui-radius-md);
+  color: var(--accent-text);
+  background: var(--ouro-tint);
+}
+
+.hoje-tela__livre-texto { display: grid; gap: 2px; min-width: 0; }
+
+.hoje-tela__livre-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: 15px;
+  line-height: 20px;
 }

@@ -86,7 +86,7 @@ test("navegação por teclado: Tab e Enter levam à Semana, com foco visível", 
   expect(await contorno(semana)).toBe("solid 2px")
 
   await page.keyboard.press("Enter")
-  await expect(page.locator(".calendario__moldura")).toBeVisible()
+  await expect(page.locator(".semana-tela")).toBeVisible()
   await expect(nav.getByRole("link", { name: "Semana" })).toHaveAttribute("aria-current", "page")
   await expect(nav.getByRole("link", { name: "Hoje" })).not.toHaveAttribute("aria-current")
 })

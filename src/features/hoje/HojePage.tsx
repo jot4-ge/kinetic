@@ -2,15 +2,17 @@
 // Aqui só se RESOLVE o contexto: o Plano Ativo (buscarAtivo, caminho rápido), o
 // Registro de hoje (buscarPorData) e, para a semana e a sequência do painel, os
 // Planos e os Registros desde o início do primeiro Plano. A tela em si é
-// HojeTela (identidade v2, fase 3 da remodelagem, ADR-0022); dias passados
-// seguem no editor antigo (RegistroDoDia, via DiaPage).
+// HojeTela (identidade v2, fase 3 da remodelagem, ADR-0022). As Atividades
+// livres do dia (ADR-0023) aparecem em "O dia"; tocar numa abre o painel.
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Navigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { formatarISODate } from "@/utils/data"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
-import type { Exercicio, ISODate, Plano, PlanoAtivo, RegistroDeAderencia } from "@/types"
+import type {
+  AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, PlanoAtivo, RegistroDeAderencia,
+} from "@/types"
 import { HojeTela } from "./HojeTela"
 
 interface EstadoCarregado {
@@ -20,6 +22,7 @@ interface EstadoCarregado {
   registrosAnteriores: RegistroDeAderencia[]
   planos: Plano[]
   exercicios: Map<string, Exercicio>
+  atividades: AtividadeLivre[]
 }
 
 export function HojePage() {
@@ -40,10 +43,11 @@ export function HojePage() {
         return
       }
       const data = formatarISODate(new Date())
-      const [registro, planos, exercicios] = await Promise.all([
+      const [registro, planos, exercicios, atividades] = await Promise.all([
         persistencia.registros.buscarPorData(ID_USUARIO_LOCAL, data),
         persistencia.planos.listarPorUsuario(ID_USUARIO_LOCAL),
         persistencia.exercicios.listarTodos(),
+        persistencia.atividades.listarPorPeriodo(ID_USUARIO_LOCAL, data, data),
       ])
       // A sequência pode atravessar Planos: lê desde o começo do primeiro.
       const inicio = planos.reduce<ISODate>(
@@ -60,6 +64,7 @@ export function HojePage() {
         registrosAnteriores: registrosAnteriores.filter((r) => r.data !== data),
         planos,
         exercicios: new Map(exercicios.map((e) => [e.id as string, e])),
+        atividades,
       })
       setCarregando(false)
     }
@@ -68,6 +73,26 @@ export function HojePage() {
       ativo = false
     }
   }, [persistencia])
+
+  // Editar pode mudar o dia da atividade: ela some de hoje se sair daqui.
+  const salvarAtividade = useCallback(
+    async (atividade: AtividadeLivre) => {
+      await persistencia.atividades.salvar(atividade)
+      setEstado((e) => e && {
+        ...e,
+        atividades: [...e.atividades.filter((a) => a.id !== atividade.id), ...(atividade.data === e.data ? [atividade] : [])],
+      })
+    },
+    [persistencia],
+  )
+
+  const removerAtividade = useCallback(
+    async (id: AtividadeLivreId) => {
+      await persistencia.atividades.remover(id)
+      setEstado((e) => e && { ...e, atividades: e.atividades.filter((a) => a.id !== id) })
+    },
+    [persistencia],
+  )
 
   if (carregando) return null
   if (semPlano) return <Navigate to="/onboarding" replace />
@@ -81,6 +106,9 @@ export function HojePage() {
       registrosAnteriores={estado.registrosAnteriores}
       planos={estado.planos}
       exercicios={estado.exercicios}
+      atividades={estado.atividades}
+      onSalvarAtividade={salvarAtividade}
+      onRemoverAtividade={removerAtividade}
     />
   )
 }

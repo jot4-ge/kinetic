@@ -3,15 +3,24 @@
 
 import { useState, type ReactNode } from "react"
 import {
-  Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, Etiqueta,
-  Frontao, Hero, Icone, Marcadores, Medalha, Metrica, Navegacao, Numero, Seguiu,
+  Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, Escolha, Etiqueta,
+  Frontao, Hero, Icone, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
   Simbolo, type IconeNome, type ValorSeguiu,
 } from "@/ui"
 
 const ICONES: IconeNome[] = [
   "hoje", "calendario", "gota", "halter", "lista", "check",
-  "progresso", "perfil", "lua", "livre", "adicionar",
+  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar",
 ]
+
+const ESPORTES = [
+  { valor: "jj", rotulo: "Jiu-jítsu" },
+  { valor: "corrida", rotulo: "Corrida" },
+  { valor: "caminhada", rotulo: "Caminhada" },
+  { valor: "futebol", rotulo: "Futebol" },
+  { valor: "natacao", rotulo: "Natação" },
+  { valor: "outra", rotulo: "Outra" },
+] as const
 
 const COLUNAS = [
   { valor: 62, rotulo: "S1" },
@@ -39,6 +48,8 @@ export function Galeria() {
   const [ativo, setAtivo] = useState("hoje")
   const [peso, setPeso] = useState(80)
   const [controlado, setControlado] = useState<ValorSeguiu>("seguiu")
+  const [esporte, setEsporte] = useState<string | null>("jj")
+  const [painelAberto, setPainelAberto] = useState(false)
 
   return (
     <main className="galeria">
@@ -196,6 +207,24 @@ export function Galeria() {
             <Medalha glifo="30" rotulo="Um mês" />
             <Medalha glifo="90" rotulo="Três meses" conquistada={false} />
           </div>
+        </Secao>
+
+        <Secao nome="Escolha">
+          <Escolha rotulo="Tipo de atividade" opcoes={ESPORTES} valor={esporte} onChange={setEsporte} />
+          <Escolha rotulo="Tipo, com erro" opcoes={ESPORTES} valor={null} erro="Escolha o tipo de atividade." />
+        </Secao>
+
+        <Secao nome="Painel">
+          <Botao variante="secundario" onClick={() => setPainelAberto(true)}>
+            Abrir painel
+          </Botao>
+          <Painel aberto={painelAberto} onFechar={() => setPainelAberto(false)} titulo="Adicionar atividade">
+            <Escolha rotulo="Tipo de atividade" opcoes={ESPORTES} valor={esporte} onChange={setEsporte} />
+            <Campo rotulo="Hora" type="time" defaultValue="10:00" />
+            <Botao grande onClick={() => setPainelAberto(false)}>
+              Adicionar à semana
+            </Botao>
+          </Painel>
         </Secao>
       </div>
     </main>

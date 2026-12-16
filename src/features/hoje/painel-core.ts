@@ -25,8 +25,8 @@ import { formatarRepeticao, statusDaRefeicao } from "./hoje-core"
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const DIA_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] as const
-const MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"] as const
+export const DIA_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] as const
+export const MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"] as const
 
 // "Qua · 29 jul". O Hero põe em caixa alta (CSS); o leitor de tela lê o texto.
 export function formatarEyebrow(data: ISODate): string {

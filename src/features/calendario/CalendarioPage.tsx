@@ -1,5 +1,5 @@
-// Página do calendário (/calendario) — chega-se aqui pelo ícone de calendário no
-// cabeçalho de um dia (RegistroDoDia). Carrega os Registros do mês exibido e os
+// Página do calendário mensal (/calendario) — chega-se aqui por "Ver mês" na
+// Semana (fase 4; o Voltar do cabeçalho leva de volta a ela). Carrega os Registros do mês exibido e os
 // Planos do usuário, monta o resumo de cada dia e do mês (aderencia-core) e leva
 // a data escolhida ao seu dia.
 //

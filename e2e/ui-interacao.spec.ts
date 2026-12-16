@@ -82,7 +82,9 @@ test("Colunas: a coluna no valor da meta encosta na linha", async ({ page }) => 
 test("alvos de toque têm pelo menos 44px", async ({ page }) => {
   await abrir(page)
   const pequenos = await page.evaluate(() =>
-    [...document.querySelectorAll(".k-botao, .k-seguiu__btn, .k-nav__item, .k-campo__input, .k-numero__btn")]
+    [...document.querySelectorAll(".k-botao, .k-seguiu__btn, .k-nav__item, .k-campo__input, .k-numero__btn, .k-escolha__opcao")]
+      // Painel fechado não é alvo de nada (o <dialog> fica fora da página).
+      .filter((el) => !el.closest("dialog:not([open])"))
       .map((el) => ({ classe: el.className, caixa: el.getBoundingClientRect() }))
       .filter(({ caixa }) => caixa.width < 44 || caixa.height < 44)
       .map(({ classe, caixa }) => `${classe} ${caixa.width}×${caixa.height}`),
@@ -105,4 +107,45 @@ test("o botão alterna o tema", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
   await page.getByRole("button", { name: "Alternar tema" }).click()
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
+})
+
+test("Escolha: clique e setas trocam a opção; só uma fica marcada", async ({ page }) => {
+  await abrir(page)
+  const grupo = secao(page, "Escolha").getByRole("group", { name: "Tipo de atividade" })
+  await expect(grupo.getByRole("radio", { name: "Jiu-jítsu" })).toBeChecked()
+
+  await grupo.getByRole("radio", { name: "Natação" }).click()
+  await expect(grupo.getByRole("radio", { name: "Natação" })).toBeChecked()
+  await expect(grupo.getByRole("radio", { name: "Jiu-jítsu" })).not.toBeChecked()
+
+  await page.keyboard.press("ArrowRight")
+  await expect(grupo.getByRole("radio", { name: "Outra" })).toBeChecked()
+  await expect(grupo.getByRole("radio", { checked: true })).toHaveCount(1)
+  expect(await grupo.locator(".k-escolha__opcao").first().evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+})
+
+test("Painel: abre com foco dentro, prende o Tab, fecha com Esc e devolve o foco", async ({ page }) => {
+  await abrir(page)
+  const abrirPainel = secao(page, "Painel").getByRole("button", { name: "Abrir painel" })
+  await abrirPainel.click()
+
+  const dialogo = page.getByRole("dialog", { name: "Adicionar atividade" })
+  await expect(dialogo).toBeVisible()
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab")
+    expect(await dialogo.evaluate((d) => d.contains(document.activeElement))).toBe(true)
+  }
+
+  await page.keyboard.press("Escape")
+  await expect(dialogo).toBeHidden()
+  await expect(abrirPainel).toBeFocused()
+
+  await abrirPainel.click()
+  await dialogo.getByRole("button", { name: "Fechar" }).click()
+  await expect(dialogo).toBeHidden()
+
+  // Toque fora do painel (no fundo) também fecha.
+  await abrirPainel.click()
+  await page.mouse.click(5, 5)
+  await expect(dialogo).toBeHidden()
 })

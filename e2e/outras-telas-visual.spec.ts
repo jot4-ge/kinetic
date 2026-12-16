@@ -1,6 +1,10 @@
-// Capturas das telas ainda não migradas (Semana/Calendário, Progresso, Perfil,
-// Histórico e um dia passado), nos dois temas e nos dois tamanhos — evidência de
-// que a fase 3 da remodelagem (ADR-0022) só trocou o shell de navegação nelas.
+// Capturas das telas ainda não migradas (Calendário mensal, Progresso, Perfil e
+// Histórico) e de um dia passado, nos dois temas e nos dois tamanhos —
+// evidência de que cada fase da remodelagem (ADR-0022) só trocou o shell nelas.
+// Fase 4: a Semana tem spec própria (semana-visual); o Calendário continua em
+// /calendario ("Ver mês"); o dia passado já é a tela v2 (DiaTela).
+// Os nomes "semana" e "dia-passado" são mantidos para comparar com a rodada
+// "antes" da fase 4, quando /calendario era o destino Semana.
 //
 // CAPTURA_FASE=antes|depois escolhe a pasta (padrão: depois), para comparar as
 // duas rodadas lado a lado. Relógio fixo: o Calendário e o Progresso leem o dia
@@ -14,12 +18,12 @@ declare const process: { env: Record<string, string | undefined> }
 const FASE = process.env.CAPTURA_FASE ?? "depois"
 
 const TELAS = [
-  { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" },
+  { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" }, // calendário mensal
   { nome: "progresso", rota: "/progresso?pesos=serie", pronto: ".progresso__meandro" },
   { nome: "perfil", rota: "/perfil", pronto: ".perfil__card" },
   { nome: "historico", rota: "/historico", pronto: ".historico__frontao" },
   { nome: "historico-era", rota: "/historico/fixture-plano-3", pronto: ".historico__frontao" },
-  { nome: "dia-passado", rota: "/dia/2026-07-20", pronto: ".hoje__titulo" },
+  { nome: "dia-passado", rota: "/dia/2026-07-20", pronto: ".dia-tela" },
 ] as const
 
 const TEMAS = ["light", "dark"] as const
