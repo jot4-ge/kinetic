@@ -1,5 +1,5 @@
-// Edição do Registro de Aderência de um dia — o estado e a gravação que o editor
-// antigo (RegistroDoDia, usado em /dia/:data) e a tela Hoje compartilham.
+// Edição do Registro de Aderência de um dia — o estado e a gravação que a tela
+// Hoje e a de um dia passado (DiaTela, /dia/:data) compartilham.
 //
 // Recebe o Registro já existente (ou null) e devolve o Registro corrente e
 // `aplicar`, que roda um reducer puro de hoje-core, carimba editado_em

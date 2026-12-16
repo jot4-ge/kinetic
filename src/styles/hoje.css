@@ -1,7 +1,7 @@
 /* ─── Tela Hoje — identidade v2 (fase 3 da remodelagem, ADR-0020/0022) ──────
    Só composição e disposição dos componentes de src/ui/: cores de theme.css,
-   espaço, raio, fonte e movimento de src/ui/tokens.css. A tela antiga
-   (tela-hoje.css) continua servindo /dia/:data até a fase da Semana.
+   espaço, raio, fonte e movimento de src/ui/tokens.css. Desde a fase 4 estas
+   classes servem também /dia/:data (DiaTela, blocos-dia.tsx).
 
    Os seletores de componente (.k-*) vão sempre prefixados por .hoje-tela: o
    CSS dos componentes chega depois deste no bundle, e um seletor de uma classe

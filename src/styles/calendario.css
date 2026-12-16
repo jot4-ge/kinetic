@@ -69,7 +69,7 @@
 }
 
 /* ─── Layout: grade (main) + painel (aside) ───────────────────────────────────
-   Mesmo ritmo de desktop da tela "hoje" (tela-hoje.css): breakpoint 768px,
+   Mesmo ritmo de desktop da antiga tela "hoje" (tela-hoje.css, apagada na fase 4): breakpoint 768px,
    aside de 320px, sticky. Um só padrão de desktop no app, não dois. */
 
 @media (min-width: 768px) {
