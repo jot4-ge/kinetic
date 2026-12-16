@@ -79,3 +79,31 @@ for (const cenario of CENARIOS) {
     })
   }
 }
+
+// /dia/:data na identidade v2 (DiaTela): um dia passado com atividade livre
+// (segunda 27, Corrida) e um dia anterior ao primeiro Plano.
+for (const tema of TEMAS) {
+  for (const { nome, rota, pronto } of [
+    { nome: "dia-com-atividade", rota: "/dia/2026-07-27", pronto: ".hoje-tela__livre" },
+    { nome: "dia-sem-plano", rota: "/dia/2020-01-06", pronto: ".dia-tela" },
+  ]) {
+    test(`${nome} — ${tema}`, async ({ page }, testInfo) => {
+      await page.emulateMedia({ colorScheme: tema })
+      await page.clock.setFixedTime(QUARTA_15H)
+      await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(rota)}&hoje=treino&semana=atividades`)
+      await page.waitForSelector("html[data-harness-pronto='sim']")
+      await page.waitForSelector(pronto)
+      await page.evaluate(() => document.fonts.ready)
+      await expect(page.getByRole("link", { name: "Voltar para a Semana" })).toBeVisible()
+      const larguras = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }))
+      expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
+      await page.screenshot({
+        path: `e2e/capturas/semana/${nome}-${tema}-${testInfo.project.name}.png`,
+        fullPage: true,
+      })
+    })
+  }
+}
