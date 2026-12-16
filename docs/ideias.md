@@ -93,3 +93,32 @@ uma mudança isolada por desenho.
 > verdade. O harness não serve a isso (vive só no ambiente de teste), e é para
 > esse caso que as três direções acima continuam abertas — com a terceira ainda
 > sendo a mais promissora, pelo mesmo motivo.
+
+---
+
+## Atividade livre recorrente ("repetir toda semana")
+
+A Atividade livre (ADR-0023) é um ponto único: quem faz jiu-jítsu toda segunda,
+quarta e sexta precisa adicioná-lo semana a semana. Uma recorrência simples
+(dias da semana + horário + duração, com início e fim opcionais) resolveria,
+mas abre questões que o design da Semana não cobre: editar "só esta" ou "todas",
+apagar uma ocorrência, e como a série aparece no passado. Fica para quando o
+uso mostrar que a repetição manual pesa.
+
+---
+
+## JJ em dois lugares: `jj_realizado` e Atividade livre "Jiu-jítsu"
+
+Desde a fase 4 da remodelagem o jiu-jítsu existe de dois jeitos: dentro do
+Plano (`SessaoTreino.tem_jj`, com o botão "Jiu-jitsu concluído" da Hoje gravando
+`RegistroDeAderencia.jj_realizado`) e fora dele, como Atividade livre do tipo
+Jiu-jítsu (ADR-0023). A Semana ignora `jj_realizado` e mostra só as Atividades
+livres. Direções candidatas, nenhuma decidida:
+
+- tirar o JJ do Plano e da Hoje e tratá-lo só como Atividade livre (o
+  `jj_realizado` antigo continua legível no Histórico, sem migração);
+- manter o JJ do Plano e excluir "Jiu-jítsu" dos tipos de Atividade livre;
+- unificar na leitura: a Semana mostrar `jj_realizado === true` como uma
+  atividade do dia, sem gravar nada novo.
+
+A primeira é a mais simples de explicar; as três precisam de ADR.
