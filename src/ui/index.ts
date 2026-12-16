@@ -25,7 +25,7 @@
 //   Painel (bottom sheet no celular, diálogo no PC; <dialog> nativo, foco preso,
 //   Esc e toque fora fecham) e Escolha (chips de seleção única, rádios nativos).
 //   O DS não desenha o Painel no PC: centralizado, 480px, é decisão nossa.
-//   Icone ganhou "fechar" (o × do Painel).
+//   Icone ganhou "fechar" (o × do Painel) e "voltar" (Hero de /dia/:data).
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"

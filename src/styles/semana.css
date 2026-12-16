@@ -526,3 +526,14 @@ button.semana-tela__item { cursor: pointer; border-radius: var(--ui-radius-sm); 
     padding: 0;
   }
 }
+
+/* ─── /dia/:data (DiaTela) — o resto vem de hoje.css ───────────────────────
+   O Hero não prende nem encolhe ao rolar (isso é da Hoje); no PC o wordmark
+   já está na navegação lateral, mas o Voltar continua no Hero. */
+
+.dia-tela .hoje-tela__grade--sem-agora .hoje-tela__area-resumo { margin-top: 0; }
+
+@media (min-width: 768px) {
+  .dia-tela .dia-tela__topo .k-hero__marca { visibility: hidden; }
+  .dia-tela .hoje-tela__grade { max-width: 1200px; }
+}

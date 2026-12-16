@@ -10,7 +10,7 @@ import {
 
 const ICONES: IconeNome[] = [
   "hoje", "calendario", "gota", "halter", "lista", "check",
-  "progresso", "perfil", "lua", "livre", "adicionar", "fechar",
+  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar",
 ]
 
 const ESPORTES = [

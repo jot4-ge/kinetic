@@ -46,22 +46,21 @@ function Shell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const destino = destinoDaRota(pathname)
   const ehHoje = pathname === "/hoje"
-  const ehSemana = pathname === "/semana"
-  const semCabecalhoAntigo = ehHoje || ehSemana
+  const ehV2 = pathname === "/semana" || pathname.startsWith("/dia/")
+  const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje e a Semana (v2) ocupam a largura toda: o Hero vai de borda a borda e
-  // o cabeçalho antigo sai (o Hero traz wordmark e acesso ao Perfil). As demais
-  // telas seguem como estavam: cabeçalho antigo, coluna estreita ou ampla
-  // (main + aside): /calendario, /dia/:data, /historico e /progresso abrem a
-  // largura no desktop.
+  // A Hoje, a Semana e /dia/:data (v2) ocupam a largura toda: o Hero vai de
+  // borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e Perfil ou
+  // Voltar). As demais telas seguem como estavam: cabeçalho antigo, coluna
+  // estreita ou ampla (main + aside): /calendario, /historico e /progresso
+  // abrem a largura no desktop.
   const ampla =
     pathname === "/calendario" ||
-    pathname.startsWith("/dia/") ||
     pathname.startsWith("/historico") ||
     pathname === "/progresso"
   const classeShell = ehHoje
     ? "app-shell app-shell--hoje"
-    : ehSemana
+    : ehV2
       ? "app-shell app-shell--v2"
       : ampla
         ? "app-shell app-shell--ampla"

@@ -30,6 +30,7 @@ const ICONES = {
   ),
   adicionar: <path d="M12 5v14M5 12h14" />,
   fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  voltar: <path d="M15 5l-7 7 7 7" />,
 } satisfies Record<string, ReactNode>
 
 export type IconeNome = keyof typeof ICONES

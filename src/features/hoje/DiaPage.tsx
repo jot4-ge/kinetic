@@ -1,11 +1,12 @@
-// Página de um dia qualquer (/dia/:data) — o caso geral de RegistroDoDia, irmão
-// de HojePage. Diferem só na resolução de contexto: aqui o Plano é o VIGENTE na
-// data (não o Ativo de hoje), resolvido por vigência (ADR-0002/0003/0015).
+// Página de um dia qualquer (/dia/:data) — irmã de HojePage. Diferem só na
+// resolução de contexto: aqui o Plano é o VIGENTE na data (não o Ativo de hoje),
+// resolvido por vigência (ADR-0002/0003/0015). A tela é DiaTela (identidade v2,
+// fase 4), que compõe os mesmos blocos da Hoje.
 //
 // Guardas de rota (ADR-0015):
 //   - data malformada        → /hoje
 //   - data == hoje           → /hoje (hoje tem uma URL canônica, pelo caminho rápido)
-//   - data futura            → /calendario (não se registra o que não aconteceu)
+//   - data futura            → /semana (não se registra o que não aconteceu)
 //   - data < primeiro Plano  → estado vazio: nada a registrar, sem edição
 //
 // Resolução do Plano da data:
@@ -13,49 +14,50 @@
 //                         (mesmo que esse Plano esteja hoje arquivado).
 //   - dia SEM Registro  → planoVigenteEm(todos os Planos, data).
 
-import { useEffect, useState } from "react"
-import { Navigate } from "react-router-dom"
-import { useParams } from "react-router-dom"
+import { useCallback, useEffect, useState } from "react"
+import { Link, Navigate, useParams } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
-import { EstadoVazio } from "@/components/EstadoVazio"
+import { Cartao, Hero, Icone } from "@/ui"
 import { planoVigenteEm } from "@/dominio/vigencia"
 import { formatarISODate } from "@/utils/data"
-import { formatarDataCurta } from "@/features/historico/historico-core"
 import { parseDataISO, ehDataFutura } from "@/features/calendario/calendario-core"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
-import type { Plano, RegistroDeAderencia, ISODate } from "@/types"
-import { RegistroDoDia } from "./RegistroDoDia"
+import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
+import { formatarEyebrow } from "./painel-core"
+import { DiaTela } from "./DiaTela"
 
 interface EstadoCarregado {
+  /** A data a que este estado pertence (troca de rota não mostra o dia anterior). */
+  data: ISODate
   plano: Plano | null
   registro: RegistroDeAderencia | null
+  exercicios: Map<string, Exercicio>
+  atividades: AtividadeLivre[]
 }
 
 // Dia anterior ao primeiro Plano (ou Plano do Registro sumido): não há regras a
 // aplicar, então não há o que registrar. Mostra-se com clareza, sem editor.
 function SemPlanoNaData({ data }: { data: ISODate }) {
   return (
-    <section style={{ paddingTop: "var(--space-5)" }}>
-      <p style={{ fontFamily: "var(--font-data)", color: "var(--text-muted)", fontSize: "13px" }}>
-        {formatarDataCurta(data)}
-      </p>
-      <div
-        style={{
-          background: "var(--bg-elevated)",
-          border: "1px solid var(--border-hairline)",
-          borderRadius: "var(--radius-lg)",
-          padding: "var(--space-6) var(--space-5)",
-          marginTop: "var(--space-4)",
-        }}
-      >
-        <EstadoVazio>
-          <p style={{ color: "var(--text)", marginBottom: "var(--space-2)" }}>Nada a registrar.</p>
-          <p style={{ color: "var(--text-muted)", fontSize: "13px" }}>
-            Este dia é anterior ao seu primeiro Plano.
-          </p>
-        </EstadoVazio>
+    <div className="hoje-tela dia-tela">
+      <div className="dia-tela__topo">
+        <Hero
+          estado="descanso"
+          eyebrow={formatarEyebrow(data)}
+          titulo="Nada a registrar"
+          acao={
+            <Link to="/semana" className="hoje-tela__avatar" aria-label="Voltar para a Semana">
+              <Icone nome="voltar" tamanho={22} />
+            </Link>
+          }
+        />
       </div>
-    </section>
+      <div className="hoje-tela__grade">
+        <Cartao como="section">
+          <p className="ui-corpo-ui hoje-tela__sem-margem">Este dia é anterior ao seu primeiro Plano.</p>
+        </Cartao>
+      </div>
+    </div>
   )
 }
 
@@ -66,21 +68,25 @@ export function DiaPage() {
   const hoje = formatarISODate(new Date())
   const dataValida = param ? parseDataISO(param) : null
 
-  // Redirecionos síncronos (guardas de rota). Calculados a cada render; hooks
-  // abaixo permanecem incondicionais.
+  // Redirecionamentos síncronos (guardas de rota). Calculados a cada render;
+  // hooks abaixo permanecem incondicionais.
   let destino: string | null = null
   if (!dataValida) destino = "/hoje"
   else if (dataValida === hoje) destino = "/hoje"
-  else if (ehDataFutura(dataValida, hoje)) destino = "/calendario"
+  else if (ehDataFutura(dataValida, hoje)) destino = "/semana"
 
-  const [carregando, setCarregando] = useState(true)
   const [estado, setEstado] = useState<EstadoCarregado | null>(null)
 
   useEffect(() => {
     if (destino || !dataValida) return
+    const data = dataValida
     let ativo = true
     async function carregar() {
-      const existente = await persistencia.registros.buscarPorData(ID_USUARIO_LOCAL, dataValida!)
+      const [existente, exercicios, atividades] = await Promise.all([
+        persistencia.registros.buscarPorData(ID_USUARIO_LOCAL, data),
+        persistencia.exercicios.listarTodos(),
+        persistencia.atividades.listarPorPeriodo(ID_USUARIO_LOCAL, data, data),
+      ])
       if (!ativo) return
 
       let plano: Plano | null
@@ -89,12 +95,17 @@ export function DiaPage() {
         plano = await persistencia.planos.buscar(existente.plano_id)
       } else {
         const todos = await persistencia.planos.listarPorUsuario(ID_USUARIO_LOCAL)
-        plano = planoVigenteEm(todos, dataValida!)
+        plano = planoVigenteEm(todos, data)
       }
       if (!ativo) return
 
-      setEstado({ plano, registro: existente })
-      setCarregando(false)
+      setEstado({
+        data,
+        plano,
+        registro: existente,
+        exercicios: new Map(exercicios.map((e) => [e.id as string, e])),
+        atividades,
+      })
     }
     void carregar()
     return () => {
@@ -102,11 +113,43 @@ export function DiaPage() {
     }
   }, [persistencia, dataValida, destino])
 
+  // Editar pode mudar o dia da atividade: ela sai daqui se mudar de data.
+  const salvarAtividade = useCallback(
+    async (atividade: AtividadeLivre) => {
+      await persistencia.atividades.salvar(atividade)
+      setEstado((e) => e && {
+        ...e,
+        atividades: [
+          ...e.atividades.filter((a) => a.id !== atividade.id),
+          ...(atividade.data === dataValida ? [atividade] : []),
+        ],
+      })
+    },
+    [persistencia, dataValida],
+  )
+
+  const removerAtividade = useCallback(
+    async (id: AtividadeLivreId) => {
+      await persistencia.atividades.remover(id)
+      setEstado((e) => e && { ...e, atividades: e.atividades.filter((a) => a.id !== id) })
+    },
+    [persistencia],
+  )
+
   if (destino) return <Navigate to={destino} replace />
-  if (carregando || !estado) return null
+  if (!estado || estado.data !== dataValida) return null
   if (!estado.plano) return <SemPlanoNaData data={dataValida!} />
 
   return (
-    <RegistroDoDia data={dataValida!} plano={estado.plano} registroExistente={estado.registro} />
+    <DiaTela
+      key={dataValida!}
+      data={dataValida!}
+      plano={estado.plano}
+      registroExistente={estado.registro}
+      exercicios={estado.exercicios}
+      atividades={estado.atividades}
+      onSalvarAtividade={salvarAtividade}
+      onRemoverAtividade={removerAtividade}
+    />
   )
 }
