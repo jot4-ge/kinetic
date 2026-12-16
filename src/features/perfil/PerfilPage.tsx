@@ -3,11 +3,13 @@
 // só LEITURA do que já está persistido), card "Progresso de peso" (entrada
 // para /progresso, fase 2b) e o card de Plano (Gerar novo plano / Ver
 // histórico) já existente — mesma copy e comportamento, só a aparência muda.
+// Também aqui mora o controle de tema (card "Aparência"): é o único lugar.
 
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { EstadoVazio } from "@/components/EstadoVazio"
+import { ThemeToggle } from "@/components/ThemeToggle"
 import { formatarISODate } from "@/utils/data"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { OBJETIVO_LABEL, formatarDesde } from "./perfil-core"
@@ -106,6 +108,17 @@ export function PerfilPage() {
           </EstadoVazio>
         </div>
       )}
+
+      {/* Único lugar do app onde o tema é alterado (sistema → claro → escuro). */}
+      <section className="perfil__card perfil__card--aparencia">
+        <div>
+          <h2 className="perfil__card-titulo">Aparência</h2>
+          <p className="perfil__card-texto perfil__card-texto--solto">
+            Tema do app: acompanha o sistema ou fica sempre claro ou escuro.
+          </p>
+        </div>
+        <ThemeToggle />
+      </section>
 
       <section className="perfil__card">
         <h2 className="perfil__card-titulo">Progresso de peso</h2>

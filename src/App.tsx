@@ -3,7 +3,6 @@
 // lateral no PC — src/styles/shell.css).
 
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom"
-import { ThemeToggle } from "@/components/ThemeToggle"
 import { BotaoIcone } from "@/components/BotaoIcone"
 import { AtualizacaoPWA } from "@/components/AtualizacaoPWA"
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage"
@@ -83,7 +82,6 @@ function Shell({ children }: { children: React.ReactNode }) {
               <span className="app-header__wordmark">KINETIC</span>
               <div className="app-header__acoes">
                 <AcaoHeader />
-                <ThemeToggle />
               </div>
             </header>
           </>
