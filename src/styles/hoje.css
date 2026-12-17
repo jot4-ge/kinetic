@@ -78,6 +78,19 @@
   display: none;
 }
 
+/* Faixa opaca atrás do resumo: fecha a fresta até o Hero, as laterais e os
+   cantos, e dá respiro embaixo. */
+.hoje-tela__resumo-compacto::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * (var(--ui-space-2) + var(--ui-radius-xl) + 1px));
+  bottom: calc(-1 * var(--ui-space-3));
+  left: calc(-1 * var(--ui-space-5) - 1px);
+  right: calc(-1 * var(--ui-space-5) - 1px);
+  background: var(--bg);
+}
+
 .hoje-tela .hoje-tela__resumo-compacto .k-arco {
   grid-row: 1 / 3;
 }
