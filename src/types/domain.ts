@@ -114,6 +114,15 @@ export interface Exercicio {
 
 // ─── Diet structure (embedded inside Plano) ────────────────────────────────────
 
+// O que uma Opção de Refeição CONTÉM e que alguém pode precisar evitar
+// (sem lactose, sem glúten, vegetariano, sem suplemento...). É dado do Banco:
+// o Motor ainda não filtra por isso (RF23, v2). "oleaginosas" inclui amendoim;
+// "carne" inclui frango e qualquer carne; "lactose" inclui whey concentrado.
+export const RESTRICOES_ALIMENTARES = [
+  "lactose", "gluten", "oleaginosas", "ovo", "carne", "suplemento",
+] as const
+export type RestricaoAlimentar = (typeof RESTRICOES_ALIMENTARES)[number]
+
 export interface OpcaoDeRefeicao {
   readonly id: string       // local slug — unique within parent Refeicao
   readonly descricao: string
@@ -123,6 +132,9 @@ export interface OpcaoDeRefeicao {
   // Banco: false = o Motor nunca escala esta Opção (ex.: Refeição Livre, cuja
   // descrição promete "abaixo de 1000 kcal"). Ausente = escalável.
   readonly escalavel?: boolean
+  // Banco: o que a Opção contém (ver RestricaoAlimentar). Vazio = nada da lista
+  // (ou escolha livre, como a Refeição Livre). Ausente em Planos antigos.
+  readonly restricoes?: readonly RestricaoAlimentar[]
   // Plano: fator de porção aplicado pelo Motor (passo 0,05, em [0,7; 1,5]).
   // Ausente (Plano anterior ao ADR-0011 revisado) = fator 1.
   readonly porcao?: number
