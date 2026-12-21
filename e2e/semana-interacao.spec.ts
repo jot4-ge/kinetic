@@ -186,19 +186,21 @@ test("dia fora da tolerância mostra o desvio; dia que fecha a meta não mostra 
   await abrir(page)
   await page.waitForSelector(".semana-tela")
 
-  // Bulk (meta 3.357): terça 2.372 (−29%), sexta 2.899 (−14%), fim de semana 3.003 (−11%).
+  // Bulk (meta 3.357): só o fim de semana fica fora (3.053, −9%; a Refeição
+  // Livre não escala e o resto bate o fator 1,5). Terça e sexta fecham a meta
+  // desde a curadoria do Banco (issue revisao-macros-banco).
   for (const [nome, marca, rotulo] of [
-    [/^terça-feira, 28/i, "−29%", "cardápio 29% abaixo da meta"],
-    [/^sexta-feira, 31/i, "−14%", "cardápio 14% abaixo da meta"],
-    [/^sábado, 1/i, "−11%", "cardápio 11% abaixo da meta"],
+    [/^sábado, 1/i, "−9%", "cardápio 9% abaixo da meta"],
   ] as const) {
     const botao = dias(page).and(page.getByRole("button", { name: nome }))
     await expect(botao).toHaveAccessibleName(new RegExp(rotulo))
     await expect(botao.locator(".k-etiqueta")).toHaveText(marca)
   }
 
-  // Segunda, quarta e quinta fecham a meta: nenhuma marca, nenhuma menção no rótulo.
-  for (const nome of [/^segunda-feira, 27/i, /^quarta-feira, 29/i, /^quinta-feira, 30/i]) {
+  // Segunda a sexta fecham a meta: nenhuma marca, nenhuma menção no rótulo.
+  for (const nome of [
+    /^segunda-feira, 27/i, /^terça-feira, 28/i, /^quarta-feira, 29/i, /^quinta-feira, 30/i, /^sexta-feira, 31/i,
+  ]) {
     const botao = dias(page).and(page.getByRole("button", { name: nome }))
     await expect(botao).not.toHaveAccessibleName(/da meta/)
     await expect(botao.locator(".k-etiqueta")).toHaveCount(0)
