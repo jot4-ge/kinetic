@@ -278,6 +278,7 @@ export const REFEICOES_FIM_DE_SEMANA: readonly Refeicao[] = [
         id: "refeicao-livre",
         descricao: "Refeição livre (o que quiser — abaixo de 1000 kcal)",
         macros: { kcal: 900, proteina_g: 30, carboidrato_g: 110, gordura_g: 40 },
+        escalavel: false,
       },
     ],
   },

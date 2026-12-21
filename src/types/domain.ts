@@ -117,7 +117,15 @@ export interface Exercicio {
 export interface OpcaoDeRefeicao {
   readonly id: string       // local slug — unique within parent Refeicao
   readonly descricao: string
+  // No Banco: macros da porção-base. No Plano: macros JÁ escalados por `porcao`
+  // (ADR-0011), de modo que os consumidores seguem lendo `macros` direto.
   readonly macros: Macros
+  // Banco: false = o Motor nunca escala esta Opção (ex.: Refeição Livre, cuja
+  // descrição promete "abaixo de 1000 kcal"). Ausente = escalável.
+  readonly escalavel?: boolean
+  // Plano: fator de porção aplicado pelo Motor (passo 0,05, em [0,7; 1,5]).
+  // Ausente (Plano anterior ao ADR-0011 revisado) = fator 1.
+  readonly porcao?: number
 }
 
 export interface Refeicao {
