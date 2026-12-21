@@ -29,3 +29,49 @@ Medição sobre uma grade de 9.600 Perfis de dia fictícios (5 pesos × 3 altura
 
 Relacionado: `docs/adr/0011-parametros-operacionais-motor-geracao.md` (seção "Seleção de Opções e fator de porção").
 
+
+## Curadoria aplicada (branch chore/curadoria-banco, dez/2026)
+
+Diagnóstico e proposta só de leitura, depois aplicação **apenas do conjunto aprovado**: N1, N2, N3, T2, A2–A5. Ficaram de fora, por decisão de produto: T1 (frango 120 g), T3 (shake com amendoim), T4 (lanche sem whey), A1 (arroz, feijão e ovos), A7 (jantar+ceia com ovos) e qualquer mudança na estrutura da TERCA (é rotina pessoal; fica para o onboarding).
+
+**Mudanças em `src/banco-opcoes/refeicoes.ts`:**
+- **N1** — `kcal = 4P + 4C + 9G` em toda opção (17 de 18 opções distintas divergiam, até +30 kcal em `iogurte-whey-frutas`). É a mesma conta da meta (`calcularMacros`). Teste garante.
+- **N2** — Refeição Livre: C 110 → 105, kcal mantida em 900 (a descrição promete "abaixo de 1000").
+- **N3** — café do FIM_DE_SEMANA: id `aveia-whey-fruta` (408 kcal, 55 g de aveia) → `mingau-aveia-whey-fruta`, o mesmo da TERCA/SEXTA; `aveia-whey-fruta` ficava com dois valores no Banco.
+- **T2** — `arroz-feijao-carne`: + 10 ml de azeite na salada → 566 kcal / 44 P / 57 C / 18 G.
+- **A2** — lanche TERCA/SEXTA: `sanduiche-pasta-amendoim` 495 / 17 / 64 / 19.
+- **A3** — café TERCA/SEXTA: `pao-ovos-cafe-com-leite` 706 / 39 / 70 / 30.
+- **A4** — ceia TERCA/SEXTA: `vitamina-banana-amendoim` 442 / 16 / 54 / 18.
+- **A5** — almoço/jantar TERCA/SEXTA: `prato-reforcado-carne` 666 / 48 / 78 / 18.
+- **`restricoes`** (novo, opcional, aditivo no schema): o que cada opção contém, entre `lactose`, `gluten`, `oleaginosas` (inclui amendoim), `ovo`, `carne` (inclui frango), `suplemento`. Whey conta como `suplemento` e `lactose`. Marcado em todas as opções; a Refeição Livre tem `[]`. Só dado: o Motor não filtra.
+
+**Medição antes/depois** na grade de 9.600 casos recriada (55/65/76/90/105 kg × 160/172/185 cm × 20/30/40/55 anos × M/F × 5 níveis de atividade × 4 objetivos, Motor real). A grade da medição anterior não foi reproduzida exatamente: a linha "antes" aqui difere dos números acima (ex.: 79,5% dentro de ±3% contra 64%).
+
+| | Antes | Depois |
+|---|---|---|
+| Dentro de ±3% da meta | 79,5% | 94,6% |
+| Bate o limite de porção | 31,5% | 15,9% |
+| Proteína: mediana / p90 (soma − meta) | +64 / +135 g | +31 / +107 g |
+| Proteína > 120% da meta | 72,9% | 50,2% |
+| Gordura: mediana / p90 | −21 / +7 g | −5 / +27 g |
+| Gordura abaixo do piso | 83,8% | 57,5% |
+| Déficit mediano de quem fica abaixo do piso | −25 g (57% do piso) | −17 g (72% do piso) |
+| **Cutting: proteína mediana** | +25 g (115%), 26% abaixo da meta | **0 g (100%), 50% abaixo da meta** |
+| Cutting: gordura mediana | −28 g, 93% abaixo do piso | −17 g, 81% abaixo do piso |
+| Bulk: proteína mediana | +106 g | +70 g |
+| Limite de porção por objetivo (Cut / Man / Bulk / Rec) | 18 / 31 / 45 / 31% | 14 / 13 / 23 / 13% |
+| TERCA dentro de ±3% (limite) | 53,7% (60%) | 96,1% (16%) |
+| SEXTA | 81,7% (29%) | 99,0% (12%) |
+| Metas > 3.000 kcal dentro de ±3% | 28% | 76% |
+| Metas < 1.500 kcal dentro de ±3% | 80% | 64% (o N1 sobe o piso do CEDO) |
+
+Cobertura com escala depois: CEDO 1.538–3.933 kcal, TERCA 1.119–3.464 (180 combinações), SEXTA 1.377–4.017 (180), FIM_DE_SEMANA 1.356–3.053.
+
+No harness (76 kg, Bulk, meta 3.357), terça e sexta passam a fechar a meta; só o fim de semana fica fora (3.053, −9%).
+
+**O que continua aberto** (ver `docs/ideias.md`):
+- O Motor escolhe a combinação só pela kcal. Por isso o Banco não consegue tirar o excesso de proteína do Bulk sem empurrar o Cutting para baixo da meta. Direção candidata: desempatar por distância de macros do objetivo (fase futura, com ADR).
+- Perfis de dia e whey em quase toda refeição pequena são suposições da rotina original; devem dar lugar a cardápio gerado de restrições, preferências e rotina no onboarding.
+- Revisão de nutricionista antes de uso por terceiros (macros, piso de gordura, proteína em pesos extremos, restrições marcadas, menores).
+- Gordura segue abaixo do piso em 57% dos casos, sobretudo no Cutting e no CEDO (mediana −14 g).
+- Metas abaixo de 1.500 kcal no CEDO: o piso com fator 0,7 é 1.538.

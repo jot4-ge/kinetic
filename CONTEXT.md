@@ -59,7 +59,7 @@ Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (
 _Evitar_: refeição livre (ambíguo com Refeição Livre), meal
 
 **Opção de Refeição**:
-Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção tem valores canônicos de kcal, proteína, carboidrato e gordura.
+Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção tem valores canônicos de kcal, proteína, carboidrato e gordura (kcal = 4P + 4C + 9G) e, no Banco, a lista de **restrições** que contém (lactose, glúten, oleaginosas, ovo, carne, suplemento). As restrições são só dado por enquanto: o Motor ainda não filtra por elas.
 _Evitar_: alternativa, variação
 
 **SessaoTreino**:

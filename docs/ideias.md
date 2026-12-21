@@ -124,3 +124,50 @@ O que resta da unificação:
   histórico de quem já registrou JJ;
 - decidir se o Histórico e o Diário leem as Atividades livres do dia (hoje só a
   Semana, a Hoje e /dia/:data as mostram).
+
+---
+
+## Motor desempatando por distância de macros do objetivo
+
+A curadoria do Banco (issue `revisao-macros-banco`, dez/2026) mostrou o limite
+de curar só o dado: o Motor escolhe a combinação de Opções **só pela kcal**, e a
+composição sai como efeito colateral. Uma opção mais magra em proteína entra
+também nos Planos de Cutting; uma mais proteica, também nos de Bulk. Na grade de
+9.600 casos, nenhum conjunto de opções atendeu os dois ao mesmo tempo: o
+conjunto aprovado levou a proteína do Cutting de +25 g para 0 g na mediana
+(metade dos casos abaixo da meta) enquanto o Bulk ainda fica +70 g.
+
+Direção candidata (fase futura, **com ADR**, porque muda o ADR-0011): entre as
+combinações cuja soma escalada fica dentro de ±3% da meta, escolher a de menor
+distância de macros ao objetivo (ex.: soma ponderada dos desvios relativos de
+proteína e gordura, com peso maior para proteína abaixo da meta no Cutting e
+gordura abaixo do piso). Continua determinístico (ADR-0005). Questões: a
+métrica e os pesos; se a proteína abaixo da meta deve virar restrição dura; o
+custo da enumeração quando o Banco crescer.
+
+---
+
+## Cardápio gerado no onboarding no lugar dos Perfis de dia fixos
+
+Os quatro Perfis de dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA), seus horários e a
+presença de whey em quase todo lanche, pré-treino e ceia são **suposições da
+rotina original** do primeiro usuário, não regras do produto. Para amigos e
+outros usuários (v2, ADR-0017) isso deve ser substituído por um cardápio gerado
+a partir de **restrições, preferências e rotina** coletadas no onboarding:
+quantas refeições, em que horários, com ou sem suplemento, sem lactose, sem
+glúten, vegetariano. O campo `restricoes` das Opções do Banco já existe como
+dado para isso (RF23); falta o Motor filtrar por ele e o onboarding coletar.
+Mexer na estrutura da TERCA (ex.: um quinto slot) foi recusado na curadoria
+exatamente por ser rotina pessoal: fica para esse desenho.
+
+---
+
+## Revisão de nutricionista antes de uso por terceiros
+
+Os macros do Banco são estimativas (TACO 4ª ed. e rótulos típicos), as metas
+seguem regras gerais (Mifflin-St Jeor, proteína por g/kg, piso de gordura de
+0,8 g/kg) e nada disso foi revisado por nutricionista. Antes de o app ser usado
+por qualquer pessoa além do autor (v2), um nutricionista precisa revisar: os
+valores das Opções, o piso de gordura, a proteína por g/kg em pesos extremos
+(ex.: 231 g/dia para 105 kg em Cutting), as restrições marcadas e qualquer uso
+por menores, que não recebem plano com déficit sem essa revisão.
