@@ -29,7 +29,7 @@ import "@/styles/semana.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
-import { montarSemente, type CenarioHoje, type CenarioPesos, type CenarioSemana } from "./semente"
+import { montarSemente, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioSemana } from "./semente"
 
 const params = new URLSearchParams(location.search)
 const rota = params.get("rota") ?? "/historico"
@@ -40,7 +40,9 @@ const cenarioPesos = (params.get("pesos") ?? undefined) as CenarioPesos | undefi
 const cenarioHoje = (params.get("hoje") ?? undefined) as CenarioHoje | undefined
 // ?semana=atividades — Rotina de treino e Atividades livres (fase 4).
 const cenarioSemana = (params.get("semana") ?? undefined) as CenarioSemana | undefined
-const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos, cenarioHoje, cenarioSemana))
+// ?objetivo=cutting|manutencao — objetivo do Plano ativo (padrão: Bulk).
+const cenarioObjetivo = (params.get("objetivo") ?? undefined) as CenarioObjetivo | undefined
+const persistencia = criarAdapterMemoria(montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo))
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

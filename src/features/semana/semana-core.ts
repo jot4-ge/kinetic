@@ -27,7 +27,7 @@ import { diaDaSemanaDeISO } from "@/utils/data"
 import { indiceDiaSemana, somarDias } from "@/features/calendario/calendario-core"
 import { proporcaoRefeicoesSeguidas, refeicoesPlanejadasEm } from "@/features/calendario/aderencia-core"
 import { statusDaRefeicao } from "@/features/hoje/hoje-core"
-import { DIA_CURTO, MES_CURTO, diasDaSemana, refeicaoAtual, resumirTreino } from "@/features/hoje/painel-core"
+import { DIA_CURTO, MES_CURTO, diasDaSemana, refeicaoAtual, resumirTreino, rotuloPorcao } from "@/features/hoje/painel-core"
 import { ordenarAtividades } from "./atividade-livre-core"
 import { treinoNaRotina } from "./rotina-core"
 
@@ -239,6 +239,7 @@ export type ItemDoDia =
       readonly horario: string
       readonly refeicao: Refeicao
       readonly kcal: number | null
+      readonly porcao: string | null
       readonly status: StatusDeRefeicao | null
       /** A refeição de agora (só hoje). */
       readonly atual: boolean
@@ -259,6 +260,7 @@ export function itensDoDia(dia: DiaPlanejado, hora: string | null): ItemDoDia[] 
     horario: refeicao.horario,
     refeicao,
     kcal: refeicao.opcoes[0]?.macros.kcal ?? null,
+    porcao: rotuloPorcao(refeicao.opcoes[0]),
     status: registro ? statusDaRefeicao(registro, refeicao.id) : null,
     atual: refeicao.id === atual?.id,
   }))

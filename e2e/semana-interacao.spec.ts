@@ -179,3 +179,39 @@ test("alvos de toque da Semana e do painel têm pelo menos 44px", async ({ page 
   await expect(painel(page)).toBeVisible()
   expect(await medir()).toEqual([])
 })
+
+// Marca de desvio nos cartões (PC) e na faixa (celular): só aparece quando a kcal
+// do dia sai de ±3% da meta, com o rótulo por extenso no aria-label do botão.
+test("dia fora da tolerância mostra o desvio; dia que fecha a meta não mostra nada", async ({ page }) => {
+  await abrir(page)
+  await page.waitForSelector(".semana-tela")
+
+  // Bulk (meta 3.357): terça 2.372 (−29%), sexta 2.899 (−14%), fim de semana 3.003 (−11%).
+  for (const [nome, marca, rotulo] of [
+    [/^terça-feira, 28/i, "−29%", "cardápio 29% abaixo da meta"],
+    [/^sexta-feira, 31/i, "−14%", "cardápio 14% abaixo da meta"],
+    [/^sábado, 1/i, "−11%", "cardápio 11% abaixo da meta"],
+  ] as const) {
+    const botao = dias(page).and(page.getByRole("button", { name: nome }))
+    await expect(botao).toHaveAccessibleName(new RegExp(rotulo))
+    await expect(botao.locator(".k-etiqueta")).toHaveText(marca)
+  }
+
+  // Segunda, quarta e quinta fecham a meta: nenhuma marca, nenhuma menção no rótulo.
+  for (const nome of [/^segunda-feira, 27/i, /^quarta-feira, 29/i, /^quinta-feira, 30/i]) {
+    const botao = dias(page).and(page.getByRole("button", { name: nome }))
+    await expect(botao).not.toHaveAccessibleName(/da meta/)
+    await expect(botao.locator(".k-etiqueta")).toHaveCount(0)
+  }
+})
+
+test("Cutting fecha a meta em todos os dias: nenhuma marca de desvio", async ({ page }) => {
+  await page.clock.setFixedTime(QUARTA_15H)
+  await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/semana")}&hoje=treino&objetivo=cutting`)
+  await page.waitForSelector("html[data-harness-pronto='sim']")
+  await page.waitForSelector(".semana-tela")
+  await expect(dias(page)).toHaveCount(7)
+  await expect(dias(page).locator(".k-etiqueta")).toHaveCount(0)
+  for (const botao of await dias(page).all()) await expect(botao).not.toHaveAccessibleName(/da meta/)
+})
+
