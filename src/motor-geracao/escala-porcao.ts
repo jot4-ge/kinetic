@@ -91,7 +91,7 @@ function melhorQue(a: Candidata, b: Candidata, kcal_meta: number): boolean {
 
 // Escolhe a combinação (uma Opção por Refeição) e o fator que minimizam
 // |soma escalada − kcal_meta|, e devolve as Refeições com UMA Opção cada, já
-// escalada. Enumeração completa: o maior perfil do Banco tem 144 combinações.
+// escalada. Enumeração completa: o maior perfil do Banco tem 180 combinações.
 export function montarRefeicoes(
   template: readonly Refeicao[],
   kcal_meta: number,

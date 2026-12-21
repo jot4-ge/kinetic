@@ -7,6 +7,7 @@
 //   const typed = parseRegistro(raw)       // RegistroDeAderencia | throws ZodError
 
 import { z } from "zod"
+import { RESTRICOES_ALIMENTARES } from "./domain"
 import type {
   UsuarioId, PlanoId, ExercicioId, RegistroId, RegistroPesoId,
   ISODate, ISOTimestamp,
@@ -95,6 +96,8 @@ export const opcaoDeRefeicaoSchema = z.object({
   descricao: z.string().min(1),
   macros: macrosSchema,
   escalavel: z.boolean().optional(),
+  // Opcional e aditivo: Planos anteriores não têm o campo.
+  restricoes: z.array(z.enum(RESTRICOES_ALIMENTARES)).optional(),
   // Opcional e retrocompatível: Plano sem o campo vale fator 1 (ADR-0011).
   porcao: z.number().min(0.7).max(1.5).optional(),
 }) satisfies z.ZodType<OpcaoDeRefeicao>
