@@ -177,6 +177,9 @@ test("alvos de toque da Semana e do painel têm pelo menos 44px", async ({ page 
   expect(await medir()).toEqual([])
   await listaDoDia(page).getByRole("button", { name: "Adicionar atividade" }).click()
   await expect(painel(page)).toBeVisible()
+  // O painel abre com translateY: no meio da animação o retângulo dos campos
+  // mede 43,99997px. Mede-se o layout final, depois que a animação termina.
+  await painel(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
   expect(await medir()).toEqual([])
 })
 
