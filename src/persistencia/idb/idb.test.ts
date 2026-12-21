@@ -4,7 +4,7 @@
 import "fake-indexeddb/auto"
 
 import { describe, it, expect, beforeEach } from "vitest"
-import { openDb } from "./db"
+import { openDb, DB_VERSION } from "./db"
 import { createIdbAdapter } from "./adapter"
 import type { CamadaDePersistencia } from "../contratos"
 import type {
@@ -13,7 +13,7 @@ import type {
   PlanoAtivo, PlanoArquivado, Usuario, RegistroDeAderencia, RegistroDePeso,
 } from "@/types"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
-import { gerarPlano } from "@/motor-geracao"
+import { gerarPlano, porcaoDaOpcao } from "@/motor-geracao"
 import type { ConteudoDoPlano } from "@/motor-geracao"
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -569,6 +569,66 @@ describe("validação ao ler do IDB", () => {
     await db.put("usuarios", { id: "corrompido", nome: 123, email: "não-é-email" } as never)
 
     await expect(adapter.usuarios.buscar("corrompido" as UsuarioId)).rejects.toThrow()
+  })
+})
+
+// ─── Plano anterior ao fator de porção (ADR-0011 revisado) ────────────────────
+
+describe("Plano antigo, sem o campo `porcao`", () => {
+  // Reproduz o que estava gravado antes da mudança: opções sem porcao/escalavel.
+  const semPorcao = (c: ConteudoDoPlano): ConteudoDoPlano => ({
+    ...c,
+    perfis_refeicao: c.perfis_refeicao.map(p => ({
+      ...p,
+      refeicoes: p.refeicoes.map(r => ({
+        ...r,
+        opcoes: r.opcoes.map(({ id, descricao, macros }) => ({ id, descricao, macros })),
+      })),
+    })),
+  })
+
+  it("abre pelo adapter sem migração e vale fator 1", async () => {
+    const db = await openDb(`test-rotina-${++dbCounter}`)
+    const adapter = createIdbAdapter(db)
+    const antigo = makePlanoAtivo(uid, semPorcao(conteudo), "plano-antigo")
+    // grava direto no store, bypassando o adapter: é o dado que já existia
+    await db.put("planos", antigo as never)
+
+    const lido = await adapter.planos.buscarAtivo(uid)
+    expect(lido).not.toBeNull()
+    const opcoes = lido!.perfis_refeicao.flatMap(p => p.refeicoes.flatMap(r => r.opcoes))
+    expect(opcoes.length).toBeGreaterThan(0)
+    for (const o of opcoes) {
+      expect(o.porcao).toBeUndefined()
+      expect(porcaoDaOpcao(o)).toBe(1)
+    }
+    // nada reescrito: os macros lidos são exatamente os gravados
+    expect(lido!.perfis_refeicao).toEqual(antigo.perfis_refeicao)
+  })
+
+  it("DB_VERSION continua 3: o campo é opcional, sem bump de schema do IDB", () => {
+    expect(DB_VERSION).toBe(3)
+  })
+
+  it("Plano novo guarda porcao e volta idêntico", async () => {
+    const adapter = await freshAdapter()
+    await adapter.planos.salvar(makePlanoAtivo(uid, conteudo, "plano-novo"))
+    const lido = await adapter.planos.buscarAtivo(uid)
+    const opcoes = lido!.perfis_refeicao.flatMap(p => p.refeicoes.flatMap(r => r.opcoes))
+    for (const o of opcoes) expect(o.porcao).toBeGreaterThanOrEqual(0.7)
+    expect(lido!.perfis_refeicao).toEqual(conteudo.perfis_refeicao)
+  })
+
+  it("porcao fora de [0,7; 1,5] é rejeitada ao ler", async () => {
+    const db = await openDb(`test-rotina-${++dbCounter}`)
+    const adapter = createIdbAdapter(db)
+    const ruim = makePlanoAtivo(uid, conteudo, "plano-ruim")
+    const perfis = ruim.perfis_refeicao.map((p, i) => i > 0 ? p : {
+      ...p,
+      refeicoes: p.refeicoes.map((r, j) => j > 0 ? r : { ...r, opcoes: [{ ...r.opcoes[0], porcao: 2 }] }),
+    })
+    await db.put("planos", { ...ruim, perfis_refeicao: perfis } as never)
+    await expect(adapter.planos.buscarAtivo(uid)).rejects.toThrow()
   })
 })
 

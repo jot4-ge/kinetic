@@ -17,7 +17,7 @@ import { Cartao, Etiqueta, Frontao, Hero, Icone, Metrica } from "@/ui"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import { CABECALHOS_SEMANA, indiceDiaSemana } from "@/features/calendario/calendario-core"
 import { planoVigenteEm } from "@/dominio/vigencia"
-import { DIA_CURTO, horaDe } from "@/features/hoje/painel-core"
+import { DIA_CURTO, avisoDeDesvio, horaDe, marcaDeDesvio } from "@/features/hoje/painel-core"
 import type {
   AtividadeLivre, AtividadeLivreId, DiaDaSemana, Exercicio, ISODate, Plano, RegistroDeAderencia, RotinaDeTreino,
   Usuario,
@@ -50,6 +50,10 @@ const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios
 // ─── Peças ──────────────────────────────────────────────────────────────────
 
 // Descrição do dia para leitor de tela (a faixa e os cartões dizem por ícone).
+function marcaDoDesvio(dia: DiaPlanejado) {
+  return dia.plano ? marcaDeDesvio(dia.refeicoes, dia.plano.meta_calorica_diaria) : null
+}
+
 function descreverDia(dia: DiaPlanejado): string {
   const partes: string[] = [formatarDiaLongo(dia.data)]
   if (dia.momento === "hoje") partes.push("hoje")
@@ -59,6 +63,8 @@ function descreverDia(dia: DiaPlanejado): string {
     partes.push(`${dia.atividades.length} ${plural(dia.atividades.length, "atividade livre", "atividades livres")}`)
   }
   if (dia.cumprido) partes.push("dia cumprido")
+  const desvio = marcaDoDesvio(dia)
+  if (desvio) partes.push(desvio.rotulo)
   return partes.join(", ")
 }
 
@@ -81,6 +87,21 @@ function MarcaDoDia({ dia }: { dia: DiaPlanejado }) {
   )
 }
 
+// Desvio da kcal contra a meta, só quando passa da tolerância. Fica dentro do
+// elemento aria-hidden do cartão/faixa: o leitor de tela recebe o mesmo dado
+// por extenso no aria-label do botão (descreverDia).
+// `reservar`: quando algum dia da semana tem desvio, os demais guardam a mesma
+// linha vazia, para os números dos dias não se desalinharem na faixa.
+function MarcaDesvio({ dia, reservar }: { dia: DiaPlanejado; reservar: boolean }) {
+  const marca = marcaDoDesvio(dia)
+  if (!marca) return reservar ? <span className="semana-tela__marca" aria-hidden="true" /> : null
+  return (
+    <span className="semana-tela__marca" aria-hidden="true">
+      <Etiqueta tom="neutra">{marca.texto}</Etiqueta>
+    </span>
+  )
+}
+
 function FaixaDias({
   dias,
   selecionado,
@@ -90,6 +111,7 @@ function FaixaDias({
   selecionado: ISODate
   onSelecionar: (data: ISODate) => void
 }) {
+  const algumDesvio = dias.some((d) => marcaDoDesvio(d) !== null)
   return (
     <Cartao como="section" className="semana-tela__faixa">
       <h2 className="visualmente-oculto">Dias da semana</h2>
@@ -110,6 +132,7 @@ function FaixaDias({
               {Number(dia.data.slice(8))}
             </span>
             <MarcaDoDia dia={dia} />
+            <MarcaDesvio dia={dia} reservar={algumDesvio} />
             <span className={`semana-tela__ponto${dia.cumprido ? " is-cumprido" : ""}`} aria-hidden="true" />
           </button>
         ))}
@@ -155,6 +178,7 @@ function CartaoDia({
   onSelecionar: () => void
   onAdicionar: () => void
 }) {
+  const desvio = marcaDoDesvio(dia)
   return (
     <li
       className={`semana-tela__cartao-dia${selecionado ? " is-selecionado" : ""}${dia.momento === "hoje" ? " is-hoje" : ""}`}
@@ -186,6 +210,7 @@ function CartaoDia({
           <span className="semana-tela__bloco semana-tela__bloco--refeicoes" aria-hidden="true">
             <span className="semana-tela__suave">refeições</span>
             <span className="ui-dado">{kcal(dia.kcalPrevistas)}</span>
+            {desvio ? <Etiqueta tom="neutra">{desvio.texto}</Etiqueta> : null}
           </span>
         ) : null}
         <span className={`semana-tela__ponto${dia.cumprido ? " is-cumprido" : ""}`} aria-hidden="true" />
@@ -312,6 +337,7 @@ function ListaDoDia({
   onAdicionar: () => void
 }) {
   const itens = itensDoDia(dia, dia.momento === "hoje" ? hora : null)
+  const aviso = dia.plano ? avisoDeDesvio(dia.refeicoes, dia.plano.meta_calorica_diaria) : null
   const idTitulo = "semana-dia-titulo"
   return (
     <Cartao como="section" className="semana-tela__dia">
@@ -340,7 +366,12 @@ function ListaDoDia({
                       {item.status === "NaoSeguiu" ? <Etiqueta tom="neutra">Não seguiu</Etiqueta> : null}
                       {item.atual && item.status === null ? <span className="visualmente-oculto"> — agora</span> : null}
                     </span>
-                    {item.kcal !== null ? <span className="ui-dado semana-tela__suave">{kcal(item.kcal)}</span> : null}
+                    {item.kcal !== null ? (
+                      <span className="ui-dado semana-tela__suave">
+                        {kcal(item.kcal)}
+                        {item.porcao ? ` · ${item.porcao}` : ""}
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               )
@@ -386,6 +417,7 @@ function ListaDoDia({
           })}
         </ul>
       ) : null}
+      {aviso ? <p className="ui-meta semana-tela__suave semana-tela__sem-margem">{aviso}</p> : null}
       <button type="button" className="semana-tela__adicionar" onClick={onAdicionar}>
         <Icone nome="adicionar" tamanho={16} /> Adicionar atividade
       </button>

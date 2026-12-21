@@ -94,6 +94,9 @@ export const opcaoDeRefeicaoSchema = z.object({
   id: z.string().min(1),
   descricao: z.string().min(1),
   macros: macrosSchema,
+  escalavel: z.boolean().optional(),
+  // Opcional e retrocompatível: Plano sem o campo vale fator 1 (ADR-0011).
+  porcao: z.number().min(0.7).max(1.5).optional(),
 }) satisfies z.ZodType<OpcaoDeRefeicao>
 
 export const refeicaoSchema = z.object({

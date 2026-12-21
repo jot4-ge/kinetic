@@ -16,8 +16,9 @@
 // O ritmo esperado do dia ficou fora do v1 (docs/ideias.md).
 
 import type {
-  Exercicio, GrupoMuscular, ISODate, Plano, Refeicao, RegistroDeAderencia, SessaoTreino,
+  Exercicio, GrupoMuscular, ISODate, OpcaoDeRefeicao, Plano, Refeicao, RegistroDeAderencia, SessaoTreino,
 } from "@/types"
+import { desvioDoDia, porcaoDaOpcao } from "@/motor-geracao"
 import { planoVigenteEm } from "@/dominio/vigencia"
 import { indiceDiaSemana, somarDias } from "@/features/calendario/calendario-core"
 import { proporcaoRefeicoesSeguidas } from "@/features/calendario/aderencia-core"
@@ -83,6 +84,51 @@ export function consumoDoDia(refeicoes: readonly Refeicao[], registro: RegistroD
     total.gordura_g += macros.gordura_g
   }
   return total
+}
+
+// "porção ×1,25" quando o Motor escalou a Opção (ADR-0011). Porção 1 — inclusive
+// Plano antigo, sem o campo, e a Refeição Livre — não mostra nada.
+export function rotuloPorcao(opcao: OpcaoDeRefeicao | undefined): string | null {
+  const porcao = opcao ? porcaoDaOpcao(opcao) : 1
+  return porcao === 1 ? null : `porção ×${porcao.toLocaleString("pt-BR")}`
+}
+
+// Aviso honesto e discreto quando a soma do cardápio do dia não fecha a meta
+// (fora de ±TOLERANCIA_META). Vale para Plano novo e antigo. O Plano novo diz
+// quanto falta e, se o Motor bateu no limite, cita o limite de porção; o Plano
+// antigo (sem `porcao`) diz que foi gerado antes da correção e manda gerar outro
+// em Perfil. Dentro da tolerância: null.
+export function avisoDeDesvio(refeicoes: readonly Refeicao[], meta_kcal: number): string | null {
+  if (refeicoes.length === 0) return null
+  const d = desvioDoDia(refeicoes, meta_kcal)
+  if (!d.fora_da_tolerancia) return null
+  const kcal = Math.round(Math.abs(d.desvio_kcal)).toLocaleString("pt-BR")
+  if (d.plano_antigo) {
+    const comparacao = d.desvio_kcal < 0 ? "a menos" : "a mais"
+    return `Este plano soma ~${kcal} kcal ${comparacao} que a meta. Foi gerado antes da correção; gere um novo plano em Perfil.`
+  }
+  const pct = Math.round(Math.abs(d.desvio_pct) * 100)
+  const sentido = d.desvio_kcal < 0 ? "abaixo" : "acima"
+  const limite = d.no_limite && d.limite !== null ? ` (limite de porção ×${d.limite.toLocaleString("pt-BR")})` : ""
+  return `Cardápio ~${kcal} kcal (${pct}%) ${sentido} da meta${limite}.`
+}
+
+// Marca curta do cartão de dia da Semana: o desvio percentual quando o cardápio
+// sai da tolerância ("−29%", "+11%"), com o rótulo para leitor de tela por
+// extenso. Dentro da tolerância (ou sem refeições): null, nada aparece.
+export function marcaDeDesvio(
+  refeicoes: readonly Refeicao[],
+  meta_kcal: number,
+): { readonly texto: string; readonly rotulo: string } | null {
+  if (refeicoes.length === 0) return null
+  const d = desvioDoDia(refeicoes, meta_kcal)
+  if (!d.fora_da_tolerancia) return null
+  const pct = Math.round(Math.abs(d.desvio_pct) * 100)
+  const abaixo = d.desvio_kcal < 0
+  return {
+    texto: `${abaixo ? "−" : "+"}${pct}%`,
+    rotulo: `cardápio ${pct}% ${abaixo ? "abaixo" : "acima"} da meta`,
+  }
 }
 
 // Kcal que faltam para a meta. Passou da meta: 0 restantes e `acima`.

@@ -17,7 +17,8 @@ import {
   alternarStatusRefeicao, definirChecklistItem, definirTreino, incrementarAgua, statusDaRefeicao,
 } from "./hoje-core"
 import {
-  ML_POR_COPO, consumoDoDia, contarCopos, formatarLitros, kcalRestantes, refeicoesSeguidas, type ResumoTreino,
+  ML_POR_COPO, avisoDeDesvio, consumoDoDia, contarCopos, formatarLitros, kcalRestantes, refeicoesSeguidas, rotuloPorcao,
+  type ResumoTreino,
 } from "./painel-core"
 
 export type Aplicar = (reducer: (r: RegistroDeAderencia) => RegistroDeAderencia) => void
@@ -75,6 +76,7 @@ export function CartaoRefeicaoAtual({
 }) {
   const opcao = refeicao.opcoes[0]
   const macros = macrosCurtos(refeicao)
+  const porcao = rotuloPorcao(opcao)
   const etiqueta = etiquetaDaAtual(refeicao, hora)
   return (
     <Cartao variante="destaque" sobreposto className="hoje-tela__agora" como="section">
@@ -87,6 +89,7 @@ export function CartaoRefeicaoAtual({
       </div>
       <h2 className="hoje-tela__agora-nome">{refeicao.nome}</h2>
       {opcao ? <p className="ui-corpo-ui hoje-tela__suave hoje-tela__sem-margem">{opcao.descricao}</p> : null}
+      {porcao ? <span className="ui-dado hoje-tela__suave">{porcao}</span> : null}
       {macros ? <span className="ui-dado hoje-tela__suave">{macros}</span> : null}
       <SeguiuRefeicao refeicao={refeicao} registro={registro} aplicar={aplicar} />
     </Cartao>
@@ -111,6 +114,7 @@ export function ItemRefeicao({
   const status = statusDaRefeicao(registro, refeicao.id)
   const opcao = refeicao.opcoes[0]
   const macros = macrosCurtos(refeicao)
+  const porcao = rotuloPorcao(opcao)
 
   return (
     <li className={`hoje-tela__refeicao${atual ? " is-atual" : ""}`}>
@@ -140,6 +144,7 @@ export function ItemRefeicao({
       </button>
       <div id={idPainel} className="hoje-tela__refeicao-painel" hidden={!aberto}>
         {opcao ? <p className="ui-corpo-ui hoje-tela__suave hoje-tela__sem-margem">{opcao.descricao}</p> : null}
+        {porcao ? <span className="ui-dado hoje-tela__suave">{porcao}</span> : null}
         <SeguiuRefeicao refeicao={refeicao} registro={registro} aplicar={aplicar} />
       </div>
     </li>
@@ -261,6 +266,7 @@ export function ResumoDoDia({
   const aguaMl = registro.agua_consumida_ml ?? 0
   const copos = contarCopos(aguaMl, plano.meta_agua_diaria_ml)
   const seguidas = refeicoesSeguidas(refeicoes, registro)
+  const aviso = avisoDeDesvio(refeicoes, plano.meta_calorica_diaria)
   return (
     <Cartao como="div" className="hoje-tela__resumo">
       <div className="hoje-tela__resumo-topo">
@@ -319,6 +325,7 @@ export function ResumoDoDia({
         <BarraProgresso rotulo="Carb." valor={consumo.carboidrato_g} max={plano.meta_carboidrato_diaria_g} unidade="g" />
         <BarraProgresso rotulo="Gord." valor={consumo.gordura_g} max={plano.meta_gordura_diaria_g} unidade="g" />
       </div>
+      {aviso ? <p className="ui-meta hoje-tela__suave hoje-tela__sem-margem">{aviso}</p> : null}
     </Cartao>
   )
 }

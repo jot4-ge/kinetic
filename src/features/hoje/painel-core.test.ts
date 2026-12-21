@@ -3,6 +3,7 @@ import {
   formatarEyebrow, horaDe, formatarLitros, contarCopos, consumoDoDia, kcalRestantes,
   refeicoesSeguidas, refeicaoAtual, proximaRefeicao, estadoDoDia, resumirTreino,
   subtituloDoDia, diasDaSemana, resumirSemana, sequenciaDeDias, formatarSequencia,
+  rotuloPorcao, avisoDeDesvio, marcaDeDesvio,
 } from "./painel-core"
 import type {
   DiaDaSemana, Exercicio, ExercicioId, ISODate, ISOTimestamp, Plano, PlanoId, Refeicao,
@@ -251,5 +252,112 @@ describe("sequência", () => {
   it("rótulo no singular e no plural", () => {
     expect(formatarSequencia(1)).toBe("1 dia seguido")
     expect(formatarSequencia(12)).toBe("12 dias seguidos")
+  })
+})
+
+// ─── Fator de porção e aviso de desvio (ADR-0011) ─────────────────────────────
+
+function refeicaoComPorcao(id: string, kcal: number, porcao?: number): Refeicao {
+  const r = refeicao(id, "08:00", kcal)
+  return porcao === undefined ? r : { ...r, opcoes: [{ ...r.opcoes[0], porcao }] }
+}
+
+describe("rotuloPorcao", () => {
+  it("mostra o fator com vírgula quando ≠ 1", () => {
+    expect(rotuloPorcao(refeicaoComPorcao("a", 400, 1.25).opcoes[0])).toBe("porção ×1,25")
+    expect(rotuloPorcao(refeicaoComPorcao("a", 400, 0.7).opcoes[0])).toBe("porção ×0,7")
+    expect(rotuloPorcao(refeicaoComPorcao("a", 400, 1.5).opcoes[0])).toBe("porção ×1,5")
+  })
+
+  it("não mostra nada para porção 1, Plano antigo (sem o campo) ou sem opção", () => {
+    expect(rotuloPorcao(refeicaoComPorcao("a", 400, 1).opcoes[0])).toBeNull()
+    expect(rotuloPorcao(refeicaoComPorcao("a", 400).opcoes[0])).toBeNull()
+    expect(rotuloPorcao(undefined)).toBeNull()
+  })
+})
+
+describe("avisoDeDesvio", () => {
+  it("dentro de ±3% da meta: sem aviso", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 1950, 1.2)], 2000)).toBeNull()
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 2060, 1.2)], 2000)).toBeNull()
+  })
+
+  it("Plano novo no limite de porção: cita o limite", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 1500, 1.5)], 2000)).toBe(
+      "Cardápio ~500 kcal (25%) abaixo da meta (limite de porção ×1,5).",
+    )
+  })
+
+  it("limite inferior, acima da meta", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 2500, 0.7)], 2000)).toBe(
+      "Cardápio ~500 kcal (25%) acima da meta (limite de porção ×0,7).",
+    )
+  })
+
+  it("Plano antigo (sem porcao), abaixo: manda gerar um novo plano em Perfil, sem citar limite de porção", () => {
+    const aviso = avisoDeDesvio([refeicaoComPorcao("a", 1500)], 2000)
+    expect(aviso).toBe(
+      "Este plano soma ~500 kcal a menos que a meta. Foi gerado antes da correção; gere um novo plano em Perfil.",
+    )
+    expect(aviso).not.toContain("limite de porção")
+  })
+
+  it("Plano antigo, acima da meta: 'a mais'", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 2500)], 2000)).toBe(
+      "Este plano soma ~500 kcal a mais que a meta. Foi gerado antes da correção; gere um novo plano em Perfil.",
+    )
+  })
+
+  it("Plano antigo dentro da tolerância: sem aviso", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 1990)], 2000)).toBeNull()
+  })
+
+  it("Plano novo mantém o texto com percentual (sem a frase do Plano antigo)", () => {
+    const aviso = avisoDeDesvio([refeicaoComPorcao("a", 1500, 1.5)], 2000)
+    expect(aviso).not.toContain("Foi gerado antes da correção")
+  })
+
+  it("milhar em pt-BR", () => {
+    expect(avisoDeDesvio([refeicaoComPorcao("a", 1581)], 3357)).toBe(
+      "Este plano soma ~1.776 kcal a menos que a meta. Foi gerado antes da correção; gere um novo plano em Perfil.",
+    )
+  })
+
+  it("sem refeições: sem aviso", () => {
+    expect(avisoDeDesvio([], 2000)).toBeNull()
+  })
+})
+
+describe("marcaDeDesvio (cartão de dia da Semana)", () => {
+  it("fora da tolerância, abaixo: −N% e rótulo por extenso", () => {
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 2372, 1.5)], 3357)).toEqual({
+      texto: "−29%",
+      rotulo: "cardápio 29% abaixo da meta",
+    })
+  })
+
+  it("fora da tolerância, acima: +N% e 'acima da meta'", () => {
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 2500, 0.7)], 2000)).toEqual({
+      texto: "+25%",
+      rotulo: "cardápio 25% acima da meta",
+    })
+  })
+
+  it("dentro da tolerância (±3%): nada", () => {
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 1940, 1.1)], 2000)).toBeNull()
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 2060, 1.1)], 2000)).toBeNull()
+  })
+
+  it("exatamente na tolerância (3%) não marca; um pouco além marca", () => {
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 1940)], 2000)).toBeNull()
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 1939)], 2000)?.texto).toBe("−3%")
+  })
+
+  it("Plano antigo também marca (vale para todos os Planos)", () => {
+    expect(marcaDeDesvio([refeicaoComPorcao("a", 1581)], 3357)?.texto).toBe("−53%")
+  })
+
+  it("sem refeições: nada", () => {
+    expect(marcaDeDesvio([], 2000)).toBeNull()
   })
 })

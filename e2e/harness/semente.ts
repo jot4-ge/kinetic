@@ -209,6 +209,21 @@ const entradaBulk: EntradaCalculo & { nome: string } = {
 
 export type CenarioHoje = "treino" | "descanso" | "cumprido"
 
+// ?objetivo=cutting|manutencao troca o objetivo do Plano ATIVO (a era 3) para
+// as capturas mostrarem como o Motor fecha a meta em cada objetivo. Omitido, a
+// fixture é a de sempre (Bulk). Só muda o Plano ativo; as eras antigas ficam.
+export type CenarioObjetivo = "bulk" | "cutting" | "manutencao"
+
+const entradaManutencao: EntradaCalculo & { nome: string } = {
+  nome: "Fixture",
+  peso_kg: 79, altura_cm: 178, idade: 28, sexo: "M",
+  fator_atividade: "MuitoAtivo", objetivo: "Manutencao",
+}
+
+function entradaDoObjetivo(c: CenarioObjetivo | undefined): EntradaCalculo & { nome: string } {
+  return c === "cutting" ? entradaCutting : c === "manutencao" ? entradaManutencao : entradaBulk
+}
+
 function registrosDoCenario(plano: Plano, cenario: CenarioHoje, ultimoDaEra: ISODate, seq: number) {
   const hoje = formatarISODate(new Date())
   const registros: RegistroDeAderencia[] = []
@@ -267,10 +282,12 @@ export function montarSemente(
   cenarioPesos?: CenarioPesos,
   cenarioHoje?: CenarioHoje,
   cenarioSemana?: CenarioSemana,
+  cenarioObjetivo?: CenarioObjetivo,
 ): DadosSemente {
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
-  const plano3 = gerarPlanoAtivo(entradaBulk, "fixture-plano-3", ERA_3_INICIO)
+  const entradaAtiva = entradaDoObjetivo(cenarioObjetivo)
+  const plano3 = gerarPlanoAtivo(entradaAtiva, "fixture-plano-3", ERA_3_INICIO)
 
   // Era 1 — começo hesitante: muitos dias parciais, faltas frequentes.
   const dias1 = diasCorridos(ERA_1_INICIO, 31, [1, 2, 1, 0, 2, 1, 2], [3, 9, 10, 17, 24, 25, 31, 38, 45, 52])
@@ -293,12 +310,12 @@ export function montarSemente(
     id: ID_USUARIO_LOCAL,
     nome: "Atleta",
     email: "usuario@exemplo.invalid",
-    peso_kg: 76,
+    peso_kg: entradaAtiva.peso_kg,
     altura_cm: 178,
     idade: 28,
     sexo: "M",
-    fator_atividade: "MuitoAtivo",
-    objetivo: "Bulk",
+    fator_atividade: entradaAtiva.fator_atividade,
+    objetivo: entradaAtiva.objetivo,
     plano_ativo_id: plano3.id as PlanoId,
     criado_em: `${ERA_1_INICIO}T12:00:00.000Z` as ISOTimestamp,
     ...(cenarioSemana === "atividades" ? { rotina_treino: ROTINA_FIXTURE } : {}),

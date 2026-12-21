@@ -266,6 +266,13 @@ describe("lista do dia", () => {
     expect(refeicoes.some((i) => i.atual)).toBe(false) // dia passado não tem "agora"
   })
 
+  it("refeição de Plano antigo (sem porcao) não traz rótulo de porção", () => {
+    const dia = planejarDia(d("2026-07-27"), ctx())
+    const refeicoes = itensDoDia(dia, null).filter((i) => i.tipo === "refeicao")
+    expect(refeicoes.length).toBeGreaterThan(0)
+    expect(refeicoes.every((i) => i.porcao === null)).toBe(true)
+  })
+
   it("hoje marca a refeição atual, com ou sem Registro", () => {
     const semRegistro = itensDoDia(planejarDia(HOJE, ctx()), "13:00")
     expect(semRegistro.find((i) => i.tipo === "refeicao" && i.atual)?.horario).toBe("12:30")
