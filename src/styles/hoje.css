@@ -446,7 +446,10 @@
 
 .hoje-tela .hoje-tela__livre { padding: 0; }
 
-.hoje-tela__livre-botao {
+/* O botão (atividade livre) e o conteúdo só de leitura (Jiu-jítsu de um
+   Registro anterior, ADR-0024) têm a mesma disposição. */
+.hoje-tela__livre-botao,
+.hoje-tela__livre-conteudo {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
@@ -462,6 +465,8 @@
   text-align: left;
   cursor: pointer;
 }
+
+.hoje-tela__livre-conteudo { cursor: default; }
 
 .hoje-tela__livre-botao:focus-visible {
   outline: 2px solid var(--accent-text);

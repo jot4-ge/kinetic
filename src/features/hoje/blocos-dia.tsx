@@ -13,6 +13,7 @@ import {
 } from "@/ui"
 import type { AtividadeLivre, Plano, Refeicao, RegistroDeAderencia, StatusDeRefeicao } from "@/types"
 import { rotuloDaAtividade } from "@/features/semana/atividade-livre-core"
+import { ROTULO_JJ_ANTERIOR } from "./atividades-do-dia-core"
 import {
   alternarStatusRefeicao, definirChecklistItem, definirTreino, incrementarAgua, statusDaRefeicao,
 } from "./hoje-core"
@@ -237,10 +238,28 @@ export function CartaoAtividadeLivre({ atividade, onAbrir }: { atividade: Ativid
   )
 }
 
+// Jiu-jítsu de um Registro antigo (jj_realizado = true, ADR-0024): item virtual
+// do adaptador atividades-do-dia-core. Só leitura — sem horário, sem duração e
+// sem botão: não é Atividade livre, e o dado é do Registro.
+export function CartaoJjAnterior() {
+  return (
+    <Cartao variante="livre" como="article" className="hoje-tela__livre hoje-tela__livre--anterior">
+      <div className="hoje-tela__livre-conteudo">
+        <span className="hoje-tela__livre-icone" aria-hidden="true">
+          <Icone nome="livre" tamanho={20} />
+        </span>
+        <span className="hoje-tela__livre-texto">
+          <span className="hoje-tela__livre-nome">{ROTULO_JJ_ANTERIOR}</span>
+        </span>
+      </div>
+    </Cartao>
+  )
+}
+
 // Sem sessão no dia: só o aviso. O Jiu-jitsu deixou de ter botão de concluído
 // (ADR-0023): registra-se como Atividade livre, que aparece em "O dia".
-// jj_realizado continua no schema e é lido em Registros antigos (Calendário,
-// Histórico), mas nada mais o grava.
+// jj_realizado continua no schema e nada mais o grava; Registros antigos com
+// true aparecem em /dia/:data (CartaoJjAnterior), no Calendário e no Histórico.
 export function CartaoSemSessao({ ehHoje = true }: { ehHoje?: boolean }) {
   return (
     <Cartao como="article" className="hoje-tela__jj">
