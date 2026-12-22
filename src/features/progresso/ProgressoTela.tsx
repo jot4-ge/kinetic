@@ -16,7 +16,7 @@ import { Link } from "react-router-dom"
 import { Anel, Botao, Cartao, Escolha, Etiqueta, Frontao, GraficoLinha, Hero, Icone, Metrica } from "@/ui"
 import type { ISODate, Plano, RegistroDeAderencia, RegistroDePeso } from "@/types"
 import { formatarSequencia, sequenciaDeDias } from "@/features/hoje/painel-core"
-import { sugerirNovoPlano, variacaoDesdeBase } from "./progresso-peso-core"
+import { textoSugestaoNovoPlano } from "./progresso-peso-core"
 import {
   PERIODOS, PERIODO_PADRAO, descreverDiaConstancia, descricaoDoGrafico, diasDeConstancia, formatarPeriodo,
   formatarPeso, formatarPontos, formatarVariacao, intervaloDoPeriodo, pesoDoPeriodo, resumirAderencia,
@@ -305,14 +305,6 @@ export interface ProgressoTelaProps {
   onSalvarPeso: (registro: RegistroDePeso) => Promise<void>
 }
 
-function textoSugestao(pesos: readonly RegistroDePeso[], pesoBase: number | null): string | null {
-  const maisRecente = [...pesos].sort((a, b) => b.data.localeCompare(a.data))[0] ?? null
-  if (!maisRecente || pesoBase === null || !sugerirNovoPlano(maisRecente, pesoBase)) return null
-  const { diferencaKg, diferencaPct } = variacaoDesdeBase(maisRecente.peso_kg, pesoBase)
-  const pct = Math.abs(diferencaPct * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })
-  return `Seu peso está ${pct}% ${diferencaKg >= 0 ? "acima" : "abaixo"} da base do Plano atual.`
-}
-
 export function ProgressoTela({ hoje, planos, registros, pesos, pesoBase, onSalvarPeso }: ProgressoTelaProps) {
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
@@ -347,7 +339,7 @@ export function ProgressoTela({ hoje, planos, registros, pesos, pesoBase, onSalv
           <CartaoPeso
             peso={peso}
             intervalo={intervalo}
-            sugestao={textoSugestao(pesos, pesoBase)}
+            sugestao={textoSugestaoNovoPlano(pesos, pesoBase)}
             onRegistrar={() => setPainelAberto(true)}
           />
         </div>

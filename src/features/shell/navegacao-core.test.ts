@@ -72,6 +72,34 @@ describe("origem do segundo nível (fase 5)", () => {
   it("rótulo do Voltar nomeia o destino", () => {
     expect(rotuloDoVoltar("/semana")).toBe("Voltar para a Semana")
     expect(rotuloDoVoltar("/progresso")).toBe("Voltar para o Progresso")
-    expect(rotuloDoVoltar("/perfil")).toBe("Voltar")
+    expect(rotuloDoVoltar("/perfil")).toBe("Voltar para o Perfil")
+    expect(rotuloDoVoltar("/historico")).toBe("Voltar")
+  })
+})
+
+describe("Perfil como origem (fase 6a)", () => {
+  it("aceita /perfil vindo do state", () => {
+    expect(origemDoEstado({ origem: "/perfil" })).toBe("/perfil")
+  })
+
+  it("calendário e dia abertos pelo Perfil voltam para o Perfil", () => {
+    expect(voltarDaRota("/calendario", "/perfil")).toBe("/perfil")
+    expect(voltarDaRota("/dia/2026-07-20", "/perfil")).toBe("/perfil")
+  })
+
+  it("a barra destaca quem abriu o calendário e o dia", () => {
+    expect(destinoDaRota("/calendario", "/perfil")).toBe("perfil")
+    expect(destinoDaRota("/dia/2026-07-20", "/perfil")).toBe("perfil")
+    expect(destinoDaRota("/calendario", "/progresso")).toBe("progresso")
+    expect(destinoDaRota("/dia/2026-07-20", "/progresso")).toBe("progresso")
+    expect(destinoDaRota("/calendario", "/semana")).toBe("semana")
+    expect(destinoDaRota("/calendario", null)).toBe("semana")
+  })
+
+  it("a origem não muda o destino das outras rotas", () => {
+    expect(destinoDaRota("/hoje", "/perfil")).toBe("hoje")
+    expect(destinoDaRota("/semana", "/perfil")).toBe("semana")
+    expect(destinoDaRota("/historico", "/semana")).toBe("perfil")
+    expect(destinoDaRota("/onboarding", "/perfil")).toBeNull()
   })
 })

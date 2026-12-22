@@ -18,6 +18,7 @@ import type {
   AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia, RotinaDeTreino, Usuario,
 } from "@/types"
 import { DIAS_PROXIMOS } from "./semana-core"
+import { gravarRotina } from "./gravar-rotina"
 import { SemanaTela } from "./SemanaTela"
 
 interface EstadoCarregado {
@@ -87,8 +88,7 @@ export function SemanaPage() {
   const salvarRotina = useCallback(
     async (rotina: RotinaDeTreino) => {
       if (!estado) return
-      const usuario = { ...estado.usuario, rotina_treino: rotina }
-      await persistencia.usuarios.salvar(usuario)
+      const usuario = await gravarRotina(persistencia.usuarios, estado.usuario, rotina)
       setEstado((e) => e && { ...e, usuario })
     },
     [persistencia, estado],
