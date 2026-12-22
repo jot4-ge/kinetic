@@ -1,7 +1,6 @@
 // Calendário v2 (/calendario, /calendario?mes=AAAA-MM) — carga dos dados; a
-// tela está em CalendarioV2.tsx (fase 6b, ADR-0025). O Calendário antigo
-// (Calendario.tsx, CalendarioPage.tsx, calendario.css) fica sem uso, sem ser
-// apagado.
+// tela está em CalendarioV2.tsx (fase 6b, ADR-0025). O Calendário antigo saiu
+// na limpeza pós-fase 6.
 //
 // Leituras: Usuario (a Rotina, para o horário do treino de hoje), Planos e o
 // banco de exercícios uma vez; os Registros do mês exibido a cada troca de mês
