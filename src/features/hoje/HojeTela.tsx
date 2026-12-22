@@ -14,8 +14,8 @@
 // prefers-reduced-motion (tokens).
 
 import { useEffect, useRef, useState } from "react"
-import { Link } from "react-router-dom"
-import { Arco, Cartao, Colunas, Copos, Frontao, Hero, Icone, Marcadores, Metrica, type DadoColuna } from "@/ui"
+import { Arco, Cartao, Colunas, Copos, Frontao, Hero, Marcadores, Metrica, type DadoColuna } from "@/ui"
+import { AvatarPerfil } from "@/features/shell/AvatarPerfil"
 import { resolverPerfilDia } from "@/motor-geracao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
@@ -93,11 +93,13 @@ export interface HojeTelaProps {
   atividades: readonly AtividadeLivre[]
   onSalvarAtividade: (atividade: AtividadeLivre) => Promise<void>
   onRemoverAtividade: (id: AtividadeLivreId) => Promise<void>
+  /** Nome do Usuario, para as iniciais do avatar. */
+  nomeUsuario?: string | null
 }
 
 export function HojeTela({
   data, plano, registroExistente, registrosAnteriores, planos, exercicios, atividades, onSalvarAtividade,
-  onRemoverAtividade,
+  onRemoverAtividade, nomeUsuario,
 }: HojeTelaProps) {
   const [alvoAtividade, setAlvoAtividade] = useState<AlvoPainelAtividade | null>(null)
   const { registro, erroSalvar, aplicar } = useEdicaoRegistro({
@@ -148,9 +150,7 @@ export function HojeTela({
           titulo={TITULO_DO_ESTADO[estado]}
           subtitulo={subtituloDoDia(treino, refeicoes.length)}
           acao={
-            <Link to="/perfil" className="hoje-tela__avatar" aria-label="Perfil">
-              <Icone nome="perfil" tamanho={22} />
-            </Link>
+            <AvatarPerfil nome={nomeUsuario} />
           }
         />
         {/* Duplica, em pequeno, o resumo completo (que continua na página): por

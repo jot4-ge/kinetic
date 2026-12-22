@@ -23,6 +23,7 @@ interface EstadoCarregado {
   planos: Plano[]
   exercicios: Map<string, Exercicio>
   atividades: AtividadeLivre[]
+  nomeUsuario: string | null
 }
 
 export function HojePage() {
@@ -43,11 +44,12 @@ export function HojePage() {
         return
       }
       const data = formatarISODate(new Date())
-      const [registro, planos, exercicios, atividades] = await Promise.all([
+      const [registro, planos, exercicios, atividades, usuario] = await Promise.all([
         persistencia.registros.buscarPorData(ID_USUARIO_LOCAL, data),
         persistencia.planos.listarPorUsuario(ID_USUARIO_LOCAL),
         persistencia.exercicios.listarTodos(),
         persistencia.atividades.listarPorPeriodo(ID_USUARIO_LOCAL, data, data),
+        persistencia.usuarios.buscar(ID_USUARIO_LOCAL),
       ])
       // A sequência pode atravessar Planos: lê desde o começo do primeiro.
       const inicio = planos.reduce<ISODate>(
@@ -65,6 +67,7 @@ export function HojePage() {
         planos,
         exercicios: new Map(exercicios.map((e) => [e.id as string, e])),
         atividades,
+        nomeUsuario: usuario?.nome ?? null,
       })
       setCarregando(false)
     }
@@ -107,6 +110,7 @@ export function HojePage() {
       planos={estado.planos}
       exercicios={estado.exercicios}
       atividades={estado.atividades}
+      nomeUsuario={estado.nomeUsuario}
       onSalvarAtividade={salvarAtividade}
       onRemoverAtividade={removerAtividade}
     />

@@ -15,21 +15,30 @@ export const DESTINOS: ItemNavegacao[] = [
 ]
 
 // Destino ativo da rota; null nas telas "pré-app" (raiz, onboarding), que não
-// têm navegação.
-export function destinoDaRota(pathname: string): string | null {
+// têm navegação. /calendario e /dia/:data destacam quem os abriu (a origem do
+// state da navegação: Semana, Progresso ou Perfil); sem origem, a Semana.
+export function destinoDaRota(pathname: string, origem: Origem | null = null): string | null {
   if (pathname === "/hoje") return "hoje"
-  if (pathname === "/semana" || pathname === "/calendario" || pathname.startsWith("/dia/")) return "semana"
+  if (pathname === "/semana") return "semana"
+  if (pathname === "/calendario" || pathname.startsWith("/dia/")) return DESTINO_DA_ORIGEM[origem ?? "/semana"]
   if (pathname === "/progresso") return "progresso"
   if (pathname === "/perfil" || pathname === "/historico" || pathname.startsWith("/historico/")) return "perfil"
   return null
 }
 
 // Origem de um segundo nível com mais de uma entrada (fase 5): /calendario e
-// /dia/:data abrem da Semana ("Ver mês", lista do dia) e do Progresso
-// (Constância, "Abrir calendário"). Quem abre passa { origem } no state da
-// navegação; sem state válido, vale a Semana, como antes.
-export const ORIGENS = ["/semana", "/progresso"] as const
+// /dia/:data abrem da Semana ("Ver mês", lista do dia), do Progresso
+// (Constância, "Abrir calendário") e do Perfil (lista de segundo nível, fase
+// 6a). Quem abre passa { origem } no state da navegação; sem state válido,
+// vale a Semana, como antes.
+export const ORIGENS = ["/semana", "/progresso", "/perfil"] as const
 export type Origem = (typeof ORIGENS)[number]
+
+const DESTINO_DA_ORIGEM: Record<Origem, string> = {
+  "/semana": "semana",
+  "/progresso": "progresso",
+  "/perfil": "perfil",
+}
 
 export function origemDoEstado(state: unknown): Origem | null {
   if (typeof state !== "object" || state === null || !("origem" in state)) return null
@@ -54,6 +63,7 @@ export function voltarDaRota(pathname: string, origem: Origem | null = null): st
 const NOME_DO_RETORNO: Record<string, string> = {
   "/semana": "Voltar para a Semana",
   "/progresso": "Voltar para o Progresso",
+  "/perfil": "Voltar para o Perfil",
 }
 
 export function rotuloDoVoltar(destino: string): string {

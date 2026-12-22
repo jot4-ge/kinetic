@@ -56,6 +56,26 @@ export function sugerirNovoPlano(
   return divergenciaExigeSugestao(pesoMaisRecente.peso_kg, pesoBase, limiar)
 }
 
+// Pesagem mais recente, INCLUINDO hoje (diferente de pesosRecentes, que tira
+// o dia de hoje da lista "Últimos"). null sem nenhuma pesagem.
+export function pesoMaisRecente(registros: readonly RegistroDePeso[]): RegistroDePeso | null {
+  return registros.reduce<RegistroDePeso | null>((max, r) => (max === null || r.data > max.data ? r : max), null)
+}
+
+// Texto da sugestão de novo Plano (ADR-0018) — fonte única do Progresso e do
+// Perfil. null quando não há sugestão (sem Plano ativo, sem pesagem ou abaixo
+// do limiar).
+export function textoSugestaoNovoPlano(
+  registros: readonly RegistroDePeso[],
+  pesoBase: number | null,
+): string | null {
+  const maisRecente = pesoMaisRecente(registros)
+  if (!maisRecente || pesoBase === null || !sugerirNovoPlano(maisRecente, pesoBase)) return null
+  const { diferencaKg, diferencaPct } = variacaoDesdeBase(maisRecente.peso_kg, pesoBase)
+  const pct = Math.abs(diferencaPct * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })
+  return `Seu peso está ${pct}% ${diferencaKg >= 0 ? "acima" : "abaixo"} da base do Plano atual.`
+}
+
 // ─── Agregação para o gráfico (2b renderiza; aqui só a transformação) ──────
 
 export interface PontoDaSerie {

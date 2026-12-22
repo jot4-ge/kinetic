@@ -1,0 +1,8 @@
+.k-linha-nav { display: flex; align-items: center; gap: var(--ui-space-3); min-height: var(--ui-touch-target-min); padding: var(--ui-space-3) 0; color: var(--text); text-decoration: none; border-radius: var(--ui-radius-sm); }
+.k-linha-nav:hover .k-linha-nav__titulo { color: var(--accent-text); }
+.k-linha-nav:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.k-linha-nav__icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--ui-radius-sm); background: var(--ouro-tint); color: var(--accent-text); }
+.k-linha-nav__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.k-linha-nav__titulo { font: 500 16px/22px var(--ui-font-body); }
+.k-linha-nav__apoio { font: 13px/18px var(--ui-font-body); color: var(--text-muted); }
+.k-linha-nav__seta { flex: none; display: grid; color: var(--text-muted); }

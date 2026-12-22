@@ -1,0 +1,8 @@
+.k-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+.k-dias__item { display: grid; min-width: 0; }
+.k-dias__dia { display: grid; place-items: center; min-height: var(--ui-touch-target-min); padding: 0; border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-sm); background: transparent; color: var(--text-muted); font: 500 13px/1 var(--ui-font-data); }
+/* Destaque: azul egeu no fundo e na borda, texto mais forte (não só cor). */
+.k-dias__dia.is-destacado { border-color: color-mix(in srgb, var(--secondary) 55%, transparent); background: color-mix(in srgb, var(--secondary) 16%, transparent); color: var(--secondary); font-weight: 700; }
+button.k-dias__dia { cursor: pointer; transition: background var(--ui-duration-fast) var(--ui-ease); }
+button.k-dias__dia:hover { background: color-mix(in srgb, var(--secondary) 26%, transparent); }
+button.k-dias__dia:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

@@ -317,12 +317,19 @@ function usuarioDe(entrada: EntradaCalculo, plano: Plano, cenarioSemana: Cenario
   }
 }
 
+// ─── Plano (verificação visual da fase 6a — /perfil) ───────────────────────
+// ?plano=nenhum: o Usuario existe (nome, peso, altura), mas não há Plano
+// nenhum nem Registros — o estado "sem Plano ativo" do Perfil. Omitido, a
+// fixture não muda.
+export type CenarioPlano = "nenhum"
+
 export function montarSemente(
   cenarioPesos?: CenarioPesos,
   cenarioHoje?: CenarioHoje,
   cenarioSemana?: CenarioSemana,
   cenarioObjetivo?: CenarioObjetivo,
   cenarioUso?: CenarioUso,
+  cenarioPlano?: CenarioPlano,
 ): DadosSemente {
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
@@ -352,6 +359,16 @@ export function montarSemente(
     return {
       usuario: { ...usuarioDe(entradaAtiva, primeiro, cenarioSemana), criado_em: `${hoje}T12:00:00.000Z` as ISOTimestamp },
       planos: [primeiro],
+      registros: [],
+      exercicios: BANCO_EXERCICIOS,
+      pesos: montarPesos(cenarioPesos),
+      atividades: [],
+    }
+  }
+  if (cenarioPlano === "nenhum") {
+    return {
+      usuario: { ...usuarioDe(entradaAtiva, plano3, cenarioSemana), plano_ativo_id: null },
+      planos: [],
       registros: [],
       exercicios: BANCO_EXERCICIOS,
       pesos: montarPesos(cenarioPesos),

@@ -99,10 +99,10 @@ test("Perfil: o avatar do Hero (celular) e a navegação levam ao Perfil; Histó
   } else {
     await nav.getByRole("link", { name: "Perfil" }).click()
   }
-  await expect(page.locator(".perfil__card").first()).toBeVisible()
+  await expect(page.locator(".perfil-tela")).toBeVisible()
   await expect(nav.getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
 
-  await page.getByRole("button", { name: "Ver histórico de planos" }).click()
+  await page.getByRole("link", { name: /^Eras/ }).click()
   await expect(page.locator(".historico__frontao")).toBeVisible()
   await expect(nav.getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
 })

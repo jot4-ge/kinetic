@@ -8,6 +8,8 @@ import { Numero } from "./Numero/Numero"
 import { Seguiu } from "./Seguiu/Seguiu"
 import { Escolha } from "./Escolha/Escolha"
 import { Painel } from "./Painel/Painel"
+import { LinhaNavegacao } from "./LinhaNavegacao/LinhaNavegacao"
+import { DiasSemana } from "./DiasSemana/DiasSemana"
 
 describe("Seguiu", () => {
   it("sem valor, nenhuma posição pressionada", () => {
@@ -116,5 +118,44 @@ describe("Painel", () => {
       </Painel>,
     )
     expect(saida).not.toContain("conteúdo")
+  })
+})
+
+describe("LinhaNavegacao (fase 6a)", () => {
+  it("é um link real com título, apoio e ícones decorativos", () => {
+    const saida = html(<LinhaNavegacao href="/historico" titulo="Eras" apoio="3 planos · desde 2 mar" icone="lista" />)
+    expect(saida).toMatch(/^<a href="\/historico" class="k-linha-nav">/)
+    expect(saida).toContain('<span class="k-linha-nav__titulo">Eras</span>')
+    expect(saida).toContain('<span class="k-linha-nav__apoio">3 planos · desde 2 mar</span>')
+    expect(saida.match(/aria-hidden="true"/g)).toHaveLength(4) // 2 contêineres + 2 svgs
+  })
+
+  it("sem apoio, sem a linha", () => {
+    expect(html(<LinhaNavegacao href="/calendario" titulo="Calendário" icone="calendario" />)).not.toContain("k-linha-nav__apoio")
+  })
+})
+
+describe("DiasSemana (fase 6a)", () => {
+  const dias = [
+    { id: "dom", letra: "D", nome: "Domingo" },
+    { id: "seg", letra: "S", nome: "Segunda-feira", destacado: true },
+    { id: "ter", letra: "T", nome: "Terça-feira" },
+  ]
+
+  it("lista com rótulo; destaque dito em texto, não só pela cor", () => {
+    const saida = html(<DiasSemana rotulo="Dias de treino" dias={dias} rotuloDestaque="dia de treino" />)
+    expect(saida).toContain('<ul class="k-dias" aria-label="Dias de treino">')
+    expect(saida).toContain('<span class="visualmente-oculto">Segunda-feira, dia de treino</span>')
+    expect(saida).toContain('<span class="visualmente-oculto">Domingo</span>')
+    expect(saida.match(/is-destacado/g)).toHaveLength(1)
+    expect(saida).not.toContain("<button")
+  })
+
+  it("com onSelect, só os destacados viram botões, com a ação no rótulo", () => {
+    const saida = html(
+      <DiasSemana rotulo="Dias" dias={dias} rotuloDestaque="dia de treino" rotuloAcao="editar horário" onSelect={() => {}} />,
+    )
+    expect(saida.match(/<button/g)).toHaveLength(1)
+    expect(saida).toContain('aria-label="Segunda-feira, dia de treino: editar horário"')
   })
 })

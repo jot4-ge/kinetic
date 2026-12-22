@@ -14,6 +14,8 @@ import {
   resolverRegistroPeso,
   carimbarEdicaoPeso,
   validarPesoInput,
+  pesoMaisRecente,
+  textoSugestaoNovoPlano,
 } from "./progresso-peso-core"
 import { FAIXA_PESO_KG } from "@/features/onboarding/onboarding-core"
 import type { ISODate, ISOTimestamp, UsuarioId, RegistroPesoId, RegistroDePeso } from "@/types"
@@ -329,5 +331,46 @@ describe("validarPesoInput", () => {
   it("limites da faixa são aceitos (inclusivo)", () => {
     expect(validarPesoInput(String(FAIXA_PESO_KG.min))).toEqual({ valor: FAIXA_PESO_KG.min })
     expect(validarPesoInput(String(FAIXA_PESO_KG.max))).toEqual({ valor: FAIXA_PESO_KG.max })
+  })
+})
+
+describe("pesoMaisRecente (fase 6a)", () => {
+  it("a pesagem de data mais nova, incluindo hoje, em qualquer ordem", () => {
+    const r = [
+      makeRegistro("2026-12-01" as ISODate, 79, "a"),
+      makeRegistro("2026-12-11" as ISODate, 78.4, "b"),
+      makeRegistro("2026-12-05" as ISODate, 78.8, "c"),
+    ]
+    expect(pesoMaisRecente(r)?.id).toBe("b")
+  })
+
+  it("sem pesagens, null", () => {
+    expect(pesoMaisRecente([])).toBeNull()
+  })
+})
+
+describe("textoSugestaoNovoPlano (fonte única do Progresso e do Perfil)", () => {
+  it("abaixo da base, com o percentual em pt-BR", () => {
+    const r = [makeRegistro("2026-12-11" as ISODate, 75.6)]
+    expect(textoSugestaoNovoPlano(r, 79.6)).toBe("Seu peso está 5% abaixo da base do Plano atual.")
+  })
+
+  it("acima da base, com casa decimal quando houver", () => {
+    const r = [makeRegistro("2026-12-11" as ISODate, 84)]
+    expect(textoSugestaoNovoPlano(r, 80)).toBe("Seu peso está 5% acima da base do Plano atual.")
+    expect(textoSugestaoNovoPlano([makeRegistro("2026-12-11" as ISODate, 84.4)], 80)).toBe(
+      "Seu peso está 5,5% acima da base do Plano atual.",
+    )
+  })
+
+  it("usa a pesagem mais recente, não a primeira da lista", () => {
+    const r = [makeRegistro("2026-12-11" as ISODate, 79.5, "a"), makeRegistro("2026-12-01" as ISODate, 70, "b")]
+    expect(textoSugestaoNovoPlano(r, 79.6)).toBeNull()
+  })
+
+  it("sem sugestão: abaixo do limiar, sem pesagem ou sem Plano ativo", () => {
+    expect(textoSugestaoNovoPlano([makeRegistro("2026-12-11" as ISODate, 78.4)], 79.6)).toBeNull()
+    expect(textoSugestaoNovoPlano([], 79.6)).toBeNull()
+    expect(textoSugestaoNovoPlano([makeRegistro("2026-12-11" as ISODate, 70)], null)).toBeNull()
   })
 })

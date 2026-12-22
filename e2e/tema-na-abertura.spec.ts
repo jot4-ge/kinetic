@@ -98,7 +98,7 @@ for (const tela of TELAS) {
 test.describe("troca do tema do sistema com o app aberto", () => {
   test("com Sistema, no Perfil, atualiza o theme-color na hora e mantém data-theme ausente", async ({ page }) => {
     await prepararAbertura(page, null, "dark")
-    await abrir(page, "/perfil", "", ".perfil__titulo")
+    await abrir(page, "/perfil", "", ".perfil-tela")
     expect(await estado(page)).toMatchObject({ tema: null, cor: ESCURO.cor, fundo: ESCURO.fundo })
 
     await trocarSistema(page, "light")
@@ -115,7 +115,7 @@ test.describe("troca do tema do sistema com o app aberto", () => {
     for (const rota of ["/perfil", "/hoje"]) {
       test(`com ${caso.salvo === "light" ? "Claro" : "Escuro"} salvo, em ${rota}, a troca do sistema não muda nada`, async ({ page }) => {
         await prepararAbertura(page, caso.salvo, caso.sistemas[0])
-        await abrir(page, rota, rota === "/hoje" ? "hoje=treino" : "", rota === "/hoje" ? ".hoje-tela" : ".perfil__titulo")
+        await abrir(page, rota, rota === "/hoje" ? "hoje=treino" : "", rota === "/hoje" ? ".hoje-tela" : ".perfil-tela")
         for (const sistema of caso.sistemas) {
           await trocarSistema(page, sistema)
           expect(await estado(page)).toMatchObject({ tema: caso.tema, cor: caso.esperado.cor, fundo: caso.esperado.fundo })

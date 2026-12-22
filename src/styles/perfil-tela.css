@@ -1,0 +1,255 @@
+/* ─── Tela Perfil — identidade v2 (fase 6a da remodelagem, ADR-0020/0022) ────
+   Só composição e disposição dos componentes de src/ui/: cores de theme.css,
+   espaço, raio, fonte e movimento de src/ui/tokens.css. O Perfil antigo
+   (perfil.css) fica sem uso, sem ser apagado.
+
+   Seletores de componente (.k-*) prefixados por .perfil-tela: o CSS dos
+   componentes chega depois deste no bundle.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.perfil-tela {
+  font-family: var(--ui-font-body);
+}
+
+.perfil-tela__suave { color: var(--text-muted); }
+.perfil-tela__sem-margem { margin: 0; }
+.perfil-tela__centro { text-align: center; }
+
+.perfil-tela__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.perfil-tela a:focus-visible,
+.perfil-tela button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* ─── Topo: Hero; no celular, compacto e preso depois de rolar (como a Hoje) ─ */
+
+.perfil-tela__topo {
+  position: sticky;
+  top: calc(var(--hero-altura-compacta) - var(--hero-altura));
+  z-index: 3;
+  height: var(--hero-altura);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.perfil-tela .perfil-tela__topo .k-hero { flex: none; }
+
+/* ─── Conteúdo ──────────────────────────────────────────────────────────── */
+
+.perfil-tela__grade {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-6);
+}
+
+.perfil-tela__coluna {
+  display: grid;
+  gap: var(--ui-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ─── Identidade ────────────────────────────────────────────────────────── */
+
+.perfil-tela .perfil-tela__identidade { gap: var(--ui-space-4); }
+
+.perfil-tela__identidade-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+
+.perfil-tela__identidade-texto { display: grid; gap: 2px; min-width: 0; }
+
+/* A Medalha aqui é só o círculo: o nome ao lado diz quem é. */
+.perfil-tela__medalha { flex: none; display: grid; justify-items: center; }
+.perfil-tela .perfil-tela__medalha .k-medalha__rotulo { display: none; }
+
+.perfil-tela__nome {
+  margin: 0;
+  font: 600 22px/28px var(--ui-font-display);
+  letter-spacing: .04em;
+  color: var(--text);
+}
+
+.perfil-tela__linha-suave {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+
+.perfil-tela__uso {
+  margin: 0;
+  font: 500 13px/18px var(--ui-font-data);
+  color: var(--accent-text);
+}
+
+.perfil-tela__metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Rótulos de métrica em caixa alta, como no desenho (etiqueta de dado). */
+.perfil-tela .k-metrica__rotulo {
+  font: 500 12px/16px var(--ui-font-data);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.perfil-tela .perfil-tela__metricas .k-metrica__valor { font-size: 24px; line-height: 28px; }
+
+/* ─── Plano atual ───────────────────────────────────────────────────────── */
+
+.perfil-tela__objetivo { color: var(--text); font-weight: 500; }
+
+.perfil-tela__macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-tela__macro {
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-md);
+  background: var(--bg);
+}
+
+.perfil-tela .perfil-tela__macro .k-metrica__valor { font-size: 20px; line-height: 26px; }
+
+.perfil-tela__sugestao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ouro-moldura);
+  border-radius: var(--ui-radius-md);
+  background: var(--ouro-tint);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.perfil-tela__sugestao-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--accent-text);
+  border-radius: var(--ui-radius-pill);
+  color: var(--accent-text);
+  font: 700 12px/1 var(--ui-font-body);
+}
+
+/* ─── Rotina ────────────────────────────────────────────────────────────── */
+
+.perfil-tela__dica {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--accent-text);
+}
+
+.perfil-tela__resumo-linhas { display: grid; gap: var(--ui-space-1); }
+
+.perfil-tela__resumo {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ─── Lista de segundo nível ────────────────────────────────────────────── */
+
+.perfil-tela .perfil-tela__lista { gap: 0; padding-top: var(--ui-space-1); padding-bottom: var(--ui-space-1); }
+
+.perfil-tela__lista-itens { margin: 0; padding: 0; list-style: none; }
+.perfil-tela__lista-itens > li + li { border-top: 1px solid var(--border-hairline); }
+
+/* ─── Rodapé ────────────────────────────────────────────────────────────── */
+
+.perfil-tela__rodape {
+  display: grid;
+  gap: var(--ui-space-1);
+  padding: 0 var(--ui-space-1);
+  font: 12px/18px var(--ui-font-data);
+  color: var(--text-muted);
+}
+
+.perfil-tela__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-hairline);
+  text-underline-offset: 3px;
+}
+
+.perfil-tela__link:hover { color: var(--accent-text); }
+
+/* ─── Sem Plano ─────────────────────────────────────────────────────────── */
+
+.perfil-tela .perfil-tela__sem-plano {
+  justify-items: center;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-6) var(--ui-space-5);
+}
+
+.perfil-tela .perfil-tela__sem-plano .k-botao { width: 100%; }
+
+/* ─── PC (≥768px): Hero estático com as métricas no pé; duas colunas ──────── */
+
+.perfil-tela__metricas-hero { display: flex; gap: var(--ui-space-3); justify-content: flex-end; }
+
+@media (max-width: 767px) {
+  .perfil-tela__so-pc { display: none; }
+}
+
+@media (min-width: 768px) {
+  .perfil-tela__so-celular { display: none; }
+
+  .perfil-tela__topo {
+    position: relative;
+    top: auto;
+    height: auto;
+    display: block;
+  }
+
+  /* Wordmark e Perfil já estão na navegação lateral. */
+  .perfil-tela .perfil-tela__topo .k-hero__topo { display: none; }
+
+  .perfil-tela .perfil-tela__topo .k-hero__extra { right: var(--ui-space-7); }
+
+  .perfil-tela .perfil-tela__metricas-hero .k-metrica {
+    min-width: 120px;
+    padding: var(--ui-space-2) var(--ui-space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--ui-radius-md);
+  }
+
+  .perfil-tela .perfil-tela__metricas-hero .k-metrica__valor { font-size: 22px; line-height: 28px; }
+  .perfil-tela .perfil-tela__metricas-hero .k-metrica__unidade { font-size: 22px; color: var(--text); }
+
+  .perfil-tela__grade {
+    max-width: 1280px;
+    padding: var(--ui-space-6) var(--ui-space-7) var(--ui-space-7);
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    column-gap: var(--ui-space-6);
+    align-items: start;
+  }
+}
