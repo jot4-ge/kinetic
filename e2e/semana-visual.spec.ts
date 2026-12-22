@@ -7,6 +7,7 @@
 // semana vai de 26/07 a 01/08; o Plano ativo tem sessão Seg/Ter/Qua/Qui/Sáb).
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const QUARTA_15H = new Date("2026-07-29T15:00:00")
 const QUARTA_21H = new Date("2026-07-29T21:00:00")
@@ -25,7 +26,7 @@ async function abrir(page: Page, busca: string, relogio: Date, tema: "light" | "
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/semana")}&${busca}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".semana-tela")
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 // Seleciona um dia pela faixa (celular) ou pelo cartão (PC).
@@ -54,7 +55,9 @@ for (const cenario of CENARIOS) {
       }))
       expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
 
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `e2e/capturas/semana/${nome}-topo.png` })
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `e2e/capturas/semana/${nome}-inteira.png`, fullPage: true })
 
       if (cenario.nome !== "atividades") return
@@ -63,10 +66,12 @@ for (const cenario of CENARIOS) {
       // (sexta 31, com uma caminhada).
       await selecionarDia(page, /^segunda-feira, 27 de jul/)
       await expect(page.getByRole("link", { name: "Editar dia" })).toBeVisible()
+      await esperarEstavel(page)
       await page.locator(".semana-tela__dia").screenshot({ path: `e2e/capturas/semana/${nome}-dia-passado.png` })
 
       await selecionarDia(page, /^sexta-feira, 31 de jul/)
       await expect(page.locator(".semana-tela__dia").getByText("Prévia")).toBeVisible()
+      await esperarEstavel(page)
       await page.locator(".semana-tela__dia").screenshot({ path: `e2e/capturas/semana/${nome}-dia-futuro.png` })
 
       // Painel aberto.
@@ -75,6 +80,7 @@ for (const cenario of CENARIOS) {
       await expect(painel).toBeVisible()
       await painel.getByRole("radio", { name: "Jiu-jítsu" }).click()
       await painel.getByLabel("Hora").fill("10:00")
+      await esperarEstavel(page)
       await page.screenshot({ path: `e2e/capturas/semana/${nome}-painel.png` })
     })
   }
@@ -93,13 +99,14 @@ for (const tema of TEMAS) {
       await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(rota)}&hoje=treino&semana=atividades`)
       await page.waitForSelector("html[data-harness-pronto='sim']")
       await page.waitForSelector(pronto)
-      await page.evaluate(() => document.fonts.ready)
+      await esperarEstavel(page)
       await expect(page.getByRole("link", { name: "Voltar para a Semana" })).toBeVisible()
       const larguras = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
       }))
       expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({
         path: `e2e/capturas/semana/${nome}-${tema}-${testInfo.project.name}.png`,
         fullPage: true,

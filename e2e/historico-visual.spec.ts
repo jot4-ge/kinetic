@@ -13,6 +13,7 @@
 // contrato com e2e/harness/semente.ts (ID_ERA_ATIVA).
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const ID_ERA_ATIVA = "fixture-plano-3"
 const DIAS_DA_ERA_ATIVA = 18
@@ -32,7 +33,7 @@ async function abrir(page: Page, rota: string, tema: "light" | "dark") {
   // esperar o frontão é esperar o conteúdo real, não o shell.
   await page.waitForSelector(".historico__frontao")
   // Fontes assentadas antes da captura, para o texto não sair meio renderizado.
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 // A garantia central desta montagem, verificada em vez de prometida: rodar o
@@ -82,6 +83,7 @@ for (const visao of VISOES) {
       // viewport é do tamanho da página. Todo elemento sticky aparece aqui na
       // sua posição estática, no topo — é artefato da captura, não do layout.
       // A prova de que o painel acompanha a rolagem está nas capturas "-rolado".
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({
         path: `e2e/capturas/${visao.nome}-${tema}-${testInfo.project.name}.png`,
         fullPage: true,
@@ -113,6 +115,7 @@ for (const tema of TEMAS) {
     expect(topo).toBeGreaterThanOrEqual(0)
     expect(topo + (caixa?.height ?? 0)).toBeLessThanOrEqual(altura)
 
+    await esperarEstavel(page, { rolagemEsperada: { y: 1800 } })
     await page.screenshot({
       path: `e2e/capturas/dias-rolado-${tema}-${testInfo.project.name}.png`,
       fullPage: false,

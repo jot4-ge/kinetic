@@ -12,6 +12,7 @@
 // comparação só vale se as duas rodadas virem o mesmo "hoje".
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const HOJE_FIXO = new Date("2026-07-29T12:00:00")
 // O projeto e2e não carrega os tipos do Node; só esta leitura precisa deles.
@@ -37,7 +38,7 @@ async function abrir(page: Page, rota: string, pronto: string, tema: "light" | "
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(caminho)}${extra}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(pronto)
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 for (const tela of TELAS) {
@@ -45,6 +46,7 @@ for (const tela of TELAS) {
     test(`${tela.nome} — ${tema}`, async ({ page }, testInfo) => {
       await abrir(page, tela.rota, tela.pronto, tema)
       await expect(page.locator(tela.pronto).first()).toBeVisible()
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({
         path: `e2e/capturas/outras-telas/${FASE}/${tela.nome}-${tema}-${testInfo.project.name}.png`,
         fullPage: true,

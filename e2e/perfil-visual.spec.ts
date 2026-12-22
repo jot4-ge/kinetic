@@ -4,13 +4,14 @@
 // memória, sem banco, tema emulado por prefers-color-scheme.
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 async function abrir(page: Page, rota: string, tema: "light" | "dark") {
   await page.emulateMedia({ colorScheme: tema })
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(rota)}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".perfil__titulo")
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 const TEMAS = ["light", "dark"] as const
@@ -33,6 +34,7 @@ for (const tema of TEMAS) {
     }))
     expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
 
+    await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
     await page.screenshot({
       path: `e2e/capturas/perfil-${tema}-${testInfo.project.name}.png`,
       fullPage: true,

@@ -9,6 +9,7 @@
 // "antes" (código sem o adaptador) só se captura.
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const QUARTA_15H = new Date("2026-07-29T15:00:00")
 declare const process: { env: Record<string, string | undefined> }
@@ -22,7 +23,7 @@ async function abrir(page: Page, tema: "light" | "dark") {
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(DIA_COM_JJ)}&hoje=treino`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".dia-tela")
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 for (const tema of TEMAS) {
@@ -37,6 +38,7 @@ for (const tema of TEMAS) {
     const pasta = `e2e/capturas/dia-jj/${FASE}`
     const nome = `dia-jj-anterior-${tema}-${testInfo.project.name}`
     if (FASE === "antes") {
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `${pasta}/${nome}.png`, fullPage: true })
       return
     }
@@ -51,6 +53,7 @@ for (const tema of TEMAS) {
     expect(seguinte).toContain("Adicionar atividade")
 
     await item.scrollIntoViewIfNeeded()
+    await esperarEstavel(page)
     await page.screenshot({ path: `${pasta}/${nome}.png`, fullPage: true })
   })
 }
