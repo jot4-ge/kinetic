@@ -124,6 +124,18 @@ test("Escolha: clique e setas trocam a opção; só uma fica marcada", async ({ 
   expect(await grupo.locator(".k-escolha__opcao").first().evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
 })
 
+test("Escolha segmentada: setas trocam o período e cada opção tem 44px", async ({ page }) => {
+  await abrir(page)
+  const grupo = secao(page, "Escolha").getByRole("group", { name: "Período", exact: true })
+  await grupo.getByRole("radio", { name: "30D" }).focus()
+  await page.keyboard.press("ArrowRight")
+  await expect(grupo.getByRole("radio", { name: "90D" })).toBeChecked()
+  await expect(grupo.getByRole("radio", { checked: true })).toHaveCount(1)
+  for (const opcao of await grupo.locator(".k-escolha__opcao").all()) {
+    expect(await opcao.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test("Painel: abre com foco dentro, prende o Tab, fecha com Esc e devolve o foco", async ({ page }) => {
   await abrir(page)
   const abrirPainel = secao(page, "Painel").getByRole("button", { name: "Abrir painel" })

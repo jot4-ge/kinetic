@@ -16,6 +16,7 @@
 
 import { useCallback } from "react"
 import { useNavigate } from "react-router-dom"
+import { useVoltar } from "@/features/shell/useVoltar"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { formatarISODate } from "@/utils/data"
@@ -27,6 +28,8 @@ import { resumirDia, resumirMes, type ResumoDia } from "./aderencia-core"
 export function CalendarioPage() {
   const persistencia = usePersistencia()
   const navigate = useNavigate()
+  // Quem abriu o calendário (Semana ou Progresso) é também para onde o dia volta.
+  const { origem } = useVoltar()
   const hoje = formatarISODate(new Date())
 
   const obterDadosDoMes = useCallback(
@@ -55,9 +58,9 @@ export function CalendarioPage() {
   const abrirDia = useCallback(
     (data: ISODate) => {
       // Hoje é o caso particular: uma só URL canônica, pelo caminho rápido.
-      navigate(data === hoje ? "/hoje" : `/dia/${data}`)
+      navigate(data === hoje ? "/hoje" : `/dia/${data}`, origem ? { state: { origem } } : undefined)
     },
-    [navigate, hoje],
+    [navigate, hoje, origem],
   )
 
   return (

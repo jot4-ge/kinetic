@@ -18,7 +18,7 @@ import { ProgressoPage } from "@/features/progresso/ProgressoPage"
 
 import { Navegacao } from "@/ui"
 import { CartaoUsuario } from "@/components/CartaoUsuario"
-import { DESTINOS, destinoDaRota, voltarDaRota } from "@/features/shell/navegacao-core"
+import { DESTINOS, destinoDaRota, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
 
 function IconeVoltar() {
   return (
@@ -30,12 +30,12 @@ function IconeVoltar() {
 }
 
 function AcaoHeader() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const voltarPara = voltarDaRota(pathname)
+  const voltarPara = voltarDaRota(pathname, origemDoEstado(state))
   if (!voltarPara) return null
   return (
-    <BotaoIcone rotulo="Voltar" onClick={() => navigate(voltarPara)}>
+    <BotaoIcone rotulo={rotuloDoVoltar(voltarPara)} onClick={() => navigate(voltarPara)}>
       <IconeVoltar />
     </BotaoIcone>
   )
@@ -46,18 +46,15 @@ function Shell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const destino = destinoDaRota(pathname)
   const ehHoje = pathname === "/hoje"
-  const ehV2 = pathname === "/semana" || pathname.startsWith("/dia/")
+  const ehV2 = pathname === "/semana" || pathname === "/progresso" || pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana e /dia/:data (v2) ocupam a largura toda: o Hero vai de
-  // borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e Perfil ou
-  // Voltar). As demais telas seguem como estavam: cabeçalho antigo, coluna
-  // estreita ou ampla (main + aside): /calendario, /historico e /progresso
-  // abrem a largura no desktop.
-  const ampla =
-    pathname === "/calendario" ||
-    pathname.startsWith("/historico") ||
-    pathname === "/progresso"
+  // A Hoje, a Semana, o Progresso e /dia/:data (v2) ocupam a largura toda: o
+  // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
+  // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
+  // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a
+  // largura no desktop.
+  const ampla = pathname === "/calendario" || pathname.startsWith("/historico")
   const classeShell = ehHoje
     ? "app-shell app-shell--hoje"
     : ehV2

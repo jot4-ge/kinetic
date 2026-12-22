@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react"
 import {
   Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, Escolha, Etiqueta,
-  Frontao, Hero, Icone, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
+  Frontao, GraficoLinha, Hero, Icone, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
   Simbolo, type IconeNome, type ValorSeguiu,
 } from "@/ui"
 
@@ -21,6 +21,20 @@ const ESPORTES = [
   { valor: "natacao", rotulo: "Natação" },
   { valor: "outra", rotulo: "Outra" },
 ] as const
+
+const PERIODOS = [
+  { valor: "7D", rotulo: "7D" },
+  { valor: "30D", rotulo: "30D" },
+  { valor: "90D", rotulo: "90D" },
+  { valor: "1A", rotulo: "1A" },
+] as const
+
+// 30 dias de pesagens fictícias e a média dos 7 dias anteriores a cada uma.
+const PESOS = Array.from({ length: 30 }, (_, i) => ({ x: i, y: 79.2 - i * 0.03 + ((i * 7) % 5) * 0.12 - 0.24 }))
+const MEDIA = PESOS.map((_, i) => {
+  const janela = PESOS.slice(Math.max(0, i - 6), i + 1)
+  return { x: i, y: janela.reduce((s, p) => s + p.y, 0) / janela.length }
+})
 
 const COLUNAS = [
   { valor: 62, rotulo: "S1" },
@@ -50,6 +64,7 @@ export function Galeria() {
   const [controlado, setControlado] = useState<ValorSeguiu>("seguiu")
   const [esporte, setEsporte] = useState<string | null>("jj")
   const [painelAberto, setPainelAberto] = useState(false)
+  const [periodo, setPeriodo] = useState<string | null>("30D")
 
   return (
     <main className="galeria">
@@ -74,6 +89,31 @@ export function Galeria() {
           <Hero estado="descanso" eyebrow="Sábado · Descanso" titulo="Recuperar" />
           <Hero estado="cumprido" eyebrow="Dia cumprido" titulo="Completo" />
           <Hero compacto eyebrow="Quarta" titulo="Atleta" acao={<Botao variante="fantasma" icone="adicionar" rotulo="Adicionar" />} />
+          <Hero
+            eyebrow="12 nov – 11 dez"
+            titulo="Progresso"
+            subtitulo="−0,6 kg em 30 dias"
+            extra={<Escolha rotulo="Período (no Hero)" opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} colunas={4} variante="segmentada" />}
+          />
+        </Secao>
+
+        <Secao nome="GraficoLinha">
+          <GraficoLinha
+            pontos={PESOS}
+            linha={MEDIA}
+            dominioX={[0, 29]}
+            rotulosX={[{ x: 0, texto: "12 nov" }, { x: 10, texto: "22 nov" }, { x: 20, texto: "2 dez" }, { x: 29, texto: "11 dez" }]}
+            descricao="Peso, média móvel: 78,4 kg; −0,6 kg em 30 dias"
+          />
+          <GraficoLinha
+            pontos={PESOS}
+            linha={MEDIA}
+            dominioX={[0, 29]}
+            meta={{ valor: 77, rotulo: "meta 77,0" }}
+            rotulosX={[{ x: 0, texto: "12 nov" }, { x: 29, texto: "11 dez" }]}
+            descricao="Com meta tracejada"
+            altura={180}
+          />
         </Secao>
 
         <Secao nome="Simbolo">
@@ -169,6 +209,13 @@ export function Galeria() {
             <Anel numero={7} refeicoes={true} treino="parcial" agua={false} selecionado />
             <Anel numero={8} refeicoes={true} treino={true} agua="parcial" hoje selecionado tamanho={64} />
           </div>
+          <div className="galeria__linha">
+            <Anel numero={9} refeicoes={1} treino={true} agua={0.8} />
+            <Anel numero={10} refeicoes={0.5} treino={false} agua={0.25} />
+            <Anel numero={11} refeicoes={0.83} agua={1} />
+            <Anel numero={12} agua={0.6} />
+            <Anel numero={13} refeicoes={0} treino={false} agua={0} hoje />
+          </div>
           <div className="galeria__linha galeria__legenda">
             <span><i style={{ background: "var(--pilar-refeicoes)" }} />Refeições</span>
             <span><i style={{ background: "var(--pilar-treino)" }} />Treino</span>
@@ -212,6 +259,7 @@ export function Galeria() {
         <Secao nome="Escolha">
           <Escolha rotulo="Tipo de atividade" opcoes={ESPORTES} valor={esporte} onChange={setEsporte} />
           <Escolha rotulo="Tipo, com erro" opcoes={ESPORTES} valor={null} erro="Escolha o tipo de atividade." />
+          <Escolha rotulo="Período" opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} colunas={4} variante="segmentada" />
         </Secao>
 
         <Secao nome="Painel">

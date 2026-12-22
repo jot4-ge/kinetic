@@ -14,6 +14,9 @@ export interface HeroProps {
   subtitulo?: string
   /** Substitui o avatar. */
   acao?: ReactNode
+  /** Encaixe à direita do texto, no pé do Hero (ex.: o seletor de período do
+   *  Progresso no PC). A tela decide em que formato ele aparece. */
+  extra?: ReactNode
   className?: string
 }
 
@@ -24,6 +27,7 @@ export function Hero({
   titulo,
   subtitulo,
   acao,
+  extra,
   className,
 }: HeroProps) {
   return (
@@ -57,6 +61,7 @@ export function Hero({
           </>
         )}
       </div>
+      {extra ? <div className="k-hero__extra">{extra}</div> : null}
     </div>
   )
 }

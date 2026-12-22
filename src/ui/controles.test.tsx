@@ -86,6 +86,13 @@ describe("Escolha", () => {
     expect(saida).toContain(`id="${id}" class="k-escolha__erro">Escolha o tipo.</span>`)
     expect(saida).not.toContain("is-ativo")
   })
+
+  it("variante segmentada: mesma estrutura de rádios, com a classe da faixa", () => {
+    const saida = html(<Escolha rotulo="Período" opcoes={opcoes} valor="a" variante="segmentada" colunas={2} />)
+    expect(saida).toContain('class="k-escolha k-escolha--segmentada"')
+    expect(saida.match(/type="radio"/g)).toHaveLength(2)
+    expect(html(<Escolha rotulo="Tipo" opcoes={opcoes} valor="a" />)).not.toContain("segmentada")
+  })
 })
 
 describe("Painel", () => {

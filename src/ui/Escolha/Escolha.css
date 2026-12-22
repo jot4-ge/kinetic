@@ -7,3 +7,10 @@
 .k-escolha__opcao:has(.k-escolha__radio:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .k-escolha--erro .k-escolha__opcao:not(.is-ativo) { border-color: var(--feedback-erro); }
 .k-escolha__erro { font-size: 12px; color: var(--feedback-erro); }
+
+/* Segmentada: uma faixa com fundo elevado; as opções não têm borda e só a
+   escolhida ganha o ouro. Alvos de 44px como nos chips. */
+.k-escolha--segmentada .k-escolha__opcoes { gap: var(--ui-space-1); padding: var(--ui-space-1); border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-md); background: var(--bg-elevated); }
+.k-escolha--segmentada .k-escolha__opcao { border-color: transparent; background: transparent; border-radius: var(--ui-radius-sm); font: 500 13px/20px var(--ui-font-data); color: var(--text-muted); }
+.k-escolha--segmentada .k-escolha__opcao:hover { border-color: transparent; color: var(--text); }
+.k-escolha--segmentada .k-escolha__opcao.is-ativo { background: linear-gradient(135deg, var(--ouro-grad-1), var(--ouro-grad-2)); color: var(--on-accent); }

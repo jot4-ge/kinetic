@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { DESTINOS, destinoDaRota, voltarDaRota } from "./navegacao-core"
+import { DESTINOS, destinoDaRota, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "./navegacao-core"
 
 describe("destinoDaRota", () => {
   it("quatro destinos, nesta ordem", () => {
@@ -44,5 +44,34 @@ describe("voltarDaRota", () => {
     expect(voltarDaRota("/historico/plano-1")).toBe("/historico")
     expect(voltarDaRota("/calendario")).toBe("/semana")
     expect(voltarDaRota("/dia/2026-07-20")).toBe("/semana")
+  })
+})
+
+describe("origem do segundo nível (fase 5)", () => {
+  it("calendário e dia voltam para quem os abriu", () => {
+    expect(voltarDaRota("/calendario", "/progresso")).toBe("/progresso")
+    expect(voltarDaRota("/dia/2026-07-20", "/progresso")).toBe("/progresso")
+    expect(voltarDaRota("/calendario", "/semana")).toBe("/semana")
+  })
+
+  it("a origem não muda o retorno das outras rotas", () => {
+    expect(voltarDaRota("/historico", "/progresso")).toBe("/perfil")
+    expect(voltarDaRota("/progresso", "/semana")).toBeNull()
+  })
+
+  it("só aceita origens conhecidas vindas do state", () => {
+    expect(origemDoEstado({ origem: "/progresso" })).toBe("/progresso")
+    expect(origemDoEstado({ origem: "/semana" })).toBe("/semana")
+    expect(origemDoEstado({ origem: "https://exemplo.invalid" })).toBeNull()
+    expect(origemDoEstado({ origem: 1 })).toBeNull()
+    expect(origemDoEstado(null)).toBeNull()
+    expect(origemDoEstado(undefined)).toBeNull()
+    expect(origemDoEstado("progresso")).toBeNull()
+  })
+
+  it("rótulo do Voltar nomeia o destino", () => {
+    expect(rotuloDoVoltar("/semana")).toBe("Voltar para a Semana")
+    expect(rotuloDoVoltar("/progresso")).toBe("Voltar para o Progresso")
+    expect(rotuloDoVoltar("/perfil")).toBe("Voltar")
   })
 })
