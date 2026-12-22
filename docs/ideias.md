@@ -171,3 +171,18 @@ por qualquer pessoa além do autor (v2), um nutricionista precisa revisar: os
 valores das Opções, o piso de gordura, a proteína por g/kg em pesos extremos
 (ex.: 231 g/dia para 105 kg em Cutting), as restrições marcadas e qualquer uso
 por menores, que não recebem plano com déficit sem essa revisão.
+
+---
+
+## Meta de peso e Recordes no Progresso (fora da v1)
+
+A referência da tela Progresso (fase 5) traz duas peças que ficaram fora da v1:
+
+- **Meta de peso** ("faltam N kg" e a linha tracejada no gráfico): o domínio
+  não tem campo de peso-alvo. O `GraficoLinha` já aceita `meta` opcional; falta
+  o campo no Usuário ou no Plano (com ADR, por mexer no schema) e onde o
+  usuário o define (onboarding ou Perfil).
+- **Recordes** (maior carga por exercício): não há campo de carga.
+  `RegistroDeExercicio` guarda só opção escolhida, séries e repetições, e o app
+  grava `registros_exercicio` sempre vazio (a Hoje marca só "treino feito").
+  Depende de registrar carga por série no treino antes de existir o que mostrar.

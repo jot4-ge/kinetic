@@ -141,7 +141,9 @@ function diasCorridos(
 // (é o dia em que o Registrar upserta), então um peso "de hoje" só prefills o
 // input e cai fora da lista Últimos se a data bater com o relógio real.
 
-export type CenarioPesos = "vazio" | "unico" | "serie"
+// "longa" (fase 5): ~90 dias de pesagens, com falhas, para a média móvel e
+// os períodos de 7D a 90D do Progresso novo.
+export type CenarioPesos = "vazio" | "unico" | "serie" | "longa"
 
 function pesoRegistro(data: ISODate, peso_kg: number, id: string): RegistroDePeso {
   return {
@@ -169,8 +171,28 @@ function montarPesos(cenario: CenarioPesos | undefined): RegistroDePeso[] {
     )
   }
 
+  if (cenario === "longa") {
+    // Tendência de queda de ~3 kg em 92 dias, com o ruído do dia a dia
+    // (determinístico) e cerca de um dia em cada quatro sem pesagem.
+    const ruido = [0.3, -0.2, 0.1, 0.4, -0.3, 0, 0.2, -0.1, -0.4]
+    const pesos: RegistroDePeso[] = []
+    for (let i = 0; i <= 92; i++) {
+      if (i % 4 === 3 || i % 11 === 5) continue
+      const peso = 81.6 - (3 * i) / 92 + ruido[(i * 7) % ruido.length]
+      pesos.push(pesoRegistro(somarDias(hojeReal, i - 92), Math.round(peso * 10) / 10, `fixture-peso-${i}`))
+    }
+    return pesos
+  }
+
   return [] // "vazio" (ou omitido): nenhum peso registrado
 }
+
+// ─── Uso (verificação visual da fase 5 — /progresso) ───────────────────────
+// ?uso=primeiro-dia: só o Plano ativo, começando hoje, sem Registro algum (o
+// primeiro dia de quem acabou o onboarding). ?uso=pausa: a jornada de sempre
+// sem os Registros dos últimos 14 dias (um período sem registros). Omitido,
+// a fixture não muda.
+export type CenarioUso = "primeiro-dia" | "pausa"
 
 // ─── A jornada ──────────────────────────────────────────────────────────────
 // Três eras, do começo ao presente. Objetivos diferentes para os cards não
@@ -278,11 +300,29 @@ function atividadesDoCenario(): AtividadeLivre[] {
   ]
 }
 
+function usuarioDe(entrada: EntradaCalculo, plano: Plano, cenarioSemana: CenarioSemana | undefined): Usuario {
+  return {
+    id: ID_USUARIO_LOCAL,
+    nome: "Atleta",
+    email: "usuario@exemplo.invalid",
+    peso_kg: entrada.peso_kg,
+    altura_cm: 178,
+    idade: 28,
+    sexo: "M",
+    fator_atividade: entrada.fator_atividade,
+    objetivo: entrada.objetivo,
+    plano_ativo_id: plano.id as PlanoId,
+    criado_em: `${ERA_1_INICIO}T12:00:00.000Z` as ISOTimestamp,
+    ...(cenarioSemana === "atividades" ? { rotina_treino: ROTINA_FIXTURE } : {}),
+  }
+}
+
 export function montarSemente(
   cenarioPesos?: CenarioPesos,
   cenarioHoje?: CenarioHoje,
   cenarioSemana?: CenarioSemana,
   cenarioObjetivo?: CenarioObjetivo,
+  cenarioUso?: CenarioUso,
 ): DadosSemente {
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
@@ -306,20 +346,24 @@ export function montarSemente(
     registros.push(...registrosDoCenario(plano3, cenarioHoje, dias3[dias3.length - 1].data, seq))
   }
 
-  const usuario: Usuario = {
-    id: ID_USUARIO_LOCAL,
-    nome: "Atleta",
-    email: "usuario@exemplo.invalid",
-    peso_kg: entradaAtiva.peso_kg,
-    altura_cm: 178,
-    idade: 28,
-    sexo: "M",
-    fator_atividade: entradaAtiva.fator_atividade,
-    objetivo: entradaAtiva.objetivo,
-    plano_ativo_id: plano3.id as PlanoId,
-    criado_em: `${ERA_1_INICIO}T12:00:00.000Z` as ISOTimestamp,
-    ...(cenarioSemana === "atividades" ? { rotina_treino: ROTINA_FIXTURE } : {}),
+  if (cenarioUso === "primeiro-dia") {
+    const hoje = formatarISODate(new Date())
+    const primeiro = gerarPlanoAtivo(entradaAtiva, "fixture-plano-3", hoje)
+    return {
+      usuario: { ...usuarioDe(entradaAtiva, primeiro, cenarioSemana), criado_em: `${hoje}T12:00:00.000Z` as ISOTimestamp },
+      planos: [primeiro],
+      registros: [],
+      exercicios: BANCO_EXERCICIOS,
+      pesos: montarPesos(cenarioPesos),
+      atividades: [],
+    }
   }
+  if (cenarioUso === "pausa") {
+    const limite = somarDias(formatarISODate(new Date()), -13)
+    registros.splice(0, registros.length, ...registros.filter((r) => r.data < limite))
+  }
+
+  const usuario = usuarioDe(entradaAtiva, plano3, cenarioSemana)
 
   return {
     usuario,

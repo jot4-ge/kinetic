@@ -1,14 +1,15 @@
-// Capturas das telas ainda não migradas (Calendário mensal, Progresso, Perfil e
+// Capturas das telas ainda não migradas (Calendário mensal, Perfil e
 // Histórico) e de um dia passado, nos dois temas e nos dois tamanhos —
 // evidência de que cada fase da remodelagem (ADR-0022) só trocou o shell nelas.
 // Fase 4: a Semana tem spec própria (semana-visual); o Calendário continua em
 // /calendario ("Ver mês"); o dia passado já é a tela v2 (DiaTela).
+// Fase 5: o Progresso saiu daqui para spec própria (progresso-visual).
 // Os nomes "semana" e "dia-passado" são mantidos para comparar com a rodada
 // "antes" da fase 4, quando /calendario era o destino Semana.
 //
 // CAPTURA_FASE=antes|depois escolhe a pasta (padrão: depois), para comparar as
-// duas rodadas lado a lado. Relógio fixo: o Calendário e o Progresso leem o dia
-// real, e a comparação só vale se as duas rodadas virem o mesmo "hoje".
+// duas rodadas lado a lado. Relógio fixo: o Calendário lê o dia real, e a
+// comparação só vale se as duas rodadas virem o mesmo "hoje".
 
 import { test, expect, type Page } from "@playwright/test"
 
@@ -19,7 +20,6 @@ const FASE = process.env.CAPTURA_FASE ?? "depois"
 
 const TELAS = [
   { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" }, // calendário mensal
-  { nome: "progresso", rota: "/progresso?pesos=serie", pronto: ".progresso__meandro" },
   { nome: "perfil", rota: "/perfil", pronto: ".perfil__card" },
   { nome: "historico", rota: "/historico", pronto: ".historico__frontao" },
   { nome: "historico-era", rota: "/historico/fixture-plano-3", pronto: ".historico__frontao" },
@@ -31,7 +31,7 @@ const TEMAS = ["light", "dark"] as const
 async function abrir(page: Page, rota: string, pronto: string, tema: "light" | "dark") {
   await page.emulateMedia({ colorScheme: tema })
   await page.clock.setFixedTime(HOJE_FIXO)
-  // ?pesos vai como parâmetro do harness, não da rota.
+  // Parâmetros de cenário vão para o harness, não para a rota.
   const [caminho, busca] = rota.split("?")
   const extra = busca ? `&${busca}` : ""
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent(caminho)}${extra}`)
