@@ -45,9 +45,3 @@
   letter-spacing: var(--tracking-wordmark);
   color: var(--text);
 }
-
-.app-header__acoes {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
