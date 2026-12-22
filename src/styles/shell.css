@@ -108,3 +108,27 @@
 :root[data-theme="light"] .app-shell--ampla {
   background-blend-mode: multiply;
 }
+
+/* ─── Avatar do Hero (Hoje, Semana, Progresso): leva ao Perfil (fase 6a) ─── */
+
+.avatar-perfil {
+  width: var(--ui-touch-target-min);
+  height: var(--ui-touch-target-min);
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ouro-moldura);
+  background: var(--ouro-tint);
+  color: var(--hero-texto);
+  text-decoration: none;
+}
+
+.avatar-perfil__iniciais {
+  font: 600 15px/1 var(--ui-font-display);
+  letter-spacing: .04em;
+}
+
+.avatar-perfil:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}

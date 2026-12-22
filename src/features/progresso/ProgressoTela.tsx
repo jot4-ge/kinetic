@@ -13,7 +13,8 @@
 
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { Anel, Botao, Cartao, Escolha, Etiqueta, Frontao, GraficoLinha, Hero, Icone, Metrica } from "@/ui"
+import { Anel, Botao, Cartao, Escolha, Etiqueta, Frontao, GraficoLinha, Hero, Metrica } from "@/ui"
+import { AvatarPerfil } from "@/features/shell/AvatarPerfil"
 import type { ISODate, Plano, RegistroDeAderencia, RegistroDePeso } from "@/types"
 import { formatarSequencia, sequenciaDeDias } from "@/features/hoje/painel-core"
 import { textoSugestaoNovoPlano } from "./progresso-peso-core"
@@ -302,10 +303,12 @@ export interface ProgressoTelaProps {
   pesos: readonly RegistroDePeso[]
   /** Peso de referência do Plano ativo (Usuario.peso_kg); null sem Plano ativo. */
   pesoBase: number | null
+  /** Nome do Usuario, para as iniciais do avatar. */
+  nomeUsuario?: string | null
   onSalvarPeso: (registro: RegistroDePeso) => Promise<void>
 }
 
-export function ProgressoTela({ hoje, planos, registros, pesos, pesoBase, onSalvarPeso }: ProgressoTelaProps) {
+export function ProgressoTela({ hoje, planos, registros, pesos, pesoBase, nomeUsuario, onSalvarPeso }: ProgressoTelaProps) {
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
   const [periodo, setPeriodo] = useState<Periodo>(PERIODO_PADRAO)
@@ -325,9 +328,7 @@ export function ProgressoTela({ hoje, planos, registros, pesos, pesoBase, onSalv
           titulo="Progresso"
           subtitulo={subtituloDoPeso(peso, intervalo)}
           acao={
-            <Link to="/perfil" className="progresso-tela__avatar" aria-label="Perfil">
-              <Icone nome="perfil" tamanho={22} />
-            </Link>
+            <AvatarPerfil nome={nomeUsuario} />
           }
           extra={celular ? undefined : seletor}
         />

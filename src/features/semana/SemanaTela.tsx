@@ -14,6 +14,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Cartao, Etiqueta, Frontao, Hero, Icone, Metrica } from "@/ui"
+import { AvatarPerfil } from "@/features/shell/AvatarPerfil"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import { CABECALHOS_SEMANA, indiceDiaSemana } from "@/features/calendario/calendario-core"
 import { planoVigenteEm } from "@/dominio/vigencia"
@@ -484,9 +485,7 @@ export function SemanaTela({
           titulo="Semana"
           subtitulo="Planeje o que vem sem mexer no seu Plano"
           acao={
-            <Link to="/perfil" className="semana-tela__avatar" aria-label="Perfil">
-              <Icone nome="perfil" tamanho={22} />
-            </Link>
+            <AvatarPerfil nome={usuario.nome} />
           }
         />
         <div className="semana-tela__metricas">

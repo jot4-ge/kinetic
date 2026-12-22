@@ -25,6 +25,7 @@ interface EstadoCarregado {
   registros: RegistroDeAderencia[]
   pesos: RegistroDePeso[]
   pesoBase: number | null
+  nomeUsuario: string
 }
 
 export function ProgressoPage() {
@@ -49,7 +50,7 @@ export function ProgressoPage() {
         return
       }
       const temAtivo = planos.some((p) => p.vigencia.status === "ativo")
-      setEstado({ hoje, planos, registros, pesos, pesoBase: temAtivo ? usuario.peso_kg : null })
+      setEstado({ hoje, planos, registros, pesos, pesoBase: temAtivo ? usuario.peso_kg : null, nomeUsuario: usuario.nome })
     }
     void carregar()
     return () => {
@@ -75,6 +76,7 @@ export function ProgressoPage() {
       registros={estado.registros}
       pesos={estado.pesos}
       pesoBase={estado.pesoBase}
+      nomeUsuario={estado.nomeUsuario}
       onSalvarPeso={salvarPeso}
     />
   )
