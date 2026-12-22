@@ -4,6 +4,7 @@
 // não há relógio a fixar.
 
 import { test, expect } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const TEMAS = ["light", "dark"] as const
 
@@ -12,7 +13,7 @@ for (const tema of TEMAS) {
     await page.emulateMedia({ colorScheme: tema })
     await page.goto("/e2e/harness/ui.html")
     await page.waitForSelector("html[data-harness-pronto='sim']")
-    await page.evaluate(() => document.fonts.ready)
+    await esperarEstavel(page)
 
     await expect(page.locator("[data-componente]")).toHaveCount(22)
 
@@ -22,6 +23,7 @@ for (const tema of TEMAS) {
     }))
     expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
 
+    await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
     await page.screenshot({
       path: `e2e/capturas/ui-${tema}-${testInfo.project.name}.png`,
       fullPage: true,

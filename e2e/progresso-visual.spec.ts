@@ -7,6 +7,7 @@
 // pesagens da fixture são relativas a esse "hoje").
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const QUARTA_15H = new Date("2026-07-29T15:00:00")
 
@@ -26,7 +27,7 @@ async function abrir(page: Page, busca: string, tema: "light" | "dark") {
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/progresso")}&${busca}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".progresso-tela")
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 async function semRolagemHorizontal(page: Page) {
@@ -61,7 +62,9 @@ for (const cenario of CENARIOS) {
       }
 
       await semRolagemHorizontal(page)
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `${pasta}/${nome}-topo.png` })
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `${pasta}/${nome}-inteira.png`, fullPage: true })
 
       if (cenario.nome !== "serie") return
@@ -86,6 +89,7 @@ for (const cenario of CENARIOS) {
       await expect
         .poll(() => page.evaluate(() => (window.visualViewport ? window.visualViewport.pageTop - window.scrollY : 0)))
         .toBe(0)
+      await esperarEstavel(page)
       await page.screenshot({ path: `${pasta}/${nome}-rolada.png` })
       await page.evaluate(() => window.scrollTo(0, 0))
 
@@ -94,6 +98,7 @@ for (const cenario of CENARIOS) {
         await page.getByRole("radio", { name: periodo }).check()
         await expect(page.getByRole("radio", { name: periodo })).toBeChecked()
         await semRolagemHorizontal(page)
+        await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
         await page.screenshot({ path: `${pasta}/${nome}-${periodo}.png`, fullPage: true })
       }
       await page.getByRole("radio", { name: "30D" }).check()
@@ -104,6 +109,7 @@ for (const cenario of CENARIOS) {
       const painel = page.getByRole("dialog", { name: "Registrar peso" })
       await expect(painel).toBeVisible()
       await expect(painel.getByRole("heading", { name: "Últimos" })).toBeVisible()
+      await esperarEstavel(page)
       await page.screenshot({ path: `${pasta}/${nome}-painel.png` })
     })
   }

@@ -7,6 +7,7 @@
 // sexta 31/07/2026 (sem sessão de musculação) para o descanso.
 
 import { test, expect, type Page } from "@playwright/test"
+import { esperarEstavel } from "./util/esperar-estavel"
 
 const QUARTA_15H = new Date("2026-07-29T15:00:00")
 const QUARTA_21H = new Date("2026-07-29T21:00:00")
@@ -26,7 +27,7 @@ async function abrir(page: Page, cenario: string, relogio: Date, tema: "light" |
   await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/hoje")}&hoje=${cenario}`)
   await page.waitForSelector("html[data-harness-pronto='sim']")
   await page.waitForSelector(".hoje-tela")
-  await page.evaluate(() => document.fonts.ready)
+  await esperarEstavel(page)
 }
 
 for (const cenario of CENARIOS) {
@@ -50,7 +51,9 @@ for (const cenario of CENARIOS) {
       }))
       expect(larguras.scrollWidth).toBeLessThanOrEqual(larguras.innerWidth)
 
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `e2e/capturas/hoje/${nome}-topo.png` })
+      await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
       await page.screenshot({ path: `e2e/capturas/hoje/${nome}-inteira.png`, fullPage: true })
 
       // Rolada: no celular, Hero compacto preso no topo e o resumo compacto
@@ -69,6 +72,7 @@ for (const cenario of CENARIOS) {
       } else {
         await expect(page.locator(".k-hero")).not.toHaveClass(/k-hero--compacto/)
       }
+      await esperarEstavel(page)
       await page.screenshot({ path: `e2e/capturas/hoje/${nome}-rolada.png` })
     })
   }
@@ -84,11 +88,12 @@ for (const tema of TEMAS) {
     await page.goto(`/e2e/harness/index.html?rota=${encodeURIComponent("/hoje")}&hoje=treino&semana=atividades`)
     await page.waitForSelector("html[data-harness-pronto='sim']")
     await page.waitForSelector(".hoje-tela")
-    await page.evaluate(() => document.fonts.ready)
+    await esperarEstavel(page)
 
     const cartao = page.locator(".hoje-tela__livre")
     await expect(cartao).toHaveCount(1)
     await expect(cartao).toContainText("Remo")
+    await esperarEstavel(page, { rolagemEsperada: { y: 0 } })
     await page.screenshot({
       path: `e2e/capturas/hoje/hoje-atividade-livre-${tema}-${testInfo.project.name}-inteira.png`,
       fullPage: true,
