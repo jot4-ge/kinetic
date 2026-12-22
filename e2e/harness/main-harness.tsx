@@ -21,6 +21,7 @@ import "@/styles/indicador-aderencia.css"
 import "@/styles/calendario.css"
 import "@/styles/historico.css"
 import "@/styles/perfil.css"
+import "@/styles/perfil-tela.css"
 import "@/styles/progresso.css"
 import "@/styles/atualizacao-pwa.css"
 import "@/styles/shell.css"
@@ -30,7 +31,8 @@ import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
 import {
-  montarSemente, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioSemana, type CenarioUso,
+  montarSemente, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioPlano, type CenarioSemana,
+  type CenarioUso,
 } from "./semente"
 
 const params = new URLSearchParams(location.search)
@@ -47,8 +49,10 @@ const cenarioObjetivo = (params.get("objetivo") ?? undefined) as CenarioObjetivo
 // ?uso=primeiro-dia|pausa — primeiro dia de uso; sem Registros nos últimos 14
 // dias (fase 5, Progresso).
 const cenarioUso = (params.get("uso") ?? undefined) as CenarioUso | undefined
+// ?plano=nenhum — Usuario sem Plano nenhum (fase 6a, Perfil).
+const cenarioPlano = (params.get("plano") ?? undefined) as CenarioPlano | undefined
 const persistencia = criarAdapterMemoria(
-  montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso),
+  montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano),
 )
 
 createRoot(document.getElementById("root")!).render(

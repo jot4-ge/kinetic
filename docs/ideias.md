@@ -186,3 +186,36 @@ Pendência: decidir se a Splash ganha uma versão clara (e acompanha o tema
 salvo) ou se continua sempre escura e a barra do sistema é que fica escura
 enquanto ela estiver na tela. A abertura nativa do PWA (`background_color` do
 manifest) é escura e não depende do tema salvo.
+
+---
+
+## Remover o ThemeToggle
+
+Desde a fase 6a (tela Perfil v2), o tema se escolhe no cartão **Aparência** do
+Perfil, com o `Escolha` segmentado (Sistema, Claro, Escuro: grupo de rádios,
+navegável pelo teclado). `src/components/ThemeToggle.tsx` ficou sem uso no app.
+Pendência: apagá-lo (e o que só ele usa), com aprovação, como os demais
+componentes antigos.
+
+---
+
+## Texto da sugestão de novo Plano
+
+Hoje o aviso usa o texto do Progresso, numa única fonte
+(`textoSugestaoNovoPlano` em `progresso-peso-core.ts`), no Progresso e no
+Perfil: "Seu peso está X% acima/abaixo da base do Plano atual." Avaliar a
+redação do desenho do Perfil: **"Seu peso está X% abaixo do início deste plano.
+Vale gerar um novo."**, nas duas telas.
+
+---
+
+## "0 dias seguidos" no cartão da navegação lateral
+
+Observado na fase 6a (fora de escopo): no PC, o cartão do usuário no pé da
+navegação lateral (`src/components/CartaoUsuario.tsx`) mostra "0 dias
+seguidos" nas capturas do harness, inclusive na tela Perfil. A sequência é
+calculada pela mesma regra do painel da Hoje (`painel-core.sequenciaDeDias`).
+Pendência: verificar se o zero é o esperado para a fixture (sem dias
+completos até hoje) ou um defeito da contagem, e decidir se o cartão deve
+continuar mostrando a sequência quando ela é zero. O cartão também ainda usa
+o ícone de perfil, não as iniciais do `AvatarPerfil`.

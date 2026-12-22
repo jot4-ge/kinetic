@@ -42,14 +42,15 @@ function AcaoHeader() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const destino = destinoDaRota(pathname)
+  const destino = destinoDaRota(pathname, origemDoEstado(state))
   const ehHoje = pathname === "/hoje"
-  const ehV2 = pathname === "/semana" || pathname === "/progresso" || pathname.startsWith("/dia/")
+  const ehV2 =
+    pathname === "/semana" || pathname === "/progresso" || pathname === "/perfil" || pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana, o Progresso e /dia/:data (v2) ocupam a largura toda: o
+  // A Hoje, a Semana, o Progresso, o Perfil e /dia/:data (v2) ocupam a largura toda: o
   // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
   // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
   // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a

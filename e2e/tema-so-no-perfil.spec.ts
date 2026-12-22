@@ -1,5 +1,6 @@
-// O tema (claro/escuro/sistema) só se altera na tela Perfil: o controle existe
-// em /perfil e não existe nas demais telas de produto. Harness em memória.
+// O tema (claro/escuro/sistema) só se altera na tela Perfil: o controle (grupo
+// de rádios Sistema, Claro, Escuro — fase 6a) existe em /perfil e não existe
+// nas demais telas de produto. Harness em memória.
 // (O botão da galeria de componentes é outra coisa — ver ui-interacao.spec.ts.)
 
 import { test, expect, type Page } from "@playwright/test"
@@ -10,17 +11,18 @@ async function abrir(page: Page, rota: string, seletor: string) {
   await page.waitForSelector(seletor)
 }
 
-const controleTema = (page: Page) => page.getByRole("button", { name: /^Tema:/ })
+const controleTema = (page: Page) => page.getByRole("group", { name: "Tema do app" })
 
 test("o controle de tema existe em /perfil e alterna a preferência", async ({ page }) => {
-  await abrir(page, "/perfil", ".perfil__titulo")
+  await abrir(page, "/perfil", ".perfil-tela")
   await expect(page.getByRole("heading", { name: "Aparência" })).toBeVisible()
   const controle = controleTema(page)
   await expect(controle).toHaveCount(1)
   await expect(controle).toBeVisible()
+  await expect(controle.getByRole("radio")).toHaveCount(3)
 
-  await controle.click()
-  await expect(controleTema(page)).toHaveAttribute("aria-label", /^Tema: Claro/)
+  await controle.getByRole("radio", { name: "Claro" }).check({ force: true })
+  await expect(controle.getByRole("radio", { name: "Claro" })).toBeChecked()
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
 })
 
