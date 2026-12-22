@@ -223,17 +223,31 @@ export interface ResumoTreino {
 // não está no Banco de Opções fica de fora, em vez de quebrar a lista.
 export function resumirTreino(sessao: SessaoTreino, exercicios: ReadonlyMap<string, Exercicio>): ResumoTreino {
   const lista: ExercicioDoTreino[] = []
-  const grupos: string[] = []
   let totalSeries = 0
-  for (const slot of [...sessao.slots].sort((a, b) => a.ordem - b.ordem)) {
-    const ex = slot.opcoes[0] && exercicios.get(slot.opcoes[0].exercicio_id)
-    if (!ex) continue
-    lista.push({ id: slot.id, nome: ex.nome, prescricao: `${ex.series} × ${formatarRepeticao(ex.repeticao)}` })
-    totalSeries += ex.series
-    const principal = ex.grupos_musculares[0]
+  for (const ex of exerciciosDaSessao(sessao, exercicios)) {
+    lista.push({ id: ex.slotId, nome: ex.exercicio.nome, prescricao: `${ex.exercicio.series} × ${formatarRepeticao(ex.exercicio.repeticao)}` })
+    totalSeries += ex.exercicio.series
+  }
+  return { grupos: listarEmPortugues(gruposDoTreino(sessao, exercicios)), exercicios: lista, totalSeries }
+}
+
+/** Os grupos principais da sessão, em minúsculas, sem repetir, na ordem dos exercícios ("peito", "tríceps"). */
+export function gruposDoTreino(sessao: SessaoTreino, exercicios: ReadonlyMap<string, Exercicio>): string[] {
+  const grupos: string[] = []
+  for (const { exercicio } of exerciciosDaSessao(sessao, exercicios)) {
+    const principal = exercicio.grupos_musculares[0]
     if (principal && !grupos.includes(GRUPO_LABEL[principal])) grupos.push(GRUPO_LABEL[principal])
   }
-  return { grupos: listarEmPortugues(grupos), exercicios: lista, totalSeries }
+  return grupos
+}
+
+function exerciciosDaSessao(sessao: SessaoTreino, exercicios: ReadonlyMap<string, Exercicio>) {
+  const lista: { slotId: string; exercicio: Exercicio }[] = []
+  for (const slot of [...sessao.slots].sort((a, b) => a.ordem - b.ordem)) {
+    const ex = slot.opcoes[0] && exercicios.get(slot.opcoes[0].exercicio_id)
+    if (ex) lista.push({ slotId: slot.id, exercicio: ex })
+  }
+  return lista
 }
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`

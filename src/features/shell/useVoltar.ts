@@ -1,13 +1,12 @@
-// Retorno de um segundo nível (/calendario, /dia/:data) para quem o abriu: a
-// origem vem do state da navegação (navegacao-core). Fora do segundo nível,
-// cai na Semana.
+// Retorno de um segundo nível (/calendario, /dia/:data, /diario, /eras) para
+// quem o abriu: a origem e o retorno vêm do state da navegação
+// (navegacao-core, voltarDoEstado). Fora do segundo nível, cai na Semana.
 
 import { useLocation } from "react-router-dom"
-import { origemDoEstado, rotuloDoVoltar, voltarDaRota, type Origem } from "./navegacao-core"
+import { origemDoEstado, rotuloDoVoltar, voltarDoEstado, type Origem } from "./navegacao-core"
 
-export function useVoltar(): { para: string; rotulo: string; origem: Origem | null } {
+export function useVoltar(): { para: string; state: unknown; rotulo: string; origem: Origem | null } {
   const { pathname, state } = useLocation()
-  const origem = origemDoEstado(state)
-  const para = voltarDaRota(pathname, origem) ?? "/semana"
-  return { para, rotulo: rotuloDoVoltar(para), origem }
+  const voltar = voltarDoEstado(pathname, state) ?? { para: "/semana", state: null }
+  return { para: voltar.para, state: voltar.state, rotulo: rotuloDoVoltar(voltar.para), origem: origemDoEstado(state) }
 }

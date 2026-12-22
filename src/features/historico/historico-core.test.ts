@@ -10,6 +10,8 @@ import {
   nomesRefeicoesDoPlano,
   ordenarRegistrosCronologico,
   resumirRegistro,
+  fimExibidoDaEra,
+  diasDaEra,
 } from "./historico-core"
 import type {
   Plano, PlanoAtivo, PlanoArquivado, RegistroDeAderencia,
@@ -354,5 +356,30 @@ describe("resumirRegistro", () => {
   it("cai no id quando o nome não está no mapa (defensivo)", () => {
     const r = registro({ id: "r1", data: "2026-07-01", plano_id: "p1", refeicoesSeguidas: ["desconhecida"] })
     expect(resumirRegistro(r, nomes).refeicoesSeguidas).toEqual(["desconhecida"])
+  })
+})
+
+// ─── Eras v2 (fase 6b) ────────────────────────────────────────────────────────
+
+describe("fimExibidoDaEra e diasDaEra", () => {
+  const era1 = plano({ id: "e1", criado_em: "2026-07-06T10:00:00.000Z", vigencia: vigenciaArquivada("2026-07-06", "2026-11-03") })
+  const era2 = plano({ id: "e2", criado_em: "2026-11-03T10:00:00.000Z", vigencia: vigenciaAtiva("2026-11-03") })
+  const hoje = "2026-12-11" as ISODate
+
+  it("o fim exibido é a véspera da era seguinte; o dado não muda", () => {
+    expect(fimExibidoDaEra(era1, [era1, era2])).toBe("2026-11-02")
+    expect(era1.vigencia).toEqual({ status: "arquivado", inicio: "2026-07-06", fim: "2026-11-03" })
+    expect(fimExibidoDaEra(era2, [era1, era2])).toBeNull()
+  })
+
+  it("sem era seguinte começando no fim, o próprio fim; nunca antes do início", () => {
+    expect(fimExibidoDaEra(era1, [era1])).toBe("2026-11-03")
+    const mesmoDia = plano({ id: "m", criado_em: "2026-11-03T09:00:00.000Z", vigencia: vigenciaArquivada("2026-11-03", "2026-11-03") })
+    expect(fimExibidoDaEra(mesmoDia, [mesmoDia, era2])).toBe("2026-11-03")
+  })
+
+  it("dias de vigência contam o primeiro e o último (as imagens: 120 e 39)", () => {
+    expect(diasDaEra(era1, [era1, era2], hoje)).toBe(120)
+    expect(diasDaEra(era2, [era1, era2], hoje)).toBe(39)
   })
 })
