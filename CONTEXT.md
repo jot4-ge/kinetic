@@ -27,8 +27,12 @@ O intervalo de datas durante o qual um Plano foi (ou é) o Plano Ativo do Usuár
 _Evitar_: duração, período do plano
 
 **Era**:
-Nome de **apresentação** de um Plano na tela de Histórico ("Suas eras") — cada Plano é um capítulo numerado da jornada do Usuário. Não é uma entidade nova: não existe no domínio, na persistência nem em nenhum tipo; é só como a UI chama um Plano quando o exibe como história vivida. A numeração é cronológica (era 1 = o Plano mais antigo) e não muda quando um novo Plano é criado.
-_Evitar_: usar "Era" fora da UI de Histórico — em domínio, dados e código de motor, é Plano
+Nome de **apresentação** de um Plano nas telas Eras e Diário (ADR-0025) — cada Plano é um capítulo numerado da jornada do Usuário. Não é uma entidade nova: não existe no domínio, na persistência nem em nenhum tipo; é só como a UI chama um Plano quando o exibe como história vivida. A numeração é cronológica (era 1 = o Plano mais antigo) e não muda quando um novo Plano é criado.
+_Evitar_: usar "Era" fora da UI (Eras, Diário) — em domínio, dados e código de motor, é Plano
+
+**Diário**:
+Uma **visão** (tela `/diario`), não uma entidade: a lista dos dias do Usuário, do mais recente ao mais antigo, agrupada por mês e marcada pelas Eras. Para cada dia junta o que já existe — o Registro de Aderência (refeições, treino, água), as Atividades livres, o JJ de Registro antigo (adaptador do ADR-0024) e a pesagem do dia — sem gravar nada e sem dado próprio (ADR-0025).
+_Evitar_: "diário" como sinônimo de Registro de Aderência (um Registro é um dia; o Diário é a tela que lista os dias)
 
 **Usuário**:
 A pessoa que possui Planos e gera Registros de Aderência. Pode ter um Plano Ativo e múltiplos Planos Arquivados. É o dono do Plano — mas não necessariamente quem o criou ou quem tem permissão para editá-lo (ver ADR-0004).
@@ -88,7 +92,7 @@ _Evitar_: reps (string), "8~10" (string), repetições como texto
 
 **Registro de Aderência**:
 O registro de um Usuário para um dia específico. Contém Registros de Refeição, consumo de água, conclusão de Treino, o campo legado `jj_realizado` (ADR-0024) e itens de Checklist. Sempre vinculado ao Plano Ativo na data do registro. É "como o Usuário jogou aquele dia dentro das regras do Plano" — nunca modifica o Plano. Tem dois carimbos de tempo: `data` (data do dispositivo no momento da criação — imutável) e `editado_em` (timestamp da última modificação — atualizado a cada edição). Pode ser editado retroativamente; `editado_em` preserva quando a edição aconteceu de fato.
-_Evitar_: log do dia, diário, entrada diária
+_Evitar_: log do dia, diário (o Diário é a tela que lista os Registros, não um Registro), entrada diária
 
 **Registro de Refeição**:
 O registro diário do usuário para uma Refeição. Tem um Status (Seguiu / Não Seguiu), opcionalmente qual Opção de Refeição foi seguida, e opcionalmente valores reais de macros que sobrescrevem os valores da Opção para aquele dia.
