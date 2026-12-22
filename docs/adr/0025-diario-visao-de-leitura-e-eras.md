@@ -17,6 +17,6 @@ Até aqui o segundo nível do Perfil era o Histórico: `/historico` listava os P
 9. **A tela de registros por Plano sai de uso.** "Ver no Diário", em cada era, a substitui.
 10. **Calendário v2.** O painel do dia mostra refeições, treino e água; perde o checklist e a linha de jiu-jítsu antigo, que continuam em `/dia/:data` (e o jiu-jítsu antigo no Diário).
 
-**Consequências.** O cabeçalho antigo fica só no onboarding. `PlanoRegistrosPage`, `HistoricoPage`, `IndicadorAderencia`, `EstadoVazio`, `Calendario.tsx` e seus CSS ficam sem uso; a remoção fica para um PR próprio, com aprovação. Nenhum dado, schema ou store muda.
+**Consequências.** O cabeçalho antigo fica só no onboarding. `PlanoRegistrosPage`, `HistoricoPage`, `IndicadorAderencia`, `EstadoVazio`, `Calendario.tsx` e seus CSS ficam sem uso; a remoção fica para um PR próprio, com aprovação. (Feita na limpeza pós-fase 6, com o `ThemeToggle`, o `BotaoIcone` e o CSS sem uso; as rotas `/historico` seguem redirecionando.) Nenhum dado, schema ou store muda.
 
 Rejeitamos guardar um "dia do diário" persistido (duplicaria o Registro e a Atividade livre) e rejeitamos uma consulta por dia (centenas de leituras numa jornada longa).

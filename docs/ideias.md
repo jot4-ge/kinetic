@@ -189,16 +189,6 @@ manifest) é escura e não depende do tema salvo.
 
 ---
 
-## Remover o ThemeToggle
-
-Desde a fase 6a (tela Perfil v2), o tema se escolhe no cartão **Aparência** do
-Perfil, com o `Escolha` segmentado (Sistema, Claro, Escuro: grupo de rádios,
-navegável pelo teclado). `src/components/ThemeToggle.tsx` ficou sem uso no app.
-Pendência: apagá-lo (e o que só ele usa), com aprovação, como os demais
-componentes antigos.
-
----
-
 ## Texto da sugestão de novo Plano
 
 Hoje o aviso usa o texto do Progresso, numa única fonte
@@ -238,19 +228,6 @@ desenho (Diario-pc3) diz **"Eras do plano"**. Trocar o texto, se quisermos.
 
 ---
 
-## Remover o que a fase 6b deixou sem uso
-
-Desde a fase 6b (ADR-0025), /historico redireciona para /eras e
-/historico/:planoId para o Diário filtrado pela era, e /calendario é o
-Calendário v2. Ficaram sem uso, sem ser apagados: `HistoricoPage`,
-`PlanoRegistrosPage` e `historico.css`; `CalendarioPage`, `Calendario.tsx` e
-`calendario.css`; `IndicadorAderencia` (e `indicador-aderencia.css`); o CSS
-`app-shell--ampla`. Na prática também `AcaoHeader`/`BotaoIcone` (o cabeçalho
-antigo só aparece no onboarding, sem Voltar) e `EstadoVazio`. Pendência:
-apagá-los num PR separado, com aprovação.
-
----
-
 ## Grupos do treino no painel do Calendário
 
 Fase 6b: no Diário, o treino mostra até dois grupos musculares e "+N" (a lista
@@ -258,3 +235,43 @@ completa vai para o leitor de tela). O painel do dia do Calendário v2 ainda
 mostra todos ("Treino · Quadríceps, isquiotibiais, panturrilha, abdômen e
 costas"), o que pode quebrar em duas linhas no celular. Avaliar o mesmo corte
 ali.
+
+---
+
+## Alinhar o espaçamento das Eras com o Diário e o Calendário
+
+A tela Eras tem 16px entre o topo (Hero) e o conteúdo; o Diário e o
+Calendário, nenhum. O espaço vinha, por coincidência de nome, da regra `.eras`
+da Histórico antiga; na limpeza pós-fase 6 ele foi mantido em `eras.css`
+(`.eras { display: grid; gap: var(--space-4) }`) para a tela não mudar.
+Pendência: decidir o espaçamento comum das três telas de segundo nível.
+
+---
+
+## Avaliar remoção da lógica pura que só as telas antigas usavam
+
+Depois da limpeza pós-fase 6 (sem a Histórico e o Calendário antigos), estes
+itens só são usados pelos próprios testes:
+
+- `src/features/calendario/aderencia-core.ts`: `resumirDia`,
+  `rotuloNivelAderencia`, `formatarDiasRegistrados` e os tipos
+  `NivelAderencia`, `ResumoDia` e `ResumoMes`;
+- `src/features/historico/historico-core.ts`: `resumirEras`,
+  `resumirRegistro`, `ordenarRegistrosCronologico` e `nomesRefeicoesDoPlano`;
+- `src/features/historico/historico.integration.test.ts` (caminhos de
+  leitura da persistência das telas antigas).
+
+Ficaram como estão, com os testes. Fora do escopo da UI, também só usadas por
+testes: `saudacaoDoDia` (hoje-core), `formatarDesde` (perfil-core),
+`estadoProgresso`, `serieParaGrafico`, `pontosSvg` e `areaSvgPath`
+(progresso-peso-core).
+
+---
+
+## Assets órfãos
+
+`src/assets/escultura-busto.webp` ficou sem uso com o `EstadoVazio` (removido
+na limpeza pós-fase 6); o Vite já não o empacota. Os originais
+`escultura-busto.jpg` e `escultura-cabeca.jpg` (1,6 MB) também não são
+importados. `escultura-cabeca.webp` segue em uso (Splash) e `CREDITS.md`
+documenta as imagens. Pendência: avaliar a remoção dos assets órfãos.
