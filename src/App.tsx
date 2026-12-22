@@ -18,7 +18,7 @@ import { ProgressoPage } from "@/features/progresso/ProgressoPage"
 
 import { Navegacao } from "@/ui"
 import { CartaoUsuario } from "@/components/CartaoUsuario"
-import { DESTINOS, destinoDaRota, voltarDaRota } from "@/features/shell/navegacao-core"
+import { DESTINOS, destinoDaRota, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
 
 function IconeVoltar() {
   return (
@@ -30,12 +30,12 @@ function IconeVoltar() {
 }
 
 function AcaoHeader() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const voltarPara = voltarDaRota(pathname)
+  const voltarPara = voltarDaRota(pathname, origemDoEstado(state))
   if (!voltarPara) return null
   return (
-    <BotaoIcone rotulo="Voltar" onClick={() => navigate(voltarPara)}>
+    <BotaoIcone rotulo={rotuloDoVoltar(voltarPara)} onClick={() => navigate(voltarPara)}>
       <IconeVoltar />
     </BotaoIcone>
   )

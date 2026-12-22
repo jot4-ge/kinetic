@@ -23,6 +23,7 @@ import { formatarISODate } from "@/utils/data"
 import { parseDataISO, ehDataFutura } from "@/features/calendario/calendario-core"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
+import { useVoltar } from "@/features/shell/useVoltar"
 import { formatarEyebrow } from "./painel-core"
 import { DiaTela } from "./DiaTela"
 
@@ -38,6 +39,7 @@ interface EstadoCarregado {
 // Dia anterior ao primeiro Plano (ou Plano do Registro sumido): não há regras a
 // aplicar, então não há o que registrar. Mostra-se com clareza, sem editor.
 function SemPlanoNaData({ data }: { data: ISODate }) {
+  const voltar = useVoltar()
   return (
     <div className="hoje-tela dia-tela">
       <div className="dia-tela__topo">
@@ -46,7 +48,7 @@ function SemPlanoNaData({ data }: { data: ISODate }) {
           eyebrow={formatarEyebrow(data)}
           titulo="Nada a registrar"
           acao={
-            <Link to="/semana" className="hoje-tela__avatar" aria-label="Voltar para a Semana">
+            <Link to={voltar.para} className="hoje-tela__avatar" aria-label={voltar.rotulo}>
               <Icone nome="voltar" tamanho={22} />
             </Link>
           }

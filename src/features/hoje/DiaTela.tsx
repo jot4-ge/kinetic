@@ -17,6 +17,7 @@ import { diaDaSemanaDeISO } from "@/utils/data"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
 import { ordenarAtividades } from "@/features/semana/atividade-livre-core"
 import { PainelAtividade, type AlvoPainelAtividade } from "@/features/semana/PainelAtividade"
+import { useVoltar } from "@/features/shell/useVoltar"
 import { useEdicaoRegistro } from "./useEdicaoRegistro"
 import { TITULO_DO_ESTADO, estadoDoDia, formatarEyebrow, resumirTreino, subtituloDoDia } from "./painel-core"
 import {
@@ -37,6 +38,7 @@ export function DiaTela({
   data, plano, registroExistente, exercicios, atividades, onSalvarAtividade, onRemoverAtividade,
 }: DiaTelaProps) {
   const [alvoAtividade, setAlvoAtividade] = useState<AlvoPainelAtividade | null>(null)
+  const voltar = useVoltar()
   const { registro, erroSalvar, aplicar } = useEdicaoRegistro({ data, plano, registroExistente, retroativo: true })
 
   const dia = diaDaSemanaDeISO(data)
@@ -56,7 +58,7 @@ export function DiaTela({
           titulo={TITULO_DO_ESTADO[estado]}
           subtitulo={subtituloDoDia(treino, refeicoes.length)}
           acao={
-            <Link to="/semana" className="hoje-tela__avatar" aria-label="Voltar para a Semana">
+            <Link to={voltar.para} className="hoje-tela__avatar" aria-label={voltar.rotulo}>
               <Icone nome="voltar" tamanho={22} />
             </Link>
           }
