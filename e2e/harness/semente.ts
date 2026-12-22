@@ -317,6 +317,74 @@ function usuarioDe(entrada: EntradaCalculo, plano: Plano, cenarioSemana: Cenario
   }
 }
 
+// ─── Duas eras (verificação visual da fase 6b — Diário, Eras, Calendário) ──
+// ?eras=2: a jornada das imagens de referência, relativa ao dia do RELÓGIO
+// (os specs o fixam em 11/12/2026): era 1 Bulk de hoje−158 (6 jul) até o
+// arquivamento em hoje−38 (3 nov), era 2 Cutting desde hoje−38. Registros
+// quase diários, com níveis variados, uma sequência de 7 dias sem Registro
+// (hoje−58 a hoje−52, 14–20 out) e falhas soltas; um Registro antigo com
+// jj_realizado = true (hoje−59, 13 out); hoje parcial (3 refeições, 1,8 L).
+// Atividades livres (Jiu-jítsu hoje e em hoje−3, Corrida em hoje−25), pesos
+// em hoje−38, −20, −9, −5 e −2, e a Rotina de treino (horários de 18:30).
+// &dias=N estica a era 1 para a jornada ter N dias (desempenho: ?dias=300).
+export type CenarioEras = "2"
+
+function montarDuasEras(totalDias: number): DadosSemente {
+  const hoje = formatarISODate(new Date())
+  const dias = Math.max(totalDias, 60)
+  const inicioEra2 = somarDias(hoje, -38)
+  const inicioEra1 = somarDias(hoje, -(dias - 1))
+  const plano1 = arquivar(gerarPlanoAtivo(entradaBulk, "fixture-era-1", inicioEra1), inicioEra2)
+  const plano2 = gerarPlanoAtivo(entradaCutting, "fixture-era-2", inicioEra2)
+
+  const niveis: readonly (0 | 1 | 2 | 3)[] = [3, 3, 2, 3, 3, 1, 3, 2, 3, 3, 0, 3, 2]
+  const semRegistro = new Set([-58, -57, -56, -55, -54, -53, -52, -45, -44, -30, -12])
+  const registros: RegistroDeAderencia[] = []
+  let seq = 0
+  for (let offset = -(dias - 1); offset < 0; offset++) {
+    if (semRegistro.has(offset)) continue
+    const data = somarDias(hoje, offset)
+    const plano = data >= inicioEra2 ? plano2 : plano1
+    const i = offset + dias
+    registros.push(registroDe(plano, {
+      data,
+      nivel: niveis[i % niveis.length],
+      aguaMl: [2800, 2240, 3000, 1900, 2600][i % 5],
+      treino: i % 7 !== 3,
+      jj: offset === -59,
+    }, seq++))
+  }
+  const base = registroDe(plano2, { data: hoje, nivel: 3, aguaMl: 1800, treino: false, jj: false }, seq)
+  registros.push({ ...base, registros_refeicao: base.registros_refeicao.slice(0, 3), treino_realizado: null })
+
+  const atividade = (n: number, offset: number, a: TipoAtividadeLivre, horario: string, duracao_min: number): AtividadeLivre => ({
+    id: `fixture-eras-atividade-${n}` as AtividadeLivreId,
+    usuario_id: ID_USUARIO_LOCAL,
+    data: somarDias(hoje, offset),
+    atividade: a,
+    horario,
+    duracao_min,
+    criado_em: `${somarDias(hoje, offset)}T09:00:00.000Z` as ISOTimestamp,
+    editado_em: null,
+  })
+  const pesos = ([[-38, 79.6], [-20, 79.2], [-9, 79.0], [-5, 78.8], [-2, 78.4]] as const).map(([offset, kg], i) =>
+    pesoRegistro(somarDias(hoje, offset), kg, `fixture-eras-peso-${i}`),
+  )
+
+  return {
+    usuario: { ...usuarioDe(entradaCutting, plano2, "atividades"), criado_em: `${inicioEra1}T12:00:00.000Z` as ISOTimestamp },
+    planos: [plano1, plano2],
+    registros,
+    exercicios: BANCO_EXERCICIOS,
+    pesos,
+    atividades: [
+      atividade(1, 0, { tipo: "JiuJitsu" }, "20:00", 90),
+      atividade(2, -3, { tipo: "JiuJitsu" }, "20:00", 60),
+      atividade(3, -25, { tipo: "Corrida" }, "07:00", 30),
+    ],
+  }
+}
+
 // ─── Plano (verificação visual da fase 6a — /perfil) ───────────────────────
 // ?plano=nenhum: o Usuario existe (nome, peso, altura), mas não há Plano
 // nenhum nem Registros — o estado "sem Plano ativo" do Perfil. Omitido, a
@@ -330,7 +398,10 @@ export function montarSemente(
   cenarioObjetivo?: CenarioObjetivo,
   cenarioUso?: CenarioUso,
   cenarioPlano?: CenarioPlano,
+  cenarioEras?: CenarioEras,
+  diasDaJornada?: number,
 ): DadosSemente {
+  if (cenarioEras === "2") return montarDuasEras(diasDaJornada ?? 159)
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
   const entradaAtiva = entradaDoObjetivo(cenarioObjetivo)

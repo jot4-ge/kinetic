@@ -31,6 +31,7 @@ const OUTRAS: { rota: string; seletor: string }[] = [
   { rota: "/calendario", seletor: "main, .app-shell" },
   { rota: "/progresso", seletor: ".progresso-tela" },
   { rota: "/historico", seletor: "main, .app-shell" },
+  { rota: "/diario", seletor: ".diario" },
 ]
 
 for (const { rota, seletor } of OUTRAS) {

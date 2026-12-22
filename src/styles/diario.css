@@ -1,0 +1,73 @@
+/* ─── Tela Diário — identidade v2 (fase 6b, ADR-0025) ───────────────────────
+   Só composição: as linhas são LinhaDia, as marcas são Marca (src/ui). O
+   topo e a grade do PC vêm de segundo-nivel.css.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.diario__lista { gap: var(--ui-space-5); }
+
+.diario__mes { display: grid; gap: var(--ui-space-3); scroll-margin-top: calc(var(--hero-altura-compacta) + var(--ui-space-3)); }
+
+.diario__mes-cabeca { display: flex; align-items: center; gap: var(--ui-space-3); }
+.diario .diario__mes-titulo { flex: 1; min-width: 0; font-size: 20px; line-height: 26px; }
+
+.diario__ver-mes {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--ui-touch-target-min);
+  padding: 0 var(--ui-space-1);
+  font: 500 14px/20px var(--ui-font-body);
+  color: var(--accent-text);
+  text-decoration: none;
+  border-radius: var(--ui-radius-sm);
+}
+.diario__ver-mes:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.diario .diario__cartao { padding: var(--ui-space-2) var(--ui-space-3); }
+
+.diario__linhas { margin: 0; padding: 0; list-style: none; }
+.diario__linha + .diario__linha { border-top: 1px solid var(--border-hairline); }
+
+/* Separador de era (e o cabeçalho do Diário filtrado por era) */
+.diario__era { display: flex; align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-1) 0; }
+.diario__era-ponto { flex: none; width: 9px; height: 9px; border-radius: var(--ui-radius-pill); background: var(--accent); }
+.diario__era-texto { display: grid; gap: 2px; }
+.diario__era-titulo { margin: 0; font: 500 12px/16px var(--ui-font-data); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+.diario__era-periodo { margin: 0; font: 13px/18px var(--ui-font-body); color: var(--text-muted); }
+.diario__era-filete { flex: 1; height: 1px; min-width: var(--ui-space-4); background: var(--border-hairline); }
+
+.diario__ver-tudo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-touch-target-min);
+  padding: 0 var(--ui-space-1);
+  font: 500 14px/20px var(--ui-font-body);
+  color: var(--accent-text);
+  text-decoration: none;
+  border-radius: var(--ui-radius-sm);
+}
+.diario__ver-tudo:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Paginação */
+.diario__mais { display: grid; justify-items: center; gap: var(--ui-space-2); }
+.diario__sentinela { width: 100%; height: 1px; }
+.diario__carregar {
+  min-height: var(--ui-touch-target-min);
+  padding: 0 var(--ui-space-5);
+  border: 1px solid var(--ouro-moldura);
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--accent-text);
+  font: 500 14px/20px var(--ui-font-body);
+  cursor: pointer;
+}
+.diario__carregar:hover:not(:disabled) { background: var(--ouro-tint); }
+.diario__carregar:disabled { cursor: progress; opacity: .7; }
+.diario__fim { margin: 0; font: 12px/16px var(--ui-font-data); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+
+/* Lateral do PC */
+.diario__resumo-grade { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-4) var(--ui-space-3); }
+.diario__atalhos-lista { margin: 0; padding: 0; list-style: none; }
+.diario__atalhos-lista li + li { border-top: 1px solid var(--border-hairline); }

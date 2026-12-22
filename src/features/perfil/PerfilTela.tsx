@@ -4,7 +4,7 @@
 // destino da navegação), identidade (Medalha, nome, jornada, métricas), Plano
 // atual (era, macros, sugestão de novo Plano, "Gerar novo plano"), Rotina de
 // treino (dias tocáveis abrem o horário do dia), Aparência (Sistema, Claro,
-// Escuro), lista de segundo nível (Eras, Calendário) e rodapé. PC: as métricas
+// Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
 // sobem para o Hero e o conteúdo vai para duas colunas.
 //
 // Sem Plano ativo: um cartão com a Medalha e "Criar plano" no lugar da
@@ -13,7 +13,8 @@
 // Divergências declaradas em relação às imagens de referência (Perfil-3/4/5,
 // Perfil-pc3): sem avatar no Hero do celular; sem o "Editar" único da Rotina
 // (cada dia de treino é tocável, com a dica "Toque num dia para editar"); sem
-// a linha do Diário (fase 6b); texto da sugestão igual ao do Progresso.
+// texto da sugestão igual ao do Progresso. A linha do Diário entrou na fase 6b
+// (ícone "check": o DS não tem o ícone de documento da imagem).
 //
 // Lógica pura em perfil-core.ts e progresso-peso-core.ts; aqui só composição.
 
@@ -280,6 +281,15 @@ function SegundoNivel({ planos, inicio, hoje }: { planos: readonly Plano[]; inic
     <Cartao como="section" className="perfil-tela__lista">
       <h2 className="visualmente-oculto">Mais</h2>
       <ul className="perfil-tela__lista-itens">
+        <li>
+          <LinhaNavegacao
+            href="/diario"
+            titulo="Diário"
+            apoio="Dia a dia, com atividades e peso"
+            icone="check"
+            onSelect={() => navigate("/diario", { state: { origem: "/perfil" } })}
+          />
+        </li>
         <li>
           <LinhaNavegacao href="/historico" titulo="Eras" apoio={apoioEras} icone="lista" onSelect={() => navigate("/historico")} />
         </li>

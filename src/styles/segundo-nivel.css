@@ -1,0 +1,81 @@
+/* ─── Segundo nível do Perfil — Diário, Eras e Calendário v2 (fase 6b) ──────
+   O que as três telas compartilham: topo (Hero compacto e fixo no celular;
+   cheio, com a trilha no eyebrow, no PC), a trilha e a grade de duas colunas
+   do PC. Cada tela tem o seu CSS (diario.css, eras.css, calendario-v2.css).
+   Cores de theme.css; espaço, raio, fonte e movimento de src/ui/tokens.css.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.segundo-nivel { font-family: var(--ui-font-body); }
+
+.segundo-nivel a:focus-visible,
+.segundo-nivel button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.segundo-nivel__suave { color: var(--text-muted); }
+.segundo-nivel__sem-margem { margin: 0; }
+
+/* Celular: o Hero compacto fica preso no alto, sem crescer ao voltar ao topo. */
+.segundo-nivel__topo {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.segundo-nivel .segundo-nivel__topo .k-hero { flex: none; }
+
+.segundo-nivel__conteudo {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-6);
+}
+
+.segundo-nivel__coluna {
+  display: grid;
+  gap: var(--ui-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Trilha (eyebrow do Hero no PC) */
+.trilha__lista { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+.trilha__passo { display: inline-flex; align-items: baseline; gap: var(--ui-space-2); }
+.trilha__link { color: inherit; text-decoration: none; border-radius: var(--ui-radius-sm); }
+.trilha__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.trilha__link:focus-visible { outline: 2px solid var(--hero-eyebrow); outline-offset: 2px; }
+
+/* Métricas no Hero (PC), como as do Perfil */
+.segundo-nivel__metricas-hero { display: flex; gap: var(--ui-space-3); }
+
+@media (max-width: 767px) {
+  .segundo-nivel__so-pc { display: none; }
+}
+
+@media (min-width: 768px) {
+  .segundo-nivel__so-celular { display: none; }
+
+  .segundo-nivel__topo { position: relative; }
+
+  /* Wordmark e Perfil já estão na navegação lateral. */
+  .segundo-nivel .segundo-nivel__topo .k-hero__topo { display: none; }
+  .segundo-nivel .segundo-nivel__topo .k-hero__extra { right: var(--ui-space-7); }
+  .segundo-nivel .segundo-nivel__topo .k-hero__texto { left: var(--ui-space-7); }
+
+  .segundo-nivel .segundo-nivel__metricas-hero .k-metrica {
+    min-width: 112px;
+    padding: var(--ui-space-2) var(--ui-space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--ui-radius-md);
+  }
+  .segundo-nivel .segundo-nivel__metricas-hero .k-metrica__valor { font-size: 22px; line-height: 28px; }
+
+  .segundo-nivel__conteudo {
+    max-width: 1280px;
+    padding: var(--ui-space-6) var(--ui-space-7) var(--ui-space-7);
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    column-gap: var(--ui-space-6);
+    align-items: start;
+  }
+}

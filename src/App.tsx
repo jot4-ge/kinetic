@@ -15,10 +15,11 @@ import { PlanoRegistrosPage } from "@/features/historico/PlanoRegistrosPage"
 import { CalendarioPage } from "@/features/calendario/CalendarioPage"
 import { SemanaPage } from "@/features/semana/SemanaPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
+import { DiarioPage } from "@/features/diario/DiarioPage"
 
 import { Navegacao } from "@/ui"
 import { CartaoUsuario } from "@/components/CartaoUsuario"
-import { DESTINOS, destinoDaRota, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
+import { DESTINOS, destinoDoEstado, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
 
 function IconeVoltar() {
   return (
@@ -44,13 +45,17 @@ function AcaoHeader() {
 function Shell({ children }: { children: React.ReactNode }) {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const destino = destinoDaRota(pathname, origemDoEstado(state))
+  const destino = destinoDoEstado(pathname, state)
   const ehHoje = pathname === "/hoje"
   const ehV2 =
-    pathname === "/semana" || pathname === "/progresso" || pathname === "/perfil" || pathname.startsWith("/dia/")
+    pathname === "/semana" ||
+    pathname === "/progresso" ||
+    pathname === "/perfil" ||
+    pathname === "/diario" ||
+    pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana, o Progresso, o Perfil e /dia/:data (v2) ocupam a largura toda: o
+  // A Hoje, a Semana, o Progresso, o Perfil, o Diário e /dia/:data (v2) ocupam a largura toda: o
   // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
   // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
   // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a
@@ -114,6 +119,7 @@ function App() {
         <Route path="/calendario" element={<CalendarioPage />} />
         <Route path="/dia/:data" element={<DiaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
+        <Route path="/diario" element={<DiarioPage />} />
         <Route path="/historico" element={<HistoricoPage />} />
         <Route path="/historico/:planoId" element={<PlanoRegistrosPage />} />
         <Route path="/progresso" element={<ProgressoPage />} />
