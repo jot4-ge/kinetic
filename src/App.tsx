@@ -10,8 +10,8 @@ import { RotaRaiz } from "@/features/onboarding/RotaRaiz"
 import { HojePage } from "@/features/hoje/HojePage"
 import { DiaPage } from "@/features/hoje/DiaPage"
 import { PerfilPage } from "@/features/perfil/PerfilPage"
-import { HistoricoPage } from "@/features/historico/HistoricoPage"
-import { PlanoRegistrosPage } from "@/features/historico/PlanoRegistrosPage"
+import { ErasPage } from "@/features/eras/ErasPage"
+import { RedirecionarHistorico } from "@/features/eras/RedirecionarHistorico"
 import { CalendarioPage } from "@/features/calendario/CalendarioPage"
 import { SemanaPage } from "@/features/semana/SemanaPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
@@ -52,10 +52,11 @@ function Shell({ children }: { children: React.ReactNode }) {
     pathname === "/progresso" ||
     pathname === "/perfil" ||
     pathname === "/diario" ||
+    pathname === "/eras" ||
     pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana, o Progresso, o Perfil, o Diário e /dia/:data (v2) ocupam a largura toda: o
+  // A Hoje, a Semana, o Progresso, o Perfil, o Diário, as Eras e /dia/:data (v2) ocupam a largura toda: o
   // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
   // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
   // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a
@@ -120,8 +121,10 @@ function App() {
         <Route path="/dia/:data" element={<DiaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
         <Route path="/diario" element={<DiarioPage />} />
-        <Route path="/historico" element={<HistoricoPage />} />
-        <Route path="/historico/:planoId" element={<PlanoRegistrosPage />} />
+        <Route path="/eras" element={<ErasPage />} />
+        {/* A antiga Histórico (fase 6b, ADR-0025): Eras e o Diário filtrado. */}
+        <Route path="/historico" element={<RedirecionarHistorico />} />
+        <Route path="/historico/:planoId" element={<RedirecionarHistorico />} />
         <Route path="/progresso" element={<ProgressoPage />} />
       </Routes>
     </Shell>

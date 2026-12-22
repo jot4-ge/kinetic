@@ -1,0 +1,36 @@
+/* ─── Tela Eras — identidade v2 (fase 6b, ADR-0025) ─────────────────────────
+   A linha do tempo é MarcoLinhaDoTempo (src/ui); topo e grade do PC em
+   segundo-nivel.css.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.eras__jornada-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-3); }
+
+.eras__linha-do-tempo { margin: 0; padding: 0; }
+
+.eras .eras__era { gap: var(--ui-space-2); }
+.eras__era-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.eras__era-titulo { margin: 0; font: 600 18px/24px var(--ui-font-display); letter-spacing: .04em; color: var(--text); }
+.eras__era-periodo { margin: 0; font: 13px/18px var(--ui-font-data); color: var(--text-muted); }
+.eras__era-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  margin: 0;
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--border-hairline);
+  font: 500 14px/20px var(--ui-font-data);
+  color: var(--text);
+}
+.eras__unidade { color: var(--text-muted); }
+
+.eras__ver-diario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--ui-touch-target-min);
+  font: 500 15px/20px var(--ui-font-body);
+  color: var(--accent-text);
+  text-decoration: none;
+  border-radius: var(--ui-radius-sm);
+}
+.eras__ver-diario:hover span { text-decoration: underline; text-underline-offset: 3px; }

@@ -151,12 +151,12 @@ async function voltarAoPerfil(page: Page) {
   else await page.getByRole("navigation", { name: "Trilha" }).getByRole("link", { name: "Perfil" }).click()
 }
 
-test("Eras: abre o Histórico, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
+test("Eras: abre as Eras, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
   await abrir(page)
   await page.getByRole("link", { name: /^Eras/ }).click()
-  await expect(page.locator(".historico__frontao")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Eras", level: 1 })).toBeVisible()
   await expect(nav(page).getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
-  await page.getByRole("button", { name: "Voltar para o Perfil" }).click()
+  await voltarAoPerfil(page)
   await expect(page.locator(".perfil-tela")).toBeVisible()
 })
 

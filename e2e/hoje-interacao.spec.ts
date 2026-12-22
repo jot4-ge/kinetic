@@ -91,7 +91,7 @@ test("navegação por teclado: Tab e Enter levam à Semana, com foco visível", 
   await expect(nav.getByRole("link", { name: "Hoje" })).not.toHaveAttribute("aria-current")
 })
 
-test("Perfil: o avatar do Hero (celular) e a navegação levam ao Perfil; Histórico acende Perfil", async ({ page }, testInfo) => {
+test("Perfil: o avatar do Hero (celular) e a navegação levam ao Perfil; Eras acende Perfil", async ({ page }, testInfo) => {
   await abrir(page)
   const nav = page.getByRole("navigation", { name: "Principal" })
   if (testInfo.project.name === "mobile") {
@@ -103,7 +103,7 @@ test("Perfil: o avatar do Hero (celular) e a navegação levam ao Perfil; Histó
   await expect(nav.getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
 
   await page.getByRole("link", { name: /^Eras/ }).click()
-  await expect(page.locator(".historico__frontao")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Eras", level: 1 })).toBeVisible()
   await expect(nav.getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
 })
 

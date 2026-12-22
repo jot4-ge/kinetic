@@ -1,10 +1,12 @@
-// Capturas das telas ainda não migradas (Calendário mensal e
-// Histórico) e de um dia passado, nos dois temas e nos dois tamanhos —
+// Capturas das telas ainda não migradas (Calendário mensal) e de um dia
+// passado, nos dois temas e nos dois tamanhos —
 // evidência de que cada fase da remodelagem (ADR-0022) só trocou o shell nelas.
 // Fase 4: a Semana tem spec própria (semana-visual); o Calendário continua em
 // /calendario ("Ver mês"); o dia passado já é a tela v2 (DiaTela).
 // Fase 5: o Progresso saiu daqui para spec própria (progresso-visual).
 // Fase 6a: o Perfil também (perfil-visual).
+// Fase 6b: o Histórico saiu de uso (/historico redireciona para as Eras, com
+// spec própria: eras-visual; a era vira o Diário filtrado: diario-visual).
 // Os nomes "semana" e "dia-passado" são mantidos para comparar com a rodada
 // "antes" da fase 4, quando /calendario era o destino Semana.
 //
@@ -22,8 +24,6 @@ const FASE = process.env.CAPTURA_FASE ?? "depois"
 
 const TELAS = [
   { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" }, // calendário mensal
-  { nome: "historico", rota: "/historico", pronto: ".historico__frontao" },
-  { nome: "historico-era", rota: "/historico/fixture-plano-3", pronto: ".historico__frontao" },
   { nome: "dia-passado", rota: "/dia/2026-07-20", pronto: ".dia-tela" },
 ] as const
 

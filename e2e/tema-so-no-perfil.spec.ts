@@ -30,7 +30,7 @@ const OUTRAS: { rota: string; seletor: string }[] = [
   { rota: "/hoje", seletor: ".hoje-tela" },
   { rota: "/calendario", seletor: "main, .app-shell" },
   { rota: "/progresso", seletor: ".progresso-tela" },
-  { rota: "/historico", seletor: "main, .app-shell" },
+  { rota: "/eras", seletor: ".eras" },
   { rota: "/diario", seletor: ".diario" },
 ]
 

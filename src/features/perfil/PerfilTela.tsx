@@ -291,7 +291,13 @@ function SegundoNivel({ planos, inicio, hoje }: { planos: readonly Plano[]; inic
           />
         </li>
         <li>
-          <LinhaNavegacao href="/historico" titulo="Eras" apoio={apoioEras} icone="lista" onSelect={() => navigate("/historico")} />
+          <LinhaNavegacao
+            href="/eras"
+            titulo="Eras"
+            apoio={apoioEras}
+            icone="lista"
+            onSelect={() => navigate("/eras", { state: { origem: "/perfil" } })}
+          />
         </li>
         <li>
           <LinhaNavegacao
