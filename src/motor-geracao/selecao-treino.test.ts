@@ -4,7 +4,6 @@ import { SESSOES_SEMANA } from "@/banco-opcoes"
 import type { DiaDaSemana } from "@/types"
 
 const DIAS_PADRAO_TREINO: readonly DiaDaSemana[] = ["Segunda", "Terca", "Quarta", "Quinta", "Sabado"]
-const DIAS_PADRAO_JJ:     readonly DiaDaSemana[] = ["Segunda", "Quarta", "Sexta"]
 
 describe("SESSOES_SEMANA (banco de treinos)", () => {
   it("contém 5 sessões (Seg/Ter/Qua/Qui/Sab)", () => {
@@ -18,7 +17,7 @@ describe("SESSOES_SEMANA (banco de treinos)", () => {
     expect(dias).toContain("Quarta")
     expect(dias).toContain("Quinta")
     expect(dias).toContain("Sabado")
-    expect(dias).not.toContain("Sexta")   // JJ only — não é dia de academia
+    expect(dias).not.toContain("Sexta")   // não é dia de academia
     expect(dias).not.toContain("Domingo") // descanso
   })
 
@@ -59,12 +58,12 @@ describe("SESSOES_SEMANA (banco de treinos)", () => {
 
 describe("montarSessoesTreino", () => {
   it("retorna array vazio se dias_treino é vazio", () => {
-    const resultado = montarSessoesTreino([], DIAS_PADRAO_JJ)
+    const resultado = montarSessoesTreino([])
     expect(resultado).toHaveLength(0)
   })
 
   it("retorna apenas os dias que estão em dias_treino", () => {
-    const resultado = montarSessoesTreino(["Segunda", "Quarta"], DIAS_PADRAO_JJ)
+    const resultado = montarSessoesTreino(["Segunda", "Quarta"])
     expect(resultado).toHaveLength(2)
     const dias = resultado.map(s => s.dia_da_semana)
     expect(dias).toContain("Segunda")
@@ -75,63 +74,39 @@ describe("montarSessoesTreino", () => {
   })
 
   it("com dias_treino padrão, retorna 5 sessões", () => {
-    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO, DIAS_PADRAO_JJ)
+    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO)
     expect(resultado).toHaveLength(5)
   })
 
-  describe("flag tem_jj", () => {
-    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO, DIAS_PADRAO_JJ)
-    const porDia = Object.fromEntries(resultado.map(s => [s.dia_da_semana, s]))
-
-    it("Segunda tem_jj=true (Seg está em dias_jj padrão)", () => {
-      expect(porDia["Segunda"].tem_jj).toBe(true)
-    })
-
-    it("Quarta tem_jj=true (Qua está em dias_jj padrão)", () => {
-      expect(porDia["Quarta"].tem_jj).toBe(true)
-    })
-
-    it("Terça tem_jj=false (Ter não está em dias_jj padrão)", () => {
-      expect(porDia["Terca"].tem_jj).toBe(false)
-    })
-
-    it("Quinta tem_jj=false (Qui não está em dias_jj padrão)", () => {
-      expect(porDia["Quinta"].tem_jj).toBe(false)
-    })
-
-    it("Sábado tem_jj=false (Sab não está em dias_jj padrão)", () => {
-      expect(porDia["Sabado"].tem_jj).toBe(false)
-    })
+  it("tem_jj é legado: sempre false (ADR-0024)", () => {
+    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO)
+    expect(resultado.length).toBeGreaterThan(0)
+    resultado.forEach(s => expect(s.tem_jj).toBe(false))
   })
 
-  it("Sexta em dias_treino é ignorada (não há template para Sex — JJ only)", () => {
-    const resultado = montarSessoesTreino(["Sexta"], DIAS_PADRAO_JJ)
+  it("Sexta em dias_treino é ignorada (não há template para Sex)", () => {
+    const resultado = montarSessoesTreino(["Sexta"])
     // Não há SessaoTreinoTemplate para Sexta no Banco → resultado vazio
     expect(resultado).toHaveLength(0)
   })
 
   it("IDs de SessaoTreino são únicos", () => {
-    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO, DIAS_PADRAO_JJ)
+    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO)
     const ids = resultado.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
   it("slots de cada sessão são os do Banco (não modificados)", () => {
-    const resultado = montarSessoesTreino(["Segunda"], DIAS_PADRAO_JJ)
+    const resultado = montarSessoesTreino(["Segunda"])
     const seg = resultado[0]
     const template = SESSOES_SEMANA.find(t => t.dia_da_semana === "Segunda")!
     expect(seg.slots.length).toBe(template.slots.length)
     expect(seg.slots[0].id).toBe(template.slots[0].id)
   })
 
-  it("com dias_jj vazio, nenhuma sessão tem tem_jj=true", () => {
-    const resultado = montarSessoesTreino(DIAS_PADRAO_TREINO, [])
-    resultado.forEach(s => expect(s.tem_jj).toBe(false))
-  })
-
   it("é determinístico: mesmo input → mesmo output", () => {
-    const r1 = montarSessoesTreino(DIAS_PADRAO_TREINO, DIAS_PADRAO_JJ)
-    const r2 = montarSessoesTreino(DIAS_PADRAO_TREINO, DIAS_PADRAO_JJ)
+    const r1 = montarSessoesTreino(DIAS_PADRAO_TREINO)
+    const r2 = montarSessoesTreino(DIAS_PADRAO_TREINO)
     expect(JSON.stringify(r1)).toBe(JSON.stringify(r2))
   })
 })

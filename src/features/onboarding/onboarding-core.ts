@@ -204,7 +204,7 @@ export function construirUsuarioEPlano(
   const inicio = formatarISODate(deps.agora())
   const planoId = deps.gerarId() as PlanoId
 
-  // dias_treino / dias_jj omitidos → gerarPlano usa o cronograma padrão.
+  // dias_treino omitido → gerarPlano usa o cronograma padrão.
   const conteudo = gerarPlano(entrada)
 
   const plano: PlanoAtivo = {

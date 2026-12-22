@@ -15,13 +15,13 @@ import { Frontao, Hero, Icone } from "@/ui"
 import { resolverPerfilDia } from "@/motor-geracao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
-import { ordenarAtividades } from "@/features/semana/atividade-livre-core"
 import { PainelAtividade, type AlvoPainelAtividade } from "@/features/semana/PainelAtividade"
 import { useVoltar } from "@/features/shell/useVoltar"
 import { useEdicaoRegistro } from "./useEdicaoRegistro"
+import { atividadesDoDia } from "./atividades-do-dia-core"
 import { TITULO_DO_ESTADO, estadoDoDia, formatarEyebrow, resumirTreino, subtituloDoDia } from "./painel-core"
 import {
-  CartaoAtividadeLivre, CartaoSemSessao, CartaoTreino, ChecklistDoDia, ItemRefeicao, ResumoDoDia,
+  CartaoAtividadeLivre, CartaoJjAnterior, CartaoSemSessao, CartaoTreino, ChecklistDoDia, ItemRefeicao, ResumoDoDia,
 } from "./blocos-dia"
 
 export interface DiaTelaProps {
@@ -105,13 +105,17 @@ export function DiaTela({
             ) : (
               <CartaoSemSessao ehHoje={false} />
             )}
-            {ordenarAtividades(atividades).map((atividade) => (
-              <CartaoAtividadeLivre
-                key={atividade.id}
-                atividade={atividade}
-                onAbrir={() => setAlvoAtividade({ editar: atividade })}
-              />
-            ))}
+            {atividadesDoDia(data, atividades, registroExistente).map((item) =>
+              item.tipo === "livre" ? (
+                <CartaoAtividadeLivre
+                  key={item.atividade.id}
+                  atividade={item.atividade}
+                  onAbrir={() => setAlvoAtividade({ editar: item.atividade })}
+                />
+              ) : (
+                <CartaoJjAnterior key="jj-anterior" />
+              ),
+            )}
             <button type="button" className="semana-tela__adicionar" onClick={() => setAlvoAtividade({ nova: data })}>
               <Icone nome="adicionar" tamanho={16} /> Adicionar atividade
             </button>

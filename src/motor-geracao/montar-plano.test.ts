@@ -18,7 +18,7 @@ const ENTRADA_PADRAO: EntradaMontagem = {
   macros:    MACROS_CUTTING,
   objetivo:  "Cutting",
   peso_kg:   80,
-  // dias_treino e dias_jj omitidos → defaults serão aplicados
+  // dias_treino omitido → default será aplicado
 }
 
 describe("montarConteudoDoPlano", () => {
@@ -127,28 +127,11 @@ describe("montarConteudoDoPlano", () => {
       expect(plano.sessoes_treino.length).toBe(5)
     })
 
-    it("Segunda tem tem_jj=true (JJ padrão é Seg/Qua/Sex)", () => {
-      const seg = plano.sessoes_treino.find(s => s.dia_da_semana === "Segunda")!
-      expect(seg).toBeDefined()
-      expect(seg.tem_jj).toBe(true)
+    it("tem_jj é legado: sempre false em todas as sessões (ADR-0024)", () => {
+      plano.sessoes_treino.forEach(s => expect(s.tem_jj).toBe(false))
     })
 
-    it("Quarta tem tem_jj=true", () => {
-      const qua = plano.sessoes_treino.find(s => s.dia_da_semana === "Quarta")!
-      expect(qua.tem_jj).toBe(true)
-    })
-
-    it("Terça tem tem_jj=false", () => {
-      const ter = plano.sessoes_treino.find(s => s.dia_da_semana === "Terca")!
-      expect(ter.tem_jj).toBe(false)
-    })
-
-    it("Sábado tem tem_jj=false", () => {
-      const sab = plano.sessoes_treino.find(s => s.dia_da_semana === "Sabado")!
-      expect(sab.tem_jj).toBe(false)
-    })
-
-    it("Sexta não aparece em sessoes_treino (JJ only, sem academia)", () => {
+    it("Sexta não aparece em sessoes_treino (sem academia)", () => {
       const sex = plano.sessoes_treino.find(s => s.dia_da_semana === "Sexta")
       expect(sex).toBeUndefined()
     })
@@ -178,14 +161,6 @@ describe("montarConteudoDoPlano", () => {
         dias_treino: ["Segunda", "Quarta"],
       })
       expect(resultado.sessoes_treino.length).toBe(2)
-    })
-
-    it("dias_jj customizados são respeitados", () => {
-      const resultado = montarConteudoDoPlano({
-        ...ENTRADA_PADRAO,
-        dias_jj: [],
-      })
-      resultado.sessoes_treino.forEach(s => expect(s.tem_jj).toBe(false))
     })
 
     it("Bulk com kcal maior seleciona opções de maior kcal (comparando perfil CEDO)", () => {
