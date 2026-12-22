@@ -32,6 +32,12 @@
 //   e o texto alternativo diz o percentual. Escolha ganhou a variante
 //   "segmentada" (seletor de período). Hero ganhou o encaixe "extra", no pé à
 //   direita (seletor de período no PC).
+// - Fase 6a (Perfil): dois componentes novos, fora da lista do DS —
+//   LinhaNavegacao (ícone, título, apoio e seta; link real com onSelect, como a
+//   Navegacao) e DiasSemana (sete chips, destaque em azul egeu com texto para
+//   leitor de tela; destacados viram botões com onSelect). Medalha ganhou o
+//   glifo "coluna" (coluna clássica, a do desenho do Perfil); Icone ganhou
+//   "seta".
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -43,6 +49,7 @@ export { Cartao, type CartaoProps } from "./Cartao/Cartao"
 export { Colunas, type ColunasProps } from "./Colunas/Colunas"
 export type { DadoColuna } from "./Colunas/colunas-core"
 export { Copos, type CoposProps } from "./Copos/Copos"
+export { DiasSemana, type DiaSemanaChip, type DiasSemanaProps } from "./DiasSemana/DiasSemana"
 export { Etiqueta, type EtiquetaProps } from "./Etiqueta/Etiqueta"
 export { Frontao, type FrontaoProps } from "./Frontao/Frontao"
 export { GraficoLinha, type GraficoLinhaProps } from "./GraficoLinha/GraficoLinha"
@@ -50,6 +57,7 @@ export type { PontoXY } from "./GraficoLinha/grafico-core"
 export { Hero, type HeroProps } from "./Hero/Hero"
 export type { EstadoHero } from "./Hero/HeroArte"
 export { Icone, type IconeNome, type IconeProps } from "./Icone/Icone"
+export { LinhaNavegacao, type LinhaNavegacaoProps } from "./LinhaNavegacao/LinhaNavegacao"
 export { Marcadores, type MarcadoresProps } from "./Marcadores/Marcadores"
 export { Medalha, type MedalhaProps } from "./Medalha/Medalha"
 export { Metrica, type MetricaProps } from "./Metrica/Metrica"

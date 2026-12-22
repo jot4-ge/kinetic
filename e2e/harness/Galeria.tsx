@@ -3,14 +3,24 @@
 
 import { useState, type ReactNode } from "react"
 import {
-  Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, Escolha, Etiqueta,
-  Frontao, GraficoLinha, Hero, Icone, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
+  Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, DiasSemana, Escolha, Etiqueta,
+  Frontao, GraficoLinha, Hero, Icone, LinhaNavegacao, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
   Simbolo, type IconeNome, type ValorSeguiu,
 } from "@/ui"
 
 const ICONES: IconeNome[] = [
   "hoje", "calendario", "gota", "halter", "lista", "check",
-  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar",
+  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar", "seta",
+]
+
+const DIAS = [
+  { id: "dom", letra: "D", nome: "Domingo" },
+  { id: "seg", letra: "S", nome: "Segunda-feira", destacado: true },
+  { id: "ter", letra: "T", nome: "Terça-feira", destacado: true },
+  { id: "qua", letra: "Q", nome: "Quarta-feira" },
+  { id: "qui", letra: "Q", nome: "Quinta-feira", destacado: true },
+  { id: "sex", letra: "S", nome: "Sexta-feira" },
+  { id: "sab", letra: "S", nome: "Sábado" },
 ]
 
 const ESPORTES = [
@@ -254,6 +264,33 @@ export function Galeria() {
             <Medalha glifo="30" rotulo="Um mês" />
             <Medalha glifo="90" rotulo="Três meses" conquistada={false} />
           </div>
+          <div className="galeria__linha">
+            <Medalha glifo="coluna" rotulo="Coluna (Perfil)" tamanho={70} />
+            <Medalha glifo="coluna" rotulo="Coluna, 50px" />
+            <Medalha glifo="coluna" rotulo="Bloqueada" conquistada={false} />
+          </div>
+        </Secao>
+
+        <Secao nome="LinhaNavegacao">
+          <ul className="galeria__lista">
+            <li>
+              <LinhaNavegacao href="#eras" titulo="Eras" apoio="3 planos · desde 2 mar" icone="lista" onSelect={() => {}} />
+            </li>
+            <li>
+              <LinhaNavegacao href="#calendario" titulo="Calendário" apoio="Visão do mês" icone="calendario" onSelect={() => {}} />
+            </li>
+          </ul>
+        </Secao>
+
+        <Secao nome="DiasSemana">
+          <DiasSemana rotulo="Dias de treino" dias={DIAS} rotuloDestaque="dia de treino" />
+          <DiasSemana
+            rotulo="Dias de treino, tocáveis"
+            dias={DIAS}
+            rotuloDestaque="dia de treino"
+            rotuloAcao="editar horário"
+            onSelect={() => {}}
+          />
         </Secao>
 
         <Secao nome="Escolha">

@@ -52,7 +52,7 @@ describe("Hero: encaixe extra", () => {
 })
 
 describe("index", () => {
-  it("reexporta os 22 componentes (19 do DS + Painel e Escolha, fase 4, e GraficoLinha, fase 5)", () => {
-    expect(Object.keys(ui)).toHaveLength(22)
+  it("reexporta os 24 componentes (19 do DS + Painel e Escolha, fase 4, GraficoLinha, fase 5, e LinhaNavegacao e DiasSemana, fase 6a)", () => {
+    expect(Object.keys(ui)).toHaveLength(24)
   })
 })

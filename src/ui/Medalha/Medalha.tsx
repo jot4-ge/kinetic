@@ -3,7 +3,7 @@ import { cx } from "../cx"
 import "./Medalha.css"
 
 export interface MedalhaProps {
-  /** "colunas", "recorde" ou um texto curto. */
+  /** "colunas", "coluna", "recorde" ou um texto curto. */
   glifo?: string
   rotulo: string
   detalhe?: string
@@ -20,6 +20,23 @@ function Glifo({ glifo }: { glifo?: string }) {
         <rect x="30" y="18" width="4" height="22" />
         <rect x="35" y="14" width="4" height="26" />
         <rect x="23" y="41" width="18" height="2" />
+      </g>
+    )
+  }
+  // Coluna clássica (fase 6a, Perfil): ábaco, capitel com volutas, fuste com
+  // caneluras e base em dois degraus — dentro do círculo interno (r = 23).
+  if (glifo === "coluna") {
+    return (
+      <g fill="currentColor" data-glifo="coluna">
+        <rect x="21.5" y="16.5" width="21" height="2.5" rx="0.6" />
+        <rect x="25" y="19" width="14" height="2.6" />
+        <circle cx="24.6" cy="21" r="2.2" />
+        <circle cx="39.4" cy="21" r="2.2" />
+        <rect x="26.6" y="23" width="2.6" height="18" />
+        <rect x="30.7" y="23" width="2.6" height="18" />
+        <rect x="34.8" y="23" width="2.6" height="18" />
+        <rect x="25" y="41" width="14" height="2.2" />
+        <rect x="22" y="43.2" width="20" height="3" rx="0.6" />
       </g>
     )
   }

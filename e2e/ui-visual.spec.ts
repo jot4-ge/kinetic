@@ -15,7 +15,8 @@ for (const tema of TEMAS) {
     await page.waitForSelector("html[data-harness-pronto='sim']")
     await esperarEstavel(page)
 
-    await expect(page.locator("[data-componente]")).toHaveCount(22)
+    // 22 até a fase 5; LinhaNavegacao e DiasSemana entraram na fase 6a.
+    await expect(page.locator("[data-componente]")).toHaveCount(24)
 
     const larguras = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

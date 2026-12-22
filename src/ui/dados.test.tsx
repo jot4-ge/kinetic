@@ -187,6 +187,13 @@ describe("Copos, Marcadores e Medalha", () => {
     const conquistada = html(<Medalha rotulo="Recorde" glifo="recorde" />)
     expect(conquistada).not.toContain("bloqueada")
   })
+
+  it("Medalha 'coluna' desenha a coluna clássica, não as barras nem um texto", () => {
+    const coluna = html(<Medalha rotulo="Atleta" glifo="coluna" />)
+    expect(coluna).toContain('data-glifo="coluna"')
+    expect(coluna).not.toContain("k-medalha__num")
+    expect(html(<Medalha rotulo="Constância" glifo="colunas" />)).not.toContain('data-glifo="coluna"')
+  })
 })
 
 describe("GraficoLinha", () => {
