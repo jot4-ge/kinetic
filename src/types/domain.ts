@@ -324,6 +324,9 @@ export interface RegistroDeAderencia {
   readonly registros_refeicao: readonly RegistroDeRefeicao[]
   readonly agua_consumida_ml: number | null
   readonly treino_realizado: boolean | null
+  // Legado (ADR-0023/0024): nada mais grava (nasce null). Registros antigos
+  // com true aparecem em /dia/:data como "Jiu-jítsu · registro anterior"
+  // (atividades-do-dia-core), além do Calendário e do Histórico.
   readonly jj_realizado: boolean | null
   // Keys = ChecklistItemTemplate.id; render order from Plano.checklist_template
   readonly checklist: Readonly<Record<string, boolean>>
