@@ -1,0 +1,107 @@
+/* ─── Calendário v2 — identidade v2 (fase 6b, ADR-0025) ─────────────────────
+   A grade usa o Anel (src/ui); topo e grade do PC em segundo-nivel.css. O
+   Calendário antigo (calendario.css) fica sem uso, sem ser apagado.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Contagens: cartões abaixo do Hero (celular) e no pé do Hero (PC) */
+.calendario-v2__contagens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+.calendario-v2__contagem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--ui-radius-md);
+  background: var(--bg-elevated);
+}
+.calendario-v2__contagem-valor { font: 500 24px/28px var(--ui-font-data); color: var(--text); }
+.calendario-v2__contagem-valor.is-ouro { color: var(--accent-text); }
+.calendario-v2__contagem-rotulo { font: 13px/18px var(--ui-font-body); color: var(--text-muted); }
+.calendario-v2__contagens.is-hero { display: flex; }
+.calendario-v2__contagens.is-hero .calendario-v2__contagem { flex-direction: column; gap: 2px; min-width: 80px; }
+
+/* Mês */
+.calendario-v2 .calendario-v2__mes { padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-4); }
+.calendario-v2__cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.calendario-v2__titulo-mes { margin: 0; font: 600 20px/26px var(--ui-font-display); letter-spacing: .04em; color: var(--text); text-align: center; }
+.calendario-v2__nav {
+  display: grid;
+  place-items: center;
+  width: var(--ui-touch-target-min);
+  height: var(--ui-touch-target-min);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.calendario-v2__nav:hover { color: var(--accent-text); background: var(--ouro-tint); }
+.calendario-v2__seta-esq { display: grid; transform: scaleX(-1); }
+
+.calendario-v2__grade { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.calendario-v2__col { padding: var(--ui-space-1) 0 var(--ui-space-2); font: 500 11px/14px var(--ui-font-data); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.calendario-v2__col abbr { text-decoration: none; }
+.calendario-v2__col--sem { color: var(--accent-text); width: 13%; }
+.calendario-v2__celula { padding: 2px 0; text-align: center; vertical-align: middle; }
+.calendario-v2__semana { font: 500 11px/14px var(--ui-font-data); color: var(--accent-text); }
+
+.calendario-v2__dia {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--ui-touch-target-min);
+  min-height: var(--ui-touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.calendario-v2__dia.is-futuro { cursor: default; }
+.calendario-v2__dia:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.calendario-v2__anel { display: grid; }
+.calendario-v2__sem-anel {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px dashed var(--border-hairline);
+  border-radius: var(--ui-radius-pill);
+  font: 500 13px/16px var(--ui-font-data);
+  color: var(--text-muted);
+}
+
+/* Como ler */
+.calendario-v2__como { display: grid; gap: var(--ui-space-2); }
+.calendario-v2__legenda-titulo { margin: 0; font: 500 11px/14px var(--ui-font-data); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+.calendario-v2__legenda-corpo { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-4); }
+.calendario-v2__pilares { display: grid; gap: var(--ui-space-1); margin: 0; padding: 0; list-style: none; font: 13px/18px var(--ui-font-body); color: var(--text); }
+.calendario-v2__pilares li { display: flex; align-items: center; gap: var(--ui-space-2); }
+.calendario-v2__traco { width: 14px; height: 4px; border-radius: var(--ui-radius-pill); }
+.calendario-v2__exemplos { display: flex; gap: var(--ui-space-4); margin: 0; padding: 0; list-style: none; }
+.calendario-v2__exemplos li { display: grid; justify-items: center; gap: var(--ui-space-1); font: 12px/16px var(--ui-font-body); color: var(--text-muted); }
+.calendario-v2__nota { margin: 0; font: 13px/19px var(--ui-font-body); color: var(--text-muted); }
+
+/* Cores dos pilares (traço da legenda, ponto e barra do painel) */
+.calendario-v2 .is-refeicoes { background: var(--pilar-refeicoes); }
+.calendario-v2 .is-treino { background: var(--pilar-treino); }
+.calendario-v2 .is-agua { background: var(--pilar-agua); }
+
+/* Painel do dia */
+.calendario-v2__painel-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.calendario-v2__painel-titulo { margin: 0; font: 600 18px/24px var(--ui-font-display); letter-spacing: .04em; color: var(--text); }
+.calendario-v2__painel-vazio { margin: 0; font: 14px/20px var(--ui-font-body); color: var(--text-muted); }
+.calendario-v2__barras { display: grid; gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none; }
+.calendario-v2__barra { display: grid; gap: 6px; }
+.calendario-v2__barra-texto { display: flex; align-items: baseline; gap: var(--ui-space-2); }
+.calendario-v2__ponto { flex: none; width: 8px; height: 8px; border-radius: var(--ui-radius-pill); align-self: center; }
+.calendario-v2__barra-rotulo { flex: 1; min-width: 0; font: 15px/20px var(--ui-font-body); color: var(--text); }
+.calendario-v2__barra-valor { flex: none; font: 12px/16px var(--ui-font-data); color: var(--text-muted); text-align: right; }
+.calendario-v2__trilha { height: 5px; border-radius: var(--ui-radius-pill); background: var(--border-hairline); overflow: hidden; }
+.calendario-v2__preenchimento { height: 100%; border-radius: inherit; }
+
+@media (min-width: 768px) {
+  .calendario-v2 .calendario-v2__mes { padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5); }
+  .calendario-v2__celula { padding: var(--ui-space-1) 0; }
+  .calendario-v2__sem-anel { width: 48px; height: 48px; font-size: 16px; }
+}

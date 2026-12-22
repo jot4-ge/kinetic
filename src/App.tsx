@@ -10,15 +10,16 @@ import { RotaRaiz } from "@/features/onboarding/RotaRaiz"
 import { HojePage } from "@/features/hoje/HojePage"
 import { DiaPage } from "@/features/hoje/DiaPage"
 import { PerfilPage } from "@/features/perfil/PerfilPage"
-import { HistoricoPage } from "@/features/historico/HistoricoPage"
-import { PlanoRegistrosPage } from "@/features/historico/PlanoRegistrosPage"
-import { CalendarioPage } from "@/features/calendario/CalendarioPage"
+import { ErasPage } from "@/features/eras/ErasPage"
+import { RedirecionarHistorico } from "@/features/eras/RedirecionarHistorico"
+import { CalendarioV2Page } from "@/features/calendario/CalendarioV2Page"
 import { SemanaPage } from "@/features/semana/SemanaPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
+import { DiarioPage } from "@/features/diario/DiarioPage"
 
 import { Navegacao } from "@/ui"
 import { CartaoUsuario } from "@/components/CartaoUsuario"
-import { DESTINOS, destinoDaRota, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
+import { DESTINOS, destinoDoEstado, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
 
 function IconeVoltar() {
   return (
@@ -44,25 +45,24 @@ function AcaoHeader() {
 function Shell({ children }: { children: React.ReactNode }) {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const destino = destinoDaRota(pathname, origemDoEstado(state))
+  const destino = destinoDoEstado(pathname, state)
   const ehHoje = pathname === "/hoje"
   const ehV2 =
-    pathname === "/semana" || pathname === "/progresso" || pathname === "/perfil" || pathname.startsWith("/dia/")
+    pathname === "/semana" ||
+    pathname === "/progresso" ||
+    pathname === "/perfil" ||
+    pathname === "/diario" ||
+    pathname === "/eras" ||
+    pathname === "/calendario" ||
+    pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana, o Progresso, o Perfil e /dia/:data (v2) ocupam a largura toda: o
-  // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
-  // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
-  // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a
-  // largura no desktop.
-  const ampla = pathname === "/calendario" || pathname.startsWith("/historico")
-  const classeShell = ehHoje
-    ? "app-shell app-shell--hoje"
-    : ehV2
-      ? "app-shell app-shell--v2"
-      : ampla
-        ? "app-shell app-shell--ampla"
-        : "app-shell"
+  // A Hoje e as telas v2 (Semana, Progresso, Perfil, Diário, Eras, Calendário e
+  // /dia/:data) ocupam a largura toda: o Hero vai de borda a borda e o
+  // cabeçalho antigo sai (o Hero traz wordmark e Perfil ou Voltar). Fica o
+  // cabeçalho antigo só fora delas (o onboarding). Desde a fase 6b nenhuma
+  // rota usa app-shell--ampla (o CSS fica, sem uso).
+  const classeShell = ehHoje ? "app-shell app-shell--hoje" : ehV2 ? "app-shell app-shell--v2" : "app-shell"
 
   const irPara = (id: string) => {
     const alvo = DESTINOS.find((d) => d.id === id)
@@ -111,11 +111,14 @@ function App() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/hoje" element={<HojePage />} />
         <Route path="/semana" element={<SemanaPage />} />
-        <Route path="/calendario" element={<CalendarioPage />} />
+        <Route path="/calendario" element={<CalendarioV2Page />} />
         <Route path="/dia/:data" element={<DiaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
-        <Route path="/historico" element={<HistoricoPage />} />
-        <Route path="/historico/:planoId" element={<PlanoRegistrosPage />} />
+        <Route path="/diario" element={<DiarioPage />} />
+        <Route path="/eras" element={<ErasPage />} />
+        {/* A antiga Histórico (fase 6b, ADR-0025): Eras e o Diário filtrado. */}
+        <Route path="/historico" element={<RedirecionarHistorico />} />
+        <Route path="/historico/:planoId" element={<RedirecionarHistorico />} />
         <Route path="/progresso" element={<ProgressoPage />} />
       </Routes>
     </Shell>

@@ -9,7 +9,8 @@ export interface HeroProps {
   estado?: EstadoHero
   /** Versão baixa, usada ao rolar. */
   compacto?: boolean
-  eyebrow?: string
+  /** Texto, ou um nó (ex.: a trilha "Perfil › Diário" com link, fase 6b). */
+  eyebrow?: ReactNode
   titulo: string
   subtitulo?: string
   /** Substitui o avatar. */

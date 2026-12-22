@@ -51,8 +51,17 @@ describe("Hero: encaixe extra", () => {
   })
 })
 
+describe("Hero: eyebrow como nó (fase 6b)", () => {
+  it("aceita a trilha com link, sem escapar o HTML", () => {
+    const h = html(
+      <Hero titulo="Diário" eyebrow={<nav aria-label="Trilha"><a href="/perfil">Perfil</a> › Diário</nav>} />,
+    )
+    expect(h).toContain('<div class="ui-etiqueta k-hero__eyebrow"><nav aria-label="Trilha"><a href="/perfil">Perfil</a> › Diário</nav></div>')
+  })
+})
+
 describe("index", () => {
-  it("reexporta os 24 componentes (19 do DS + Painel e Escolha, fase 4, GraficoLinha, fase 5, e LinhaNavegacao e DiasSemana, fase 6a)", () => {
-    expect(Object.keys(ui)).toHaveLength(24)
+  it("reexporta os 27 componentes (19 do DS + Painel e Escolha, fase 4, GraficoLinha, fase 5, LinhaNavegacao e DiasSemana, fase 6a, e LinhaDia, Marca e MarcoLinhaDoTempo, fase 6b)", () => {
+    expect(Object.keys(ui)).toHaveLength(27)
   })
 })

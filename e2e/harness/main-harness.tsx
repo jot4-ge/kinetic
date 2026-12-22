@@ -12,6 +12,7 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { MemoryRouter } from "react-router-dom"
+import type { CamadaDePersistencia } from "@/persistencia"
 import "@/styles/theme.css"
 import "@/ui/tokens.css"
 import "@/ui/tipografia.css"
@@ -27,12 +28,16 @@ import "@/styles/atualizacao-pwa.css"
 import "@/styles/shell.css"
 import "@/styles/hoje.css"
 import "@/styles/semana.css"
+import "@/styles/segundo-nivel.css"
+import "@/styles/diario.css"
+import "@/styles/eras.css"
+import "@/styles/calendario-v2.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
 import {
-  montarSemente, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioPlano, type CenarioSemana,
-  type CenarioUso,
+  montarSemente, type CenarioEras, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioPlano,
+  type CenarioSemana, type CenarioUso,
 } from "./semente"
 
 const params = new URLSearchParams(location.search)
@@ -51,9 +56,36 @@ const cenarioObjetivo = (params.get("objetivo") ?? undefined) as CenarioObjetivo
 const cenarioUso = (params.get("uso") ?? undefined) as CenarioUso | undefined
 // ?plano=nenhum — Usuario sem Plano nenhum (fase 6a, Perfil).
 const cenarioPlano = (params.get("plano") ?? undefined) as CenarioPlano | undefined
-const persistencia = criarAdapterMemoria(
-  montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano),
-)
+// ?eras=2[&dias=N] — duas eras, atividades, pesos e JJ antigo (fase 6b:
+// Diário, Eras e Calendário); dias=300 para medir o Diário com jornada longa.
+const cenarioEras = (params.get("eras") ?? undefined) as CenarioEras | undefined
+const diasDaJornada = params.get("dias") ? Number(params.get("dias")) : undefined
+const persistencia = contarConsultas(criarAdapterMemoria(
+  montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada),
+))
+
+// Conta as chamadas a cada método da persistência (fase 6b: o teste de
+// desempenho do Diário confirma que não há uma consulta por dia). Só leitura
+// do harness: window.__consultas = { "registros.listarPorPeriodo": 2, … }.
+function contarConsultas(camada: CamadaDePersistencia): CamadaDePersistencia {
+  const contagem: Record<string, number> = {}
+  ;(window as unknown as { __consultas: Record<string, number> }).__consultas = contagem
+  const envolver = <T extends object>(nome: string, repo: T): T =>
+    new Proxy(repo, {
+      get(alvo, chave, receptor) {
+        const valor = Reflect.get(alvo, chave, receptor)
+        if (typeof valor !== "function") return valor
+        return (...args: unknown[]) => {
+          const id = `${nome}.${String(chave)}`
+          contagem[id] = (contagem[id] ?? 0) + 1
+          return valor.apply(alvo, args)
+        }
+      },
+    })
+  return Object.fromEntries(
+    Object.entries(camada).map(([nome, repo]) => [nome, typeof repo === "object" && repo !== null ? envolver(nome, repo) : repo]),
+  ) as unknown as CamadaDePersistencia
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

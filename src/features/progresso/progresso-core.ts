@@ -14,11 +14,11 @@
 // - Constância = sempre os últimos 28 dias, independente do seletor.
 
 import type { ISODate, Plano, RegistroDeAderencia, RegistroDePeso } from "@/types"
-import { diaDaSemanaDeISO } from "@/utils/data"
 import { somarDias } from "@/features/calendario/calendario-core"
 import { proporcaoRefeicoesSeguidas, refeicoesPlanejadasEm } from "@/features/calendario/aderencia-core"
 import { planoDoDia } from "@/features/semana/semana-core"
 import { diasEntre } from "@/features/perfil/perfil-core"
+import { anelDoDia, temTreinoPlanejado, type AnelDoDia } from "@/features/calendario/anel-do-dia-core"
 import { MES_CURTO, consumoDoDia } from "@/features/hoje/painel-core"
 
 // ─── Período ────────────────────────────────────────────────────────────────
@@ -239,12 +239,6 @@ export function resumirTreinos(intervalo: Intervalo, ctx: ContextoDias): ResumoT
   return { planejados, feitos }
 }
 
-function temTreinoPlanejado(data: ISODate, registro: RegistroDeAderencia | null, planos: readonly Plano[]): boolean {
-  const plano = planoDoDia(data, registro, planos)
-  const dia = diaDaSemanaDeISO(data)
-  return !!plano?.sessoes_treino.some((s) => s.dia_da_semana === dia)
-}
-
 export interface ResumoKcal {
   /** Média das kcal dos dias com ao menos uma refeição seguida; null sem dias. */
   readonly media: number | null
@@ -275,34 +269,15 @@ export function resumirKcal(intervalo: Intervalo, ctx: ContextoDias): ResumoKcal
 
 export const DIAS_CONSTANCIA = 28
 
-export interface DiaConstancia {
-  readonly data: ISODate
-  readonly hoje: boolean
-  readonly temPlano: boolean
-  readonly temRegistro: boolean
-  /** Fração de refeições seguidas; null = sem Plano ou sem refeição prevista. */
-  readonly refeicoes: number | null
-  /** true = feito; false = previsto e não feito; null = descanso ou sem Plano. */
-  readonly treino: boolean | null
-  /** Fração da meta de água; null = sem Plano ou meta zero. */
-  readonly agua: number | null
-}
+// O anel de cada dia (anel-do-dia-core, compartilhado com o Diário e o
+// Calendário v2).
+export type DiaConstancia = AnelDoDia
 
 export function diasDeConstancia(ctx: ContextoDias, n = DIAS_CONSTANCIA): DiaConstancia[] {
   const porData = new Map(ctx.registros.map((r) => [r.data, r]))
   return Array.from({ length: n }, (_, i) => {
     const data = somarDias(ctx.hoje, i - (n - 1))
-    const registro = porData.get(data) ?? null
-    const plano = planoDoDia(data, registro, ctx.planos)
-    if (!plano) {
-      return { data, hoje: data === ctx.hoje, temPlano: false, temRegistro: !!registro, refeicoes: null, treino: null, agua: null }
-    }
-    const previstas = refeicoesPlanejadasEm(plano, data).length
-    const refeicoes = previstas === 0 ? null : registro ? proporcaoRefeicoesSeguidas(registro, plano) : 0
-    const treino = temTreinoPlanejado(data, registro, ctx.planos) ? registro?.treino_realizado === true : null
-    const meta = plano.meta_agua_diaria_ml
-    const agua = meta > 0 ? Math.min(1, (registro?.agua_consumida_ml ?? 0) / meta) : null
-    return { data, hoje: data === ctx.hoje, temPlano: true, temRegistro: !!registro, refeicoes, treino, agua }
+    return anelDoDia(data, porData.get(data) ?? null, ctx.planos, ctx.hoje)
   })
 }
 

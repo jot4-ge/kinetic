@@ -201,3 +201,42 @@ export function resumirRegistro(
     aguaConsumidaMl: registro.agua_consumida_ml ?? 0,
   }
 }
+
+// ─── Eras na identidade v2 (fase 6b, ADR-0025) ──────────────────────────────
+// O `fim` de um Plano arquivado é o dia em que o seguinte começou (o Plano
+// novo vence nesse dia: planoVigenteEm). A tela exibe como fim da era a
+// VÉSPERA da era seguinte, sem mudar o dado; nunca antes do próprio início
+// (um Plano arquivado no mesmo dia em que começou tem um dia só).
+
+export function fimExibidoDaEra(plano: Plano, planos: readonly Plano[]): ISODate | null {
+  if (plano.vigencia.status !== "arquivado") return null
+  const { inicio, fim } = plano.vigencia
+  const seguinteComecaNoFim = planos.some((p) => p.id !== plano.id && p.vigencia.inicio === fim)
+  if (!seguinteComecaNoFim) return fim
+  const vespera = diaAnterior(fim)
+  return vespera < inicio ? inicio : vespera
+}
+
+/** Dias de vigência exibidos, contando o primeiro e o último (ativo: até hoje). */
+export function diasDaEra(plano: Plano, planos: readonly Plano[], hoje: ISODate): number {
+  const ate = fimExibidoDaEra(plano, planos) ?? hoje
+  return Math.max(diasCorridos(plano.vigencia.inicio, ate) + 1, 0)
+}
+
+// Aritmética de data local, por string (sem fuso): o mesmo cuidado das
+// formatações acima.
+function paraUTC(iso: ISODate): number {
+  const [a, m, d] = iso.split("-").map(Number)
+  return Date.UTC(a, m - 1, d)
+}
+
+function diasCorridos(de: ISODate, ate: ISODate): number {
+  return Math.round((paraUTC(ate) - paraUTC(de)) / 86_400_000)
+}
+
+function diaAnterior(iso: ISODate): ISODate {
+  const d = new Date(paraUTC(iso) - 86_400_000)
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0")
+  const dd = String(d.getUTCDate()).padStart(2, "0")
+  return `${d.getUTCFullYear()}-${mm}-${dd}` as ISODate
+}

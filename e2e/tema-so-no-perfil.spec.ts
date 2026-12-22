@@ -28,9 +28,10 @@ test("o controle de tema existe em /perfil e alterna a preferência", async ({ p
 
 const OUTRAS: { rota: string; seletor: string }[] = [
   { rota: "/hoje", seletor: ".hoje-tela" },
-  { rota: "/calendario", seletor: "main, .app-shell" },
+  { rota: "/calendario", seletor: ".calendario-v2" },
   { rota: "/progresso", seletor: ".progresso-tela" },
-  { rota: "/historico", seletor: "main, .app-shell" },
+  { rota: "/eras", seletor: ".eras" },
+  { rota: "/diario", seletor: ".diario" },
 ]
 
 for (const { rota, seletor } of OUTRAS) {

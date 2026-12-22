@@ -45,6 +45,7 @@ test("com Plano: identidade, Plano atual, Rotina, Aparência, Eras, Calendário 
   await expect(page.getByRole("radio", { name: "Sistema" })).toBeChecked()
   await expect(page.getByRole("link", { name: /^Eras/ })).toContainText("3 planos · desde 2 mar")
   await expect(page.getByRole("link", { name: /^Calendário/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: /^Diário/ })).toContainText("Dia a dia, com atividades e peso")
   await expect(page.getByText("Seus dados ficam só neste aparelho.")).toBeVisible()
   await expect(page.getByText(/^Kinetic \d+\.\d+\.\d+/)).toBeVisible()
 
@@ -142,22 +143,39 @@ test("'Gerar novo plano' leva ao onboarding", async ({ page }) => {
   await expect(page.getByRole("link", { name: /^Eras/ })).toHaveCount(0)
 })
 
-test("Eras: abre o Histórico, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
+// Fase 6b: Eras e Diário são telas v2; no celular o Voltar está no Hero, no
+// PC a trilha leva ao Perfil.
+async function voltarAoPerfil(page: Page) {
+  const voltar = page.getByRole("link", { name: "Voltar para o Perfil" })
+  if (await voltar.isVisible()) await voltar.click()
+  else await page.getByRole("navigation", { name: "Trilha" }).getByRole("link", { name: "Perfil" }).click()
+}
+
+test("Eras: abre as Eras, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
   await abrir(page)
   await page.getByRole("link", { name: /^Eras/ }).click()
-  await expect(page.locator(".historico__frontao")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Eras", level: 1 })).toBeVisible()
   await expect(nav(page).getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
-  await page.getByRole("button", { name: "Voltar para o Perfil" }).click()
+  await voltarAoPerfil(page)
+  await expect(page.locator(".perfil-tela")).toBeVisible()
+})
+
+test("Diário: abre o Diário, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
+  await abrir(page)
+  await page.getByRole("link", { name: /^Diário/ }).click()
+  await expect(page.getByRole("heading", { name: "Diário", level: 1 })).toBeVisible()
+  await expect(nav(page).getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
+  await voltarAoPerfil(page)
   await expect(page.locator(".perfil-tela")).toBeVisible()
 })
 
 test("Calendário: abre o mês, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
   await abrir(page)
   await page.getByRole("link", { name: /^Calendário/ }).click()
-  await expect(page.locator(".calendario__moldura")).toBeVisible()
+  await expect(page.locator(".calendario-v2__grade")).toBeVisible()
   await expect(nav(page).getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
   await expect(nav(page).getByRole("link", { name: "Semana" })).not.toHaveAttribute("aria-current")
-  await page.getByRole("button", { name: "Voltar para o Perfil" }).click()
+  await voltarAoPerfil(page)
   await expect(page.locator(".perfil-tela")).toBeVisible()
 })
 

@@ -10,6 +10,10 @@ import { Escolha } from "./Escolha/Escolha"
 import { Painel } from "./Painel/Painel"
 import { LinhaNavegacao } from "./LinhaNavegacao/LinhaNavegacao"
 import { DiasSemana } from "./DiasSemana/DiasSemana"
+import { LinhaDia } from "./LinhaDia/LinhaDia"
+import { Marca } from "./Marca/Marca"
+import { MarcoLinhaDoTempo } from "./MarcoLinhaDoTempo/MarcoLinhaDoTempo"
+import { Icone } from "./Icone/Icone"
 
 describe("Seguiu", () => {
   it("sem valor, nenhuma posição pressionada", () => {
@@ -157,5 +161,65 @@ describe("DiasSemana (fase 6a)", () => {
     )
     expect(saida.match(/<button/g)).toHaveLength(1)
     expect(saida).toContain('aria-label="Segunda-feira, dia de treino: editar horário"')
+  })
+})
+
+// ─── Fase 6b ──────────────────────────────────────────────────────────────────
+
+describe("LinhaDia", () => {
+  const base = { anel: <svg />, rotuloAnel: "Dia 9: refeições 5 de 5, treino feito, água 80%", titulo: "Ter 9 dez" }
+
+  it("com href é um link de linha inteira; o anel tem nome próprio (role img)", () => {
+    const h = html(<LinhaDia {...base} href="/dia/2026-12-09" valor="96%" valorDestaque detalhe="Refeições 5 de 5 · Descanso" data="2026-12-09" />)
+    expect(h.startsWith('<a href="/dia/2026-12-09" class="k-linha-dia is-link" data-data="2026-12-09">')).toBe(true)
+    expect(h).toContain('<span class="k-linha-dia__anel" role="img" aria-label="Dia 9: refeições 5 de 5, treino feito, água 80%"><span class="k-linha-dia__anel-desenho" aria-hidden="true"><svg></svg></span></span>')
+    expect(h).toContain('<span class="k-linha-dia__valor is-destaque">96%</span>')
+    expect(h).toContain('<span class="k-linha-dia__detalhe">Refeições 5 de 5 · Descanso</span>')
+  })
+
+  it("sem href não é link; sem valor, etiqueta, detalhe ou marcas, nada vazio", () => {
+    const h = html(<LinhaDia {...base} />)
+    expect(h.startsWith('<div class="k-linha-dia">')).toBe(true)
+    expect(h).not.toContain("<a")
+    for (const c of ["__valor", "__etiqueta", "__detalhe", "__marcas"]) expect(h).not.toContain(`k-linha-dia${c}`)
+  })
+
+  it("etiqueta e marcas aparecem nos seus encaixes", () => {
+    const h = html(<LinhaDia {...base} etiqueta={<b>HOJE</b>} marcas={<i>chip</i>} />)
+    expect(h).toContain('<span class="k-linha-dia__etiqueta"><b>HOJE</b></span>')
+    expect(h).toContain('<span class="k-linha-dia__marcas"><i>chip</i></span>')
+  })
+})
+
+describe("Marca", () => {
+  it("chip de informação (não é botão), neutra por padrão, com ícone opcional", () => {
+    const h = html(<Marca icone="peso">78,4 kg</Marca>)
+    expect(h.startsWith('<span class="k-marca k-marca--neutra">')).toBe(true)
+    expect(h).toContain("<span>78,4 kg</span>")
+    expect(h).toContain("<svg")
+    expect(h).not.toContain("<button")
+  })
+
+  it("ouro e tracejada", () => {
+    expect(html(<Marca tom="ouro">Jiu-jítsu · 20:00 · 60 min</Marca>)).toContain('class="k-marca k-marca--ouro"')
+    const tracejada = html(<Marca tracejada>Jiu-jítsu · registro anterior</Marca>)
+    expect(tracejada).toContain('class="k-marca k-marca--neutra k-marca--tracejada"')
+    expect(tracejada).not.toContain("<svg")
+  })
+})
+
+describe("MarcoLinhaDoTempo", () => {
+  it("é um <li> com o trilho decorativo; o atual se distingue por classe", () => {
+    const h = html(<ol><MarcoLinhaDoTempo atual>Era 2</MarcoLinhaDoTempo><MarcoLinhaDoTempo>Era 1</MarcoLinhaDoTempo></ol>)
+    expect(h).toContain('<li class="k-marco is-atual"><span class="k-marco__trilho" aria-hidden="true"><span class="k-marco__ponto"></span></span><div class="k-marco__conteudo">Era 2</div></li>')
+    expect(h).toContain('<li class="k-marco"><span class="k-marco__trilho"')
+  })
+})
+
+describe("Icone 'peso' (fase 6b)", () => {
+  it("desenha o peso, decorativo", () => {
+    const h = html(<Icone nome="peso" />)
+    expect(h).toContain('aria-hidden="true"')
+    expect(h).toContain('d="M7.5 8.5h9l2 11h-13z"')
   })
 })

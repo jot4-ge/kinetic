@@ -58,7 +58,7 @@ export function DiaTela({
           titulo={TITULO_DO_ESTADO[estado]}
           subtitulo={subtituloDoDia(treino, refeicoes.length)}
           acao={
-            <Link to={voltar.para} className="hoje-tela__avatar" aria-label={voltar.rotulo}>
+            <Link to={voltar.para} state={voltar.state} className="hoje-tela__avatar" aria-label={voltar.rotulo}>
               <Icone nome="voltar" tamanho={22} />
             </Link>
           }

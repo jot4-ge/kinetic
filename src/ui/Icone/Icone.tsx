@@ -32,6 +32,8 @@ const ICONES = {
   fechar: <path d="M6 6l12 12M18 6L6 18" />,
   voltar: <path d="M15 5l-7 7 7 7" />,
   seta: <path d="M9 5l7 7-7 7" />,
+  // Peso (fase 6b): um peso de academia — alça e corpo trapezoidal.
+  peso: <><path d="M9.5 8.5a2.5 2.5 0 1 1 5 0" /><path d="M7.5 8.5h9l2 11h-13z" /></>,
 } satisfies Record<string, ReactNode>
 
 export type IconeNome = keyof typeof ICONES

@@ -219,3 +219,42 @@ Pendência: verificar se o zero é o esperado para a fixture (sem dias
 completos até hoje) ou um defeito da contagem, e decidir se o cartão deve
 continuar mostrando a sequência quando ela é zero. O cartão também ainda usa
 o ícone de perfil, não as iniciais do `AvatarPerfil`.
+
+---
+
+## Ícone próprio para o Diário
+
+Fase 6b: a linha do Diário no Perfil usa o ícone `check`, porque o DS não tem
+o ícone de documento/livro do desenho (Perfil-pc3). Pendência: desenhar um
+ícone próprio para o Diário (documento ou livro) no `Icone`, com entrada na
+galeria, e trocá-lo no Perfil.
+
+---
+
+## "Eras do plano" no atalho do Diário (PC)
+
+Fase 6b: o cartão de atalhos da coluna lateral do Diário no PC diz "Eras"; o
+desenho (Diario-pc3) diz **"Eras do plano"**. Trocar o texto, se quisermos.
+
+---
+
+## Remover o que a fase 6b deixou sem uso
+
+Desde a fase 6b (ADR-0025), /historico redireciona para /eras e
+/historico/:planoId para o Diário filtrado pela era, e /calendario é o
+Calendário v2. Ficaram sem uso, sem ser apagados: `HistoricoPage`,
+`PlanoRegistrosPage` e `historico.css`; `CalendarioPage`, `Calendario.tsx` e
+`calendario.css`; `IndicadorAderencia` (e `indicador-aderencia.css`); o CSS
+`app-shell--ampla`. Na prática também `AcaoHeader`/`BotaoIcone` (o cabeçalho
+antigo só aparece no onboarding, sem Voltar) e `EstadoVazio`. Pendência:
+apagá-los num PR separado, com aprovação.
+
+---
+
+## Grupos do treino no painel do Calendário
+
+Fase 6b: no Diário, o treino mostra até dois grupos musculares e "+N" (a lista
+completa vai para o leitor de tela). O painel do dia do Calendário v2 ainda
+mostra todos ("Treino · Quadríceps, isquiotibiais, panturrilha, abdômen e
+costas"), o que pode quebrar em duas linhas no celular. Avaliar o mesmo corte
+ali.

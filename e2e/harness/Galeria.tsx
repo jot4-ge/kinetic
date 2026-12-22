@@ -4,13 +4,13 @@
 import { useState, type ReactNode } from "react"
 import {
   Anel, Arco, BarraProgresso, Botao, Campo, Cartao, Colunas, Copos, DiasSemana, Escolha, Etiqueta,
-  Frontao, GraficoLinha, Hero, Icone, LinhaNavegacao, Marcadores, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
+  Frontao, GraficoLinha, Hero, Icone, LinhaDia, LinhaNavegacao, Marca, Marcadores, MarcoLinhaDoTempo, Medalha, Metrica, Navegacao, Numero, Painel, Seguiu,
   Simbolo, type IconeNome, type ValorSeguiu,
 } from "@/ui"
 
 const ICONES: IconeNome[] = [
   "hoje", "calendario", "gota", "halter", "lista", "check",
-  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar", "seta",
+  "progresso", "perfil", "lua", "livre", "adicionar", "fechar", "voltar", "seta", "peso",
 ]
 
 const DIAS = [
@@ -291,6 +291,78 @@ export function Galeria() {
             rotuloAcao="editar horário"
             onSelect={() => {}}
           />
+        </Secao>
+
+        <Secao nome="LinhaDia">
+          <ul className="galeria__lista galeria__lista--larga">
+            <li>
+              <LinhaDia
+                href="#hoje"
+                onSelect={() => {}}
+                anel={<Anel numero={11} refeicoes={0.6} treino={false} agua={0.5} hoje />}
+                rotuloAnel="Dia 11, hoje: refeições 3 de 5, treino pendente, água 50%"
+                titulo="Sex 11 dez"
+                etiqueta={<Etiqueta tom="ouro">Hoje</Etiqueta>}
+                valor="em andamento"
+                valorDestaque
+                detalhe="Refeições 3 de 5 · Treino · Peito às 18:30"
+                marcas={<Marca tom="ouro" icone="livre">Jiu-jítsu · 20:00 · 90 min</Marca>}
+              />
+            </li>
+            <li>
+              <LinhaDia
+                href="#dia-9"
+                onSelect={() => {}}
+                anel={<Anel numero={9} refeicoes={1} treino agua={0.8} />}
+                rotuloAnel="Dia 9: refeições 5 de 5, treino feito, água 80%"
+                titulo="Qua 9 dez"
+                valor="100%"
+                valorDestaque
+                detalhe="Refeições 5 de 5 · Treino · Peito feito"
+                marcas={<Marca icone="peso">78,4 kg</Marca>}
+              />
+            </li>
+            <li>
+              <LinhaDia
+                href="#dia-13"
+                onSelect={() => {}}
+                anel={<Anel numero={13} refeicoes={0.8} treino agua={0.6} />}
+                rotuloAnel="Dia 13: refeições 4 de 5, treino feito, água 60%"
+                titulo="Ter 13 out"
+                valor="80%"
+                valorDestaque
+                detalhe="Refeições 4 de 5 · Treino feito"
+                marcas={<Marca tracejada>Jiu-jítsu · registro anterior</Marca>}
+              />
+            </li>
+            <li>
+              <LinhaDia
+                anel={<Anel numero={20} refeicoes={0} agua={0} />}
+                rotuloAnel="De 14 a 20 de outubro: sem registros"
+                titulo="14–20 out"
+                detalhe="sem registros, 7 dias"
+              />
+            </li>
+          </ul>
+        </Secao>
+
+        <Secao nome="Marca">
+          <div className="galeria__linha">
+            <Marca tom="ouro" icone="livre">Jiu-jítsu · 20:00 · 60 min</Marca>
+            <Marca icone="peso">79,6 kg</Marca>
+            <Marca tracejada>Jiu-jítsu · registro anterior</Marca>
+          </div>
+        </Secao>
+
+        <Secao nome="MarcoLinhaDoTempo">
+          <ol className="galeria__marcos">
+            <MarcoLinhaDoTempo atual>
+              <Cartao variante="destaque" titulo="Era 2 · Cutting">desde 3 nov · 39 dias</Cartao>
+            </MarcoLinhaDoTempo>
+            <MarcoLinhaDoTempo>
+              <Cartao titulo="Era 1 · Bulk">6 jul – 2 nov · 120 dias</Cartao>
+            </MarcoLinhaDoTempo>
+          </ol>
         </Secao>
 
         <Secao nome="Escolha">
