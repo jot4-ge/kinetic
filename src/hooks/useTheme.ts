@@ -1,5 +1,7 @@
 // Preferência de tema — dark/light seguindo prefers-color-scheme por padrão,
 // com override manual persistido (brand §9; tokens em src/styles/theme.css).
+// A regra (ler a preferência, decidir data-theme e theme-color) vive em
+// tema-core.ts, compartilhada com o script de abertura.
 //
 // Como o CSS resolve cada valor:
 //   'sistema' → sem atributo data-theme → prefers-color-scheme decide
@@ -12,19 +14,16 @@
 // valor estático de manifest.theme_color (que só vale para a splash nativa).
 
 import { useCallback, useEffect, useState } from "react"
+import { CHAVE_TEMA, aplicarTema, corDaBarra, lerPreferencia, type PreferenciaTema } from "./tema-core"
 
-export type PreferenciaTema = "sistema" | "light" | "dark"
+export type { PreferenciaTema } from "./tema-core"
 
-const STORAGE_KEY = "kinetic-tema"
-
-// Espelham --bg de theme.css (light "Pedra" / dark "Negro") — só para o
-// meta theme-color; a fonte da verdade visual continua sendo o CSS.
-const BG_CLARO = "#F1F3F3"
-const BG_ESCURO = "#07090C"
-
-function lerPreferencia(): PreferenciaTema {
-  const salvo = localStorage.getItem(STORAGE_KEY)
-  return salvo === "light" || salvo === "dark" ? salvo : "sistema"
+function lerPreferenciaSalva(): PreferenciaTema {
+  try {
+    return lerPreferencia(localStorage.getItem(CHAVE_TEMA))
+  } catch {
+    return "sistema"
+  }
 }
 
 function prefereSistemaEscuro(): boolean {
@@ -32,22 +31,15 @@ function prefereSistemaEscuro(): boolean {
 }
 
 function aplicarThemeColor(pref: PreferenciaTema): void {
-  const cor = pref === "light" ? BG_CLARO : pref === "dark" ? BG_ESCURO : prefereSistemaEscuro() ? BG_ESCURO : BG_CLARO
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", cor)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", corDaBarra(pref, prefereSistemaEscuro()))
 }
 
 function aplicar(pref: PreferenciaTema): void {
-  const raiz = document.documentElement
-  if (pref === "sistema") {
-    raiz.removeAttribute("data-theme")
-  } else {
-    raiz.setAttribute("data-theme", pref)
-  }
-  aplicarThemeColor(pref)
+  aplicarTema(document, pref, corDaBarra(pref, prefereSistemaEscuro()))
 }
 
 export function useTheme() {
-  const [preferencia, setPreferenciaState] = useState<PreferenciaTema>(lerPreferencia)
+  const [preferencia, setPreferenciaState] = useState<PreferenciaTema>(lerPreferenciaSalva)
 
   // Reaplica quando a preferência muda (e no mount, cobrindo o valor inicial).
   useEffect(() => {
@@ -67,9 +59,9 @@ export function useTheme() {
 
   const setPreferencia = useCallback((pref: PreferenciaTema) => {
     if (pref === "sistema") {
-      localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(CHAVE_TEMA)
     } else {
-      localStorage.setItem(STORAGE_KEY, pref)
+      localStorage.setItem(CHAVE_TEMA, pref)
     }
     setPreferenciaState(pref)
   }, [])
