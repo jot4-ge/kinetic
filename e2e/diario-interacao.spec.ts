@@ -137,6 +137,19 @@ test("era desconhecida vale o Diário inteiro", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Ver tudo" })).toHaveCount(0)
 })
 
+test("'Ver mês' abre o Calendário; o Voltar devolve ao Diário", async ({ page }) => {
+  await abrir(page, "/perfil")
+  await page.getByRole("link", { name: /^Diário/ }).click()
+  await page.getByRole("link", { name: /Ver mês de dezembro 2026 no calendário/ }).click()
+  await expect(nav(page).locator("[aria-current='page']")).toHaveText("Perfil")
+  // O Calendário abre no mês da seção.
+  await expect(page.getByRole("heading", { name: "Dezembro 2026" })).toBeVisible()
+  const voltar = page.getByRole("link", { name: "Voltar para o Diário" })
+  if (await voltar.isVisible()) await voltar.click()
+  else await page.getByRole("navigation", { name: "Trilha" }).getByRole("link", { name: "Diário" }).click()
+  await expect(page.getByRole("heading", { name: "Diário", level: 1 })).toBeVisible()
+})
+
 test("acessibilidade: alvos de 44px nas linhas e no 'Ver mês'", async ({ page }) => {
   await abrir(page)
   for (const alvo of [linha(page, "2026-12-10"), page.locator(".diario__ver-mes").first(), page.locator(".diario__carregar")]) {

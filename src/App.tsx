@@ -12,7 +12,7 @@ import { DiaPage } from "@/features/hoje/DiaPage"
 import { PerfilPage } from "@/features/perfil/PerfilPage"
 import { ErasPage } from "@/features/eras/ErasPage"
 import { RedirecionarHistorico } from "@/features/eras/RedirecionarHistorico"
-import { CalendarioPage } from "@/features/calendario/CalendarioPage"
+import { CalendarioV2Page } from "@/features/calendario/CalendarioV2Page"
 import { SemanaPage } from "@/features/semana/SemanaPage"
 import { ProgressoPage } from "@/features/progresso/ProgressoPage"
 import { DiarioPage } from "@/features/diario/DiarioPage"
@@ -53,22 +53,16 @@ function Shell({ children }: { children: React.ReactNode }) {
     pathname === "/perfil" ||
     pathname === "/diario" ||
     pathname === "/eras" ||
+    pathname === "/calendario" ||
     pathname.startsWith("/dia/")
   const semCabecalhoAntigo = ehHoje || ehV2
 
-  // A Hoje, a Semana, o Progresso, o Perfil, o Diário, as Eras e /dia/:data (v2) ocupam a largura toda: o
-  // Hero vai de borda a borda e o cabeçalho antigo sai (o Hero traz wordmark e
-  // Perfil ou Voltar). As demais telas seguem como estavam: cabeçalho antigo,
-  // coluna estreita ou ampla (main + aside): /calendario e /historico abrem a
-  // largura no desktop.
-  const ampla = pathname === "/calendario" || pathname.startsWith("/historico")
-  const classeShell = ehHoje
-    ? "app-shell app-shell--hoje"
-    : ehV2
-      ? "app-shell app-shell--v2"
-      : ampla
-        ? "app-shell app-shell--ampla"
-        : "app-shell"
+  // A Hoje e as telas v2 (Semana, Progresso, Perfil, Diário, Eras, Calendário e
+  // /dia/:data) ocupam a largura toda: o Hero vai de borda a borda e o
+  // cabeçalho antigo sai (o Hero traz wordmark e Perfil ou Voltar). Fica o
+  // cabeçalho antigo só fora delas (o onboarding). Desde a fase 6b nenhuma
+  // rota usa app-shell--ampla (o CSS fica, sem uso).
+  const classeShell = ehHoje ? "app-shell app-shell--hoje" : ehV2 ? "app-shell app-shell--v2" : "app-shell"
 
   const irPara = (id: string) => {
     const alvo = DESTINOS.find((d) => d.id === id)
@@ -117,7 +111,7 @@ function App() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/hoje" element={<HojePage />} />
         <Route path="/semana" element={<SemanaPage />} />
-        <Route path="/calendario" element={<CalendarioPage />} />
+        <Route path="/calendario" element={<CalendarioV2Page />} />
         <Route path="/dia/:data" element={<DiaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
         <Route path="/diario" element={<DiarioPage />} />

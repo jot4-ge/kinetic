@@ -172,10 +172,10 @@ test("Diário: abre o Diário, a barra acende Perfil e Voltar leva ao Perfil", a
 test("Calendário: abre o mês, a barra acende Perfil e Voltar leva ao Perfil", async ({ page }) => {
   await abrir(page)
   await page.getByRole("link", { name: /^Calendário/ }).click()
-  await expect(page.locator(".calendario__moldura")).toBeVisible()
+  await expect(page.locator(".calendario-v2__grade")).toBeVisible()
   await expect(nav(page).getByRole("link", { name: "Perfil" })).toHaveAttribute("aria-current", "page")
   await expect(nav(page).getByRole("link", { name: "Semana" })).not.toHaveAttribute("aria-current")
-  await page.getByRole("button", { name: "Voltar para o Perfil" }).click()
+  await voltarAoPerfil(page)
   await expect(page.locator(".perfil-tela")).toBeVisible()
 })
 

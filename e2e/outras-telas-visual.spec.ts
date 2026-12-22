@@ -5,7 +5,9 @@
 // /calendario ("Ver mês"); o dia passado já é a tela v2 (DiaTela).
 // Fase 5: o Progresso saiu daqui para spec própria (progresso-visual).
 // Fase 6a: o Perfil também (perfil-visual).
-// Fase 6b: o Histórico saiu de uso (/historico redireciona para as Eras, com
+// Fase 6b: o Calendário virou v2 (a captura "semana" segue aqui, para o antes
+// e depois; as do Calendário v2 com a jornada de duas eras estão em
+// calendario-visual). O Histórico saiu de uso (/historico redireciona para as Eras, com
 // spec própria: eras-visual; a era vira o Diário filtrado: diario-visual).
 // Os nomes "semana" e "dia-passado" são mantidos para comparar com a rodada
 // "antes" da fase 4, quando /calendario era o destino Semana.
@@ -23,7 +25,7 @@ declare const process: { env: Record<string, string | undefined> }
 const FASE = process.env.CAPTURA_FASE ?? "depois"
 
 const TELAS = [
-  { nome: "semana", rota: "/calendario", pronto: ".calendario__moldura" }, // calendário mensal
+  { nome: "semana", rota: "/calendario", pronto: ".calendario-v2__grade" }, // calendário mensal (v2 desde a fase 6b)
   { nome: "dia-passado", rota: "/dia/2026-07-20", pronto: ".dia-tela" },
 ] as const
 

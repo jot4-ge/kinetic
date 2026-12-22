@@ -82,18 +82,28 @@ test("Constância: o dia abre em /dia/:data e o Voltar leva ao Progresso", async
   await expect(tituloProgresso(page)).toBeVisible()
 })
 
-test("Abrir calendário: o mês e o dia aberto nele voltam ao Progresso", async ({ page }) => {
+// Fase 6b (ADR-0025): o Calendário é v2 — no celular o Voltar fica no Hero;
+// no PC, a trilha ("Progresso › Calendário") leva de volta. O dia aberto pelo
+// Calendário volta ao Calendário (no mesmo mês), e o Calendário ao Progresso.
+async function voltarDoCalendario(page: Page) {
+  const voltar = page.getByRole("link", { name: "Voltar para o Progresso" })
+  if (await voltar.isVisible()) await voltar.click()
+  else await page.getByRole("navigation", { name: "Trilha" }).getByRole("link", { name: "Progresso" }).click()
+}
+
+test("Abrir calendário: o dia aberto nele volta ao Calendário, e o Calendário ao Progresso", async ({ page }) => {
   await abrir(page, "pesos=longa")
   await page.getByRole("link", { name: "Abrir calendário" }).click()
-  await page.waitForSelector(".calendario__moldura")
-  await expect(page.getByRole("button", { name: "Voltar para o Progresso" })).toBeVisible()
+  await page.waitForSelector(".calendario-v2__grade")
+  await expect(page.getByRole("navigation", { name: "Principal" }).locator("[aria-current='page']")).toHaveText("Progresso")
 
   await page.getByRole("button", { name: /^27 de julho de 2026/ }).click()
   await expect(page.locator(".dia-tela")).toBeVisible()
-  await page.getByRole("link", { name: "Voltar para o Progresso" }).click()
-  await expect(tituloProgresso(page)).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Principal" }).locator("[aria-current='page']")).toHaveText("Progresso")
+  await page.getByRole("link", { name: "Voltar para o Calendário" }).click()
+  await expect(page.locator(".calendario-v2__grade")).toBeVisible()
+  await expect(page.getByRole("heading", { name: /Julho 2026/ })).toBeVisible()
 
-  await page.getByRole("link", { name: "Abrir calendário" }).click()
-  await page.getByRole("button", { name: "Voltar para o Progresso" }).click()
+  await voltarDoCalendario(page)
   await expect(tituloProgresso(page)).toBeVisible()
 })
