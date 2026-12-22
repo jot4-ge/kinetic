@@ -3,6 +3,7 @@ import { defineConfig as defineTestConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'node:path'
+import { readFileSync } from 'node:fs'
 import { scriptTemaInicial } from './src/hooks/tema-core'
 
 // Aplica o tema salvo (Claro/Escuro/Sistema) antes da primeira pintura: um
@@ -10,6 +11,10 @@ import { scriptTemaInicial } from './src/hooks/tema-core'
 // "theme-color">. Sem ele, o tema salvo só valia depois de montar o hook
 // useTheme, que só existe no Perfil. O texto vem de tema-core (a mesma regra
 // do hook) e vale para todo HTML servido pelo Vite, inclusive o harness e2e.
+// Versão do app (rodapé do Perfil): a do package.json, lida no build e no
+// dev — sem dependência nova e sem importar o package.json no bundle inteiro.
+const VERSAO_APP: string = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')).version
+
 function temaNaAbertura(): Plugin {
   return {
     name: 'kinetic-tema-na-abertura',
@@ -20,6 +25,9 @@ function temaNaAbertura(): Plugin {
 }
 
 const viteConfig = defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(VERSAO_APP),
+  },
   plugins: [
     react(),
     temaNaAbertura(),
