@@ -107,26 +107,6 @@ uso mostrar que a repetição manual pesa.
 
 ---
 
-## JJ: aposentar `tem_jj` e `jj_realizado`
-
-Decidido na fase 4 (ADR-0023): o jiu-jítsu passa a ser registrado só como
-Atividade livre do tipo Jiu-jítsu. O botão "Jiu-jitsu concluído" saiu da Hoje e
-de /dia/:data. Os campos ficaram, sem migração: o Motor ainda grava
-`SessaoTreino.tem_jj` (que nada lê) e `RegistroDeAderencia.jj_realizado`
-nasce `null` e não é mais gravado; Registros antigos com `true`/`false`
-continuam aparecendo no painel do Calendário e no Histórico, que escondem a
-linha quando o valor é `null`.
-
-O que resta da unificação:
-
-- aposentar `tem_jj` e `jj_realizado` do schema e do Motor (e `dias_jj` da
-  entrada do Motor, se nada mais o usar), com migração que não apague o
-  histórico de quem já registrou JJ;
-- decidir se o Histórico e o Diário leem as Atividades livres do dia (hoje só a
-  Semana, a Hoje e /dia/:data as mostram).
-
----
-
 ## Motor desempatando por distância de macros do objetivo
 
 A curadoria do Banco (issue `revisao-macros-banco`, dez/2026) mostrou o limite
@@ -159,6 +139,8 @@ glúten, vegetariano. O campo `restricoes` das Opções do Banco já existe como
 dado para isso (RF23); falta o Motor filtrar por ele e o onboarding coletar.
 Mexer na estrutura da TERCA (ex.: um quinto slot) foi recusado na curadoria
 exatamente por ser rotina pessoal: fica para esse desenho.
+O mesmo vale para o pré-treino "antes do JJ das 17h" do perfil SEXTA
+(`REFEICOES_SEXTA`), que o ADR-0024 deixou fora da unificação do jiu-jítsu.
 
 ---
 

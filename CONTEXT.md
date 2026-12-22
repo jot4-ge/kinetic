@@ -63,7 +63,7 @@ Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção
 _Evitar_: alternativa, variação
 
 **SessaoTreino**:
-A representação no Plano da sessão de musculação de um dia específico da semana. Contém SlotDeExercicio em sequência e uma flag indicando se há JJ naquele mesmo dia (com impacto em hidratação e orientação de cardio). SessaoTreino é o dado estruturado — Treino é o ato de realizá-la.
+A representação no Plano da sessão de musculação de um dia específico da semana. Contém SlotDeExercicio em sequência e a flag legada `tem_jj` (ADR-0024): nada a lê, o Motor a grava sempre `false`, e Planos antigos que a têm `true` ficam como estão. SessaoTreino é o dado estruturado — Treino é o ato de realizá-la.
 _Evitar_: treino do dia, plano de treino diário, workout
 
 **SlotDeExercicio**:
@@ -87,7 +87,7 @@ A prescrição de repetições de um Exercicio. União discriminada com cinco va
 _Evitar_: reps (string), "8~10" (string), repetições como texto
 
 **Registro de Aderência**:
-O registro de um Usuário para um dia específico. Contém Registros de Refeição, consumo de água, conclusão de Treino/JJ e itens de Checklist. Sempre vinculado ao Plano Ativo na data do registro. É "como o Usuário jogou aquele dia dentro das regras do Plano" — nunca modifica o Plano. Tem dois carimbos de tempo: `data` (data do dispositivo no momento da criação — imutável) e `editado_em` (timestamp da última modificação — atualizado a cada edição). Pode ser editado retroativamente; `editado_em` preserva quando a edição aconteceu de fato.
+O registro de um Usuário para um dia específico. Contém Registros de Refeição, consumo de água, conclusão de Treino, o campo legado `jj_realizado` (ADR-0024) e itens de Checklist. Sempre vinculado ao Plano Ativo na data do registro. É "como o Usuário jogou aquele dia dentro das regras do Plano" — nunca modifica o Plano. Tem dois carimbos de tempo: `data` (data do dispositivo no momento da criação — imutável) e `editado_em` (timestamp da última modificação — atualizado a cada edição). Pode ser editado retroativamente; `editado_em` preserva quando a edição aconteceu de fato.
 _Evitar_: log do dia, diário, entrada diária
 
 **Registro de Refeição**:
@@ -111,7 +111,7 @@ Sessão de musculação na academia. Distinto de JJ. Parte do Plano semanal.
 _Evitar_: workout, sessão de treino, exercício (para a sessão inteira)
 
 **JJ**:
-Sessão de jiu-jitsu. Atividade física distinta do Treino, com impacto diferente em hidratação e caloria. Ocorre Seg/Qua/Sex. Desde a fase 4 é registrado só como Atividade livre do tipo Jiu-jítsu (ADR-0023). O campo `jj_realizado` do Registro de Aderência não é mais gravado; o de Registros antigos continua sendo lido no Calendário e no Histórico. Aposentar `tem_jj`/`jj_realizado` fica em `docs/ideias.md`.
+Sessão de jiu-jitsu. Atividade física distinta do Treino. A única fonte da verdade é a Atividade livre do tipo Jiu-jítsu (ADR-0023, ADR-0024): ela cobre o planejado (data futura) e o feito, e não conta na Aderência. Não é entrada do Motor de Geração. `SessaoTreino.tem_jj` e `RegistroDeAderencia.jj_realizado` são **legados**: ficam no schema para que dados antigos continuem válidos, e nada mais os grava com significado. Um Registro antigo com `jj_realizado = true` aparece em /dia/:data como "Jiu-jítsu · registro anterior" (só leitura), além do Calendário e do Histórico. JJ na Rotina de treino fica para o novo onboarding.
 _Evitar_: treino de jiu-jitsu, arte marcial (no contexto do Plano)
 
 **Rotina de treino**:
