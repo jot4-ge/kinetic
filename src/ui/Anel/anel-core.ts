@@ -1,6 +1,9 @@
 import { arco } from "../geometria"
 
-export type EstadoAnel = true | "parcial" | false | null | undefined
+// true = cumprida; "parcial" = em andamento (arco fixo); false = pendente;
+// número em [0, 1] = fração cumprida (fase 5, Constância do Progresso): 0 vale
+// pendente e 1 ou mais vale cumprida. null/undefined = a meta não se aplica.
+export type EstadoAnel = true | "parcial" | false | number | null | undefined
 export type Pilar = "refeicoes" | "treino" | "agua"
 export type EstadosDoDia = Partial<Record<Pilar, EstadoAnel>>
 
@@ -43,6 +46,14 @@ export function segmentosDoAnel(estados: EstadosDoDia, centro: number, r: number
     if (estado === "parcial") {
       preenchimento = { tipo: "arco", d: arco(centro, centro, r, de, de + (ate - de) * FRACAO_PARCIAL) }
     }
+    if (typeof estado === "number" && estado > 0) {
+      if (estado >= 1) preenchimento = inteiro
+      else {
+        // Uma meta só: a trilha é o círculo inteiro, e a fração vai do topo.
+        const [ini, fim] = ativos.length === 1 ? [-90, 270] : [de, ate]
+        preenchimento = { tipo: "arco", d: arco(centro, centro, r, ini, ini + (fim - ini) * estado) }
+      }
+    }
     return { pilar: id, cor, trilha: inteiro, preenchimento }
   })
 }
@@ -54,6 +65,7 @@ export function descricaoDoAnel(
   const metas = pilaresAtivos(estados)
     .map(({ id, nome }) => {
       const s = estados[id]
+      if (typeof s === "number") return `${nome}: ${Math.round(Math.min(1, Math.max(0, s)) * 100)}%`
       return `${nome}: ${s === true ? "cumprido" : s === "parcial" ? "em andamento" : "pendente"}`
     })
     .join(", ")

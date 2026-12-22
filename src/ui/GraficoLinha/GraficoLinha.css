@@ -1,0 +1,9 @@
+.k-grafico { width: 100%; min-width: 0; }
+.k-grafico svg { display: block; overflow: visible; }
+.k-grafico__grade { stroke: var(--border-hairline); stroke-width: 1; }
+.k-grafico__meta { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.k-grafico__rotulo { font: 400 12px var(--ui-font-data); fill: var(--text-muted); }
+.k-grafico__rotulo--meta { fill: var(--text-muted); }
+.k-grafico__ponto { fill: var(--text-muted); opacity: .7; }
+.k-grafico__linha { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.k-grafico__atual { fill: var(--bg-elevated); stroke: var(--accent); stroke-width: 2.5; }

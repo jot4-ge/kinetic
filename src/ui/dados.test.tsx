@@ -10,6 +10,8 @@ import { Colunas } from "./Colunas/Colunas"
 import { alturaDaColuna, posicaoDaMeta } from "./Colunas/colunas-core"
 import { Copos } from "./Copos/Copos"
 import { arco } from "./geometria"
+import { GraficoLinha } from "./GraficoLinha/GraficoLinha"
+import { caminhoArea, caminhoLinha, dominioY, escala } from "./GraficoLinha/grafico-core"
 import { Marcadores } from "./Marcadores/Marcadores"
 import { Medalha } from "./Medalha/Medalha"
 
@@ -34,6 +36,31 @@ describe("Anel", () => {
     const [s] = segmentosDoAnel({ agua: "parcial", treino: false }, 22, 17).reverse()
     expect(s.preenchimento).not.toBeNull()
     expect(s.preenchimento).not.toEqual(s.trilha)
+  })
+
+  it("fração: 0 é pendente, 1 é cumprida, o meio preenche proporcionalmente", () => {
+    const [zero] = segmentosDoAnel({ refeicoes: 0, agua: true }, 22, 17)
+    expect(zero.preenchimento).toBeNull()
+    const [um] = segmentosDoAnel({ refeicoes: 1, agua: true }, 22, 17)
+    expect(um.preenchimento).toEqual(um.trilha)
+    const [acima] = segmentosDoAnel({ refeicoes: 1.4, agua: true }, 22, 17)
+    expect(acima.preenchimento).toEqual(acima.trilha)
+    const [meio] = segmentosDoAnel({ refeicoes: 0.5, agua: true }, 22, 17)
+    const [quase] = segmentosDoAnel({ refeicoes: 0.9, agua: true }, 22, 17)
+    expect(meio.preenchimento?.tipo).toBe("arco")
+    expect(meio.preenchimento).not.toEqual(quase.preenchimento)
+  })
+
+  it("fração numa meta única parte do topo e não fecha o círculo", () => {
+    const [s] = segmentosDoAnel({ agua: 0.5 }, 22, 17)
+    expect(s.trilha).toEqual({ tipo: "circulo" })
+    expect(s.preenchimento).toEqual({ tipo: "arco", d: arco(22, 22, 17, -90, 90) })
+  })
+
+  it("fração aparece em percentual no texto alternativo", () => {
+    expect(descricaoDoAnel({ refeicoes: 1, treino: true, agua: 0.8 }, { numero: 14 })).toBe(
+      "Dia 14. Refeições: 100%, Treino: cumprido, Água: 80%",
+    )
   })
 
   it("meta única usa círculo completo (arco de 360° não desenharia)", () => {
@@ -159,5 +186,56 @@ describe("Copos, Marcadores e Medalha", () => {
     expect(bloqueada).toContain('<span class="visualmente-oculto">bloqueada</span>')
     const conquistada = html(<Medalha rotulo="Recorde" glifo="recorde" />)
     expect(conquistada).not.toContain("bloqueada")
+  })
+})
+
+describe("GraficoLinha", () => {
+  it("domínio Y: marcas inteiras, faixa mínima de 2 e no máximo 4 marcas", () => {
+    expect(dominioY([78.1, 78.3])).toEqual({ min: 78, max: 80, marcas: [78, 79, 80] })
+    expect(dominioY([77, 79.1])).toEqual({ min: 77, max: 80, marcas: [77, 78, 79, 80] })
+    expect(dominioY([70.2, 84.6]).marcas).toEqual([70, 75, 80, 85])
+    expect(dominioY([])).toEqual({ min: 0, max: 2, marcas: [0, 2] })
+  })
+
+  it("escala: x de ponta a ponta da área útil, y invertido", () => {
+    const area = { largura: 200, altura: 100, esquerda: 10, direita: 10, topo: 10, base: 10 }
+    const e = escala([0, 10], { min: 0, max: 10, marcas: [] }, area)
+    expect([e.x(0), e.x(10), e.y(0), e.y(10)]).toEqual([10, 190, 90, 10])
+    expect(escala([5, 5], { min: 0, max: 10, marcas: [] }, area).x(5)).toBe(100)
+  })
+
+  it("caminhos: linha e área fechada na base; área exige dois pontos", () => {
+    const pts = [{ x: 0, y: 5 }, { x: 10, y: 0 }]
+    expect(caminhoLinha(pts)).toBe("M0.0 5.0L10.0 0.0")
+    expect(caminhoArea(pts, 20)).toBe("M0.0 5.0L10.0 0.0L10.0 20.0L0.0 20.0Z")
+    expect(caminhoArea([{ x: 0, y: 0 }], 20)).toBe("")
+  })
+
+  const base = {
+    pontos: [{ x: 0, y: 79 }, { x: 1, y: 78.6 }, { x: 2, y: 78.4 }],
+    linha: [{ x: 0, y: 79 }, { x: 1, y: 78.8 }, { x: 2, y: 78.6 }],
+    dominioX: [0, 2] as const,
+    rotulosX: [{ x: 0, texto: "12 nov" }, { x: 2, texto: "14 nov" }],
+    descricao: "Peso 78,6 kg, −0,4 kg em 3 dias",
+  }
+
+  it("é uma imagem com resumo em texto; desenha pontos, linha e o ponto atual", () => {
+    const saida = html(<GraficoLinha {...base} />)
+    expect(saida).toContain('role="img" aria-label="Peso 78,6 kg, −0,4 kg em 3 dias"')
+    expect(contar(saida, 'class="k-grafico__ponto"')).toBe(3)
+    expect(contar(saida, 'class="k-grafico__linha"')).toBe(1)
+    expect(contar(saida, 'class="k-grafico__atual"')).toBe(1)
+    expect(saida).toContain(">12 nov</text>")
+  })
+
+  it("a meta só aparece quando é passada", () => {
+    expect(html(<GraficoLinha {...base} />)).not.toContain("k-grafico__meta")
+    expect(html(<GraficoLinha {...base} meta={{ valor: 77, rotulo: "meta 77,0" }} />)).toContain(">meta 77,0</text>")
+  })
+
+  it("um ponto só: sem linha nem área, mas com o ponto atual", () => {
+    const saida = html(<GraficoLinha {...base} pontos={[{ x: 0, y: 79 }]} linha={[{ x: 0, y: 79 }]} dominioX={[0, 0]} />)
+    expect(saida).not.toContain("k-grafico__linha")
+    expect(contar(saida, 'class="k-grafico__atual"')).toBe(1)
   })
 })

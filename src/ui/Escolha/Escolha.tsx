@@ -16,6 +16,9 @@ export interface EscolhaProps<T extends string> {
   erro?: string
   /** Chips por linha; o padrão é 3. */
   colunas?: number
+  /** "chips" (padrão) ou "segmentada": faixa única, como o seletor de período
+   *  do Progresso (fase 5). Mesmos rádios nativos nas duas. */
+  variante?: "chips" | "segmentada"
   className?: string
 }
 
@@ -28,13 +31,14 @@ export function Escolha<T extends string>({
   onChange,
   erro,
   colunas = 3,
+  variante = "chips",
   className,
 }: EscolhaProps<T>) {
   const nome = useId()
   const idErro = `${nome}-erro`
   return (
     <fieldset
-      className={cx("k-escolha", !!erro && "k-escolha--erro", className)}
+      className={cx("k-escolha", variante === "segmentada" && "k-escolha--segmentada", !!erro && "k-escolha--erro", className)}
       aria-describedby={erro ? idErro : undefined}
     >
       <legend className="visualmente-oculto">{rotulo}</legend>

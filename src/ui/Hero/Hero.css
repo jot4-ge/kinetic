@@ -14,3 +14,4 @@
 .k-hero--compacto .k-hero__texto { bottom: var(--ui-space-3); }
 .k-hero--compacto .k-hero__linha { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); }
 .k-hero--compacto .k-hero__titulo { font-size: 28px; line-height: 32px; letter-spacing: .02em; }
+.k-hero__extra { position: absolute; right: var(--ui-space-5); bottom: var(--ui-space-6); }

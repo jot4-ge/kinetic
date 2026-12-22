@@ -26,6 +26,12 @@
 //   Esc e toque fora fecham) e Escolha (chips de seleção única, rádios nativos).
 //   O DS não desenha o Painel no PC: centralizado, 480px, é decisão nossa.
 //   Icone ganhou "fechar" (o × do Painel) e "voltar" (Hero de /dia/:data).
+// - Fase 5 (Progresso): GraficoLinha, componente novo fora da lista do DS
+//   (pontos, linha com área, meta tracejada opcional; SVG no tamanho real do
+//   contêiner). Anel aceita fração em [0, 1] além de cumprido/parcial/pendente,
+//   e o texto alternativo diz o percentual. Escolha ganhou a variante
+//   "segmentada" (seletor de período). Hero ganhou o encaixe "extra", no pé à
+//   direita (seletor de período no PC).
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -39,6 +45,8 @@ export type { DadoColuna } from "./Colunas/colunas-core"
 export { Copos, type CoposProps } from "./Copos/Copos"
 export { Etiqueta, type EtiquetaProps } from "./Etiqueta/Etiqueta"
 export { Frontao, type FrontaoProps } from "./Frontao/Frontao"
+export { GraficoLinha, type GraficoLinhaProps } from "./GraficoLinha/GraficoLinha"
+export type { PontoXY } from "./GraficoLinha/grafico-core"
 export { Hero, type HeroProps } from "./Hero/Hero"
 export type { EstadoHero } from "./Hero/HeroArte"
 export { Icone, type IconeNome, type IconeProps } from "./Icone/Icone"

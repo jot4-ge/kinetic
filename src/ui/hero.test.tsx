@@ -42,8 +42,17 @@ describe("Hero", () => {
   })
 })
 
+describe("Hero: encaixe extra", () => {
+  it("desenha o extra no pé do Hero só quando é passado", () => {
+    expect(html(<Hero titulo="Progresso" extra={<span>seletor</span>} />)).toContain(
+      '<div class="k-hero__extra"><span>seletor</span></div>',
+    )
+    expect(html(<Hero titulo="Progresso" />)).not.toContain("k-hero__extra")
+  })
+})
+
 describe("index", () => {
-  it("reexporta os 21 componentes (19 do DS + Painel e Escolha, fase 4)", () => {
-    expect(Object.keys(ui)).toHaveLength(21)
+  it("reexporta os 22 componentes (19 do DS + Painel e Escolha, fase 4, e GraficoLinha, fase 5)", () => {
+    expect(Object.keys(ui)).toHaveLength(22)
   })
 })
