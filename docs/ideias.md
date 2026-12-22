@@ -168,3 +168,21 @@ A referência da tela Progresso (fase 5) traz duas peças que ficaram fora da v1
   `RegistroDeExercicio` guarda só opção escolhida, séries e repetições, e o app
   grava `registros_exercicio` sempre vazio (a Hoje marca só "treino feito").
   Depende de registrar carga por série no treino antes de existir o que mostrar.
+
+---
+
+## Splash seguir o tema salvo
+
+Desde que o tema salvo passou a valer na abertura (script de `tema-core`
+injetado no `<head>`), a Splash ficou fora de compasso com quem salvou **Claro**:
+ela continua sempre escura (fundo e texto fixos em `src/styles/esculturas.css`,
+por desenho) e só aparece quando a abertura do IndexedDB passa de ~150 ms
+(`src/main.tsx`). Numa abertura lenta com Claro salvo, a sequência é
+**claro → Splash escura → claro**, e a barra do sistema (`theme-color`) fica
+**clara durante a Splash**. Antes da correção, a barra começava sempre escura e
+combinava com ela.
+
+Pendência: decidir se a Splash ganha uma versão clara (e acompanha o tema
+salvo) ou se continua sempre escura e a barra do sistema é que fica escura
+enquanto ela estiver na tela. A abertura nativa do PWA (`background_color` do
+manifest) é escura e não depende do tema salvo.

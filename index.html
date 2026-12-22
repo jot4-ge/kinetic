@@ -8,9 +8,9 @@
          --safe-bottom) sempre resolve a 0px — o conteúdo nunca chega a
          cobrir a área do notch/home-indicator para o SO reportar a inset. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- Cor da barra do sistema/splash nativa. Valor inicial = negro (padrão
-         antes do JS rodar); useTheme.ts mantém isto sincronizado com o tema
-         em uso (sistema/claro/escuro) depois que a app monta. -->
+    <!-- Cor da barra do sistema. Negro é só o valor sem JS: o script de
+         abertura (vite.config.ts, temaNaAbertura) acerta isto pelo tema salvo
+         antes da primeira pintura, e useTheme.ts ao trocar no Perfil. -->
     <meta name="theme-color" content="#07090C" />
     <title>Kinetic</title>
   </head>

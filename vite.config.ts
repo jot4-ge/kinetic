@@ -1,12 +1,28 @@
-import { defineConfig, mergeConfig } from 'vite'
+import { defineConfig, mergeConfig, type Plugin } from 'vite'
 import { defineConfig as defineTestConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'node:path'
+import { scriptTemaInicial } from './src/hooks/tema-core'
+
+// Aplica o tema salvo (Claro/Escuro/Sistema) antes da primeira pintura: um
+// <script> clássico e síncrono no fim do <head>, depois do <meta name=
+// "theme-color">. Sem ele, o tema salvo só valia depois de montar o hook
+// useTheme, que só existe no Perfil. O texto vem de tema-core (a mesma regra
+// do hook) e vale para todo HTML servido pelo Vite, inclusive o harness e2e.
+function temaNaAbertura(): Plugin {
+  return {
+    name: 'kinetic-tema-na-abertura',
+    transformIndexHtml() {
+      return [{ tag: 'script', children: scriptTemaInicial(), injectTo: 'head' }]
+    },
+  }
+}
 
 const viteConfig = defineConfig({
   plugins: [
     react(),
+    temaNaAbertura(),
     VitePWA({
       // Precache do build via Workbox (generateSW) — sem SW manual.
       // registerType 'prompt': a app decide quando ativar a versão nova
