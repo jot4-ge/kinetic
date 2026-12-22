@@ -8,10 +8,11 @@
 //   'light'   → data-theme="light" → força claro (exclui o bloco @media dark)
 //   'dark'    → data-theme="dark"  → força escuro
 //
-// theme.css já contém as três regras; este hook alterna o atributo no <html>
-// e também mantém <meta name="theme-color"> (index.html) sincronizado — a
-// barra do sistema/PWA instalado deve acompanhar o tema em uso, não só o
-// valor estático de manifest.theme_color (que só vale para a splash nativa).
+// theme.css já contém as três regras. Na abertura, o script injetado no
+// index.html (vite.config.ts, temaNaAbertura) aplica o tema salvo antes da
+// primeira pintura e ouve a troca de tema do sistema operacional para manter o
+// <meta name="theme-color"> em 'sistema' — em qualquer tela. Este hook só cuida
+// da escolha feita no Perfil: grava e aplica na hora.
 
 import { useCallback, useEffect, useState } from "react"
 import { CHAVE_TEMA, aplicarTema, corDaBarra, lerPreferencia, type PreferenciaTema } from "./tema-core"
@@ -30,10 +31,6 @@ function prefereSistemaEscuro(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
 }
 
-function aplicarThemeColor(pref: PreferenciaTema): void {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", corDaBarra(pref, prefereSistemaEscuro()))
-}
-
 function aplicar(pref: PreferenciaTema): void {
   aplicarTema(document, pref, corDaBarra(pref, prefereSistemaEscuro()))
 }
@@ -44,17 +41,6 @@ export function useTheme() {
   // Reaplica quando a preferência muda (e no mount, cobrindo o valor inicial).
   useEffect(() => {
     aplicar(preferencia)
-  }, [preferencia])
-
-  // Em 'sistema', o SO pode trocar de tema com a app aberta — sem isto, o
-  // CSS (media query) acompanha ao vivo mas o theme-color ficaria parado no
-  // valor de quando a preferência foi setada por último.
-  useEffect(() => {
-    if (preferencia !== "sistema") return
-    const mq = window.matchMedia("(prefers-color-scheme: dark)")
-    const ouvir = () => aplicarThemeColor(preferencia)
-    mq.addEventListener("change", ouvir)
-    return () => mq.removeEventListener("change", ouvir)
   }, [preferencia])
 
   const setPreferencia = useCallback((pref: PreferenciaTema) => {
