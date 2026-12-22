@@ -167,6 +167,61 @@ describe("migração do banco para a v3", () => {
   })
 })
 
+// ADR-0024: o Motor passa a gravar tem_jj = false e nada mais grava
+// jj_realizado, sem mudar schema nem versão. Planos e Registros gravados antes
+// (tem_jj true nas sessões de Seg/Qua, jj_realizado true) continuam válidos,
+// intactos e convivem com os novos no mesmo banco.
+describe("formato anterior ao ADR-0024 (tem_jj e jj_realizado legados)", () => {
+  const planoAntigo: PlanoAtivo = {
+    ...plano,
+    sessoes_treino: plano.sessoes_treino.map((s) => ({
+      ...s,
+      tem_jj: s.dia_da_semana === "Segunda" || s.dia_da_semana === "Quarta",
+    })),
+  }
+
+  it("o Motor atual grava tem_jj false em todas as sessões", () => {
+    expect(plano.sessoes_treino.length).toBeGreaterThan(0)
+    expect(plano.sessoes_treino.every((s) => s.tem_jj === false)).toBe(true)
+    expect(planoAntigo.sessoes_treino.some((s) => s.tem_jj)).toBe(true)
+  })
+
+  it("banco v2 com Plano tem_jj true e Registro jj_realizado true abre na v3 sem reescrever nada", async () => {
+    const nomeDb = nome()
+    const antigo = await openDB(nomeDb, 2, {
+      upgrade(db) {
+        db.createObjectStore("usuarios", { keyPath: "id" })
+        const planos = db.createObjectStore("planos", { keyPath: "id" })
+        planos.createIndex("por_usuario", "usuario_id", { unique: false })
+        planos.createIndex("por_usuario_e_status", ["usuario_id", "vigencia.status"], { unique: false })
+        db.createObjectStore("exercicios", { keyPath: "id" })
+        const registros = db.createObjectStore("registros_aderencia", { keyPath: "id" })
+        registros.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
+        registros.createIndex("por_plano_e_data", ["plano_id", "data"], { unique: false })
+        const pesos = db.createObjectStore("registros_peso", { keyPath: "id" })
+        pesos.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
+      },
+    })
+    await antigo.put("usuarios", usuario)
+    await antigo.put("planos", planoAntigo)
+    await antigo.put("registros_aderencia", registro)
+    antigo.close()
+
+    const db = await openDb(nomeDb)
+    expect(db.version).toBe(3)
+    const adapter = createIdbAdapter(db)
+    expect(await adapter.planos.buscar(planoAntigo.id)).toEqual(planoAntigo)
+    expect((await adapter.registros.buscar(registro.id))?.jj_realizado).toBe(true)
+
+    // Um Plano novo (tem_jj false) convive com o antigo no mesmo banco.
+    const planoNovo: PlanoAtivo = { ...plano, id: "plano-2" as PlanoId }
+    await adapter.planos.salvar(planoNovo)
+    expect(await adapter.planos.buscar(planoNovo.id)).toEqual(planoNovo)
+    expect(await adapter.planos.buscar(planoAntigo.id)).toEqual(planoAntigo)
+    db.close()
+  })
+})
+
 describe("AtividadeLivreRepositorio", () => {
   it("salva, busca, lista por período e remove", async () => {
     const adapter = createIdbAdapter(await openDb(nome()))

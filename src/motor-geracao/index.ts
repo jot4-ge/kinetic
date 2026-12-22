@@ -57,7 +57,6 @@ export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional 
 // para ser persistido pela Camada de Persistência com id, usuario_id, criado_em, etc.
 export interface EntradaGerarPlano extends EntradaCalculo {
   readonly dias_treino?: readonly DiaDaSemana[]
-  readonly dias_jj?:     readonly DiaDaSemana[]
 }
 
 export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
@@ -68,6 +67,5 @@ export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
     objetivo:    entrada.objetivo,
     peso_kg:     entrada.peso_kg,
     dias_treino: entrada.dias_treino,
-    dias_jj:     entrada.dias_jj,
   })
 }

@@ -8,8 +8,8 @@
 // uma ao logar). Slots de múltiplos exercícios = opções equivalentes para o
 // mesmo movimento (ex: supino barra vs. supino halter quando barra indisponível).
 //
-// Motor de Geração lê SESSOES_SEMANA e filtra por dias_treino do Usuário,
-// depois adiciona tem_jj baseado em dias_jj.
+// Motor de Geração lê SESSOES_SEMANA e filtra por dias_treino do Usuário; o
+// campo legado tem_jj sai sempre false (ADR-0024).
 
 import type {
   DiaDaSemana,
@@ -33,7 +33,7 @@ import {
   abdominal_infra, abdominal_bicicleta,
 } from "./exercicios"
 
-// Template sem tem_jj — o Motor define a flag baseado em dias_jj do Usuário.
+// Template sem tem_jj — o Motor acrescenta o campo legado (sempre false, ADR-0024).
 export interface SessaoTreinoTemplate {
   readonly dia_da_semana: DiaDaSemana
   readonly slots: readonly SlotDeExercicio[]

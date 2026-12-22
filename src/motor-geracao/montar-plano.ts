@@ -22,18 +22,17 @@ export interface EntradaMontagem {
   readonly objetivo:   ObjetivoDePlano
   readonly peso_kg:    number
   readonly dias_treino?:            readonly DiaDaSemana[]
-  readonly dias_jj?:                readonly DiaDaSemana[]
   readonly perfis_refeicao_template?: readonly PerfilDeRefeicao[]
 }
 
-// Default training schedule — 5 gym days, 3 JJ days (Seg/Qua/Sex).
-// Sexta is JJ-only (no gym template in SESSOES_SEMANA) → no SessaoTreino for Sex.
+// Default training schedule — 5 gym days. Sexta has no gym template in
+// SESSOES_SEMANA → no SessaoTreino for Sex. O jiu-jítsu não é entrada do Motor
+// (ADR-0024): registra-se como Atividade livre.
 const DIAS_TREINO_PADRAO: readonly DiaDaSemana[] = [
   "Segunda", "Terca", "Quarta", "Quinta", "Sabado",
 ]
-const DIAS_JJ_PADRAO: readonly DiaDaSemana[] = ["Segunda", "Quarta", "Sexta"]
 
-// ADR-0010: hydration target is fixed at 35 ml/kg — does not vary by training or JJ day.
+// ADR-0010: hydration target is fixed at 35 ml/kg — does not vary by training day.
 const ML_POR_KG_HIDRATACAO = 35
 
 function metaAgua(peso_kg: number): number {
@@ -47,7 +46,6 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     objetivo,
     peso_kg,
     dias_treino              = DIAS_TREINO_PADRAO,
-    dias_jj                  = DIAS_JJ_PADRAO,
     perfis_refeicao_template = PERFIS_REFEICAO_PADRAO,
   } = entrada
 
@@ -59,7 +57,7 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     meta_gordura_diaria_g:      macros.gordura_g,
     meta_agua_diaria_ml:        metaAgua(peso_kg),
     perfis_refeicao:            montarPerfisRefeicao(perfis_refeicao_template, kcal_meta),
-    sessoes_treino:             montarSessoesTreino(dias_treino, dias_jj),
+    sessoes_treino:             montarSessoesTreino(dias_treino),
     checklist_template:         CHECKLIST_PADRAO,
   }
 }

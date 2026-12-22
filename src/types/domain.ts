@@ -173,7 +173,9 @@ export interface SessaoTreino {
   readonly id: string              // local slug — unique within parent Plano
   readonly dia_da_semana: DiaDaSemana
   readonly slots: readonly SlotDeExercicio[]
-  readonly tem_jj: boolean         // JJ on the same day affects hydration guidance
+  // Legado (ADR-0024): nada lê. Planos antigos podem ter true (imutáveis,
+  // ADR-0003); o Motor grava sempre false. JJ é Atividade livre (ADR-0023).
+  readonly tem_jj: boolean
 }
 
 // ─── Checklist template (embedded inside Plano) ────────────────────────────────
