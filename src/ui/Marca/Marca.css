@@ -1,0 +1,4 @@
+.k-marca { display: inline-flex; align-items: center; gap: var(--ui-space-1); max-width: 100%; padding: 3px var(--ui-space-2); border: 1px solid var(--border-hairline); border-radius: var(--ui-radius-pill); font: 500 12px/16px var(--ui-font-data); color: var(--text-muted); }
+.k-marca--ouro { border-color: var(--ouro-moldura); background: var(--ouro-tint); color: var(--accent-text); }
+.k-marca--tracejada { border-style: dashed; background: transparent; }
+.k-marca__icone { flex: none; }

@@ -1,0 +1,8 @@
+.k-marco { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--ui-space-3); padding-bottom: var(--ui-space-4); list-style: none; }
+.k-marco:last-child { padding-bottom: 0; }
+.k-marco__trilho { position: relative; display: flex; justify-content: center; }
+.k-marco__trilho::after { content: ""; position: absolute; top: 34px; bottom: calc(-1 * var(--ui-space-4) - 12px); left: 50%; width: 1px; background: var(--border-hairline); transform: translateX(-50%); }
+.k-marco:last-child .k-marco__trilho::after { display: none; }
+.k-marco__ponto { position: relative; z-index: 1; margin-top: 12px; width: 12px; height: 12px; border-radius: var(--ui-radius-pill); border: 1.5px solid var(--ouro-moldura); background: var(--bg); }
+.k-marco.is-atual .k-marco__ponto { width: 14px; height: 14px; margin-top: 11px; border-color: var(--accent); background: var(--accent); }
+.k-marco__conteudo { min-width: 0; }

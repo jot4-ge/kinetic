@@ -38,6 +38,12 @@
 //   leitor de tela; destacados viram botões com onSelect). Medalha ganhou o
 //   glifo "coluna" (coluna clássica, a do desenho do Perfil); Icone ganhou
 //   "seta".
+// - Fase 6b (Diário, Eras, Calendário): três componentes novos, fora da lista
+//   do DS — LinhaDia (anel com nome acessível próprio, data, etiqueta, valor,
+//   detalhe e marcas; link de linha inteira com onSelect), Marca (chip de
+//   informação, não é botão; variante tracejada para dado de leitura) e
+//   MarcoLinhaDoTempo (ponto e fio de uma <ol> de Eras). Hero.eyebrow aceita
+//   um nó (a trilha "Perfil › Diário" com link, no PC); Icone ganhou "peso".
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -57,8 +63,11 @@ export type { PontoXY } from "./GraficoLinha/grafico-core"
 export { Hero, type HeroProps } from "./Hero/Hero"
 export type { EstadoHero } from "./Hero/HeroArte"
 export { Icone, type IconeNome, type IconeProps } from "./Icone/Icone"
+export { LinhaDia, type LinhaDiaProps } from "./LinhaDia/LinhaDia"
 export { LinhaNavegacao, type LinhaNavegacaoProps } from "./LinhaNavegacao/LinhaNavegacao"
+export { Marca, type MarcaProps } from "./Marca/Marca"
 export { Marcadores, type MarcadoresProps } from "./Marcadores/Marcadores"
+export { MarcoLinhaDoTempo, type MarcoLinhaDoTempoProps } from "./MarcoLinhaDoTempo/MarcoLinhaDoTempo"
 export { Medalha, type MedalhaProps } from "./Medalha/Medalha"
 export { Metrica, type MetricaProps } from "./Metrica/Metrica"
 export { Navegacao, type ItemNavegacao, type NavegacaoProps } from "./Navegacao/Navegacao"
