@@ -25,18 +25,6 @@
 
 /* ─── Topo ──────────────────────────────────────────────────────────────── */
 
-.semana-tela__avatar {
-  width: var(--ui-touch-target-min);
-  height: var(--ui-touch-target-min);
-  display: grid;
-  place-items: center;
-  border-radius: var(--ui-radius-pill);
-  border: 1px solid var(--ouro-moldura);
-  background: var(--ouro-tint);
-  color: var(--hero-texto);
-}
-
-.semana-tela__avatar:focus-visible,
 .semana-tela a:focus-visible,
 .semana-tela button:focus-visible {
   outline: 2px solid var(--accent-text);

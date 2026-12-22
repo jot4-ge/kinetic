@@ -39,8 +39,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   // /dia/:data) ocupam a largura toda: o Hero vai de borda a borda e o
   // cabeçalho antigo sai (o Hero traz wordmark e Perfil ou Voltar). Fica o
   // cabeçalho antigo só fora delas (o onboarding), só com o wordmark: sem
-  // Voltar, que nenhuma rota dele tinha. Desde a fase 6b nenhuma
-  // rota usa app-shell--ampla (o CSS fica, sem uso).
+  // Voltar, que nenhuma rota dele tinha.
   const classeShell = ehHoje ? "app-shell app-shell--hoje" : ehV2 ? "app-shell app-shell--v2" : "app-shell"
 
   const irPara = (id: string) => {

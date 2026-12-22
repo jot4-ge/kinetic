@@ -49,8 +49,8 @@ const viteConfig = defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        // .app-shell--ampla já tem layout de duas colunas ≥768px (tela
-        // "hoje" no desktop) — travar em portrait bloquearia esse layout em
+        // As telas têm layout de PC (≥768px, navegação lateral e duas
+        // colunas) — travar em portrait bloquearia esse layout em
         // tablets/foldables landscape. Sem trava: o SO/usuário decide.
         orientation: 'any',
         // Negro (brand §4.2, ADR-0020) — combina com a Splash (sempre escura,

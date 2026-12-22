@@ -1,7 +1,7 @@
 /* ─── Tela Perfil — identidade v2 (fase 6a da remodelagem, ADR-0020/0022) ────
    Só composição e disposição dos componentes de src/ui/: cores de theme.css,
    espaço, raio, fonte e movimento de src/ui/tokens.css. O Perfil antigo
-   (perfil.css) fica sem uso, sem ser apagado.
+   (perfil.css) saiu na limpeza pós-fase 6.
 
    Seletores de componente (.k-*) prefixados por .perfil-tela: o CSS dos
    componentes chega depois deste no bundle.
@@ -215,9 +215,6 @@
 
 .perfil-tela__metricas-hero { display: flex; gap: var(--ui-space-3); justify-content: flex-end; }
 
-@media (max-width: 767px) {
-  .perfil-tela__so-pc { display: none; }
-}
 
 @media (min-width: 768px) {
   .perfil-tela__so-celular { display: none; }
