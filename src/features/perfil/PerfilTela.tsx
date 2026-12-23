@@ -355,9 +355,11 @@ export interface PerfilTelaProps {
   planos: readonly Plano[]
   pesoRecente: RegistroDePeso | null
   onSalvarRotina: (rotina: RotinaDeTreino) => Promise<void>
+  /** Depois de importar um backup: o dono relê os dados. */
+  onImportado: () => void
 }
 
-export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina }: PerfilTelaProps) {
+export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onImportado }: PerfilTelaProps) {
   const navigate = useNavigate()
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
@@ -409,7 +411,7 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
         </div>
         <div className="perfil-tela__coluna">
           <Aparencia />
-          <SeusDados />
+          <SeusDados onImportado={onImportado} />
           <SegundoNivel planos={planos} inicio={inicio} hoje={hoje} />
           <Rodape />
         </div>

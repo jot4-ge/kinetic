@@ -1,5 +1,6 @@
 // Exportar (ADR-0026) na tela: o estado "exportando" em volta de
-// exportarBackup. Usado pelo cartão "Seus dados".
+// exportarBackup. Usado pelo cartão "Seus dados" e pelo painel de importação
+// ("Baixar backup dos dados atuais").
 
 import { useCallback, useState } from "react"
 import { usePersistencia } from "@/providers/persistencia-context"

@@ -1,12 +1,13 @@
-// Cartão "Seus dados" do Perfil (ADR-0026): exportar o backup.
+// Cartão "Seus dados" do Perfil (ADR-0026): exportar e importar o backup.
 // Uma região aria-live só para o cartão anuncia o resultado; erros, com
 // role="alert". A frase "Seus dados ficam só neste aparelho." segue no rodapé.
 
 import { useState } from "react"
 import { Botao, Cartao, Frontao } from "@/ui"
+import { ImportarBackup } from "./ImportarBackup"
 import { useExportarBackup, type Mensagem } from "./useExportarBackup"
 
-export function SeusDados() {
+export function SeusDados({ onImportado }: { onImportado: () => void }) {
   const { exportando, exportar } = useExportarBackup()
   const [mensagem, setMensagem] = useState<Mensagem | null>(null)
 
@@ -30,6 +31,7 @@ export function SeusDados() {
         >
           Exportar backup
         </Botao>
+        <ImportarBackup rotulo="Importar backup" onMensagem={setMensagem} onImportado={onImportado} />
       </div>
       <div className="seus-dados__mensagem" aria-live="polite">
         {mensagem ? (

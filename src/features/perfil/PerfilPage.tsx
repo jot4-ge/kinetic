@@ -26,6 +26,9 @@ export function PerfilPage() {
   const persistencia = usePersistencia()
   const [estado, setEstado] = useState<Estado | null>(null)
   const [semUsuario, setSemUsuario] = useState(false)
+  // Sobe a cada importação de backup (ADR-0026): relê tudo do banco, sem
+  // recarregar a página (o estado da tela, como a mensagem do cartão, fica).
+  const [versaoDosDados, setVersaoDosDados] = useState(0)
 
   useEffect(() => {
     let ativo = true
@@ -47,7 +50,7 @@ export function PerfilPage() {
     return () => {
       ativo = false
     }
-  }, [persistencia])
+  }, [persistencia, versaoDosDados])
 
   const salvarRotina = useCallback(
     async (rotina: RotinaDeTreino) => {
@@ -62,5 +65,5 @@ export function PerfilPage() {
   if (semUsuario) return <Navigate to="/onboarding" replace />
   if (!estado) return null
 
-  return <PerfilTela {...estado} onSalvarRotina={salvarRotina} />
+  return <PerfilTela {...estado} onSalvarRotina={salvarRotina} onImportado={() => setVersaoDosDados((v) => v + 1)} />
 }
