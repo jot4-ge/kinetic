@@ -359,3 +359,11 @@ Medido em 22/12/2026 rodando as mesmas capturas duas vezes na base
 build não encerra nesta máquina (net use travado no Windows)
 
 Resolvida: voltou a encerrar em 23/12.
+
+---
+
+## Remoção do legacy/
+
+- legacy/index.html expõe nome, peso, altura e a UnB num repositório público; a
+  remoção do legacy/ (depois da tag legacy-final) resolve.
+- Regras .hero-photo* do legacy/style.css ficam sem uso até a remoção.
