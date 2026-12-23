@@ -1,6 +1,6 @@
 # O Motor desempata por macros dentro de uma faixa de kcal
 
-> Status: proposta (vira "aceita" no PR, com a aprovação). Revisa o critério de escolha e o desempate do [ADR-0011](0011-parametros-operacionais-motor-geracao.md); mantém o fator de porção, seus limites e a tolerância de ±3%. Respeita o [ADR-0005](0005-motor-deterministico-sem-ia.md) (determinístico, sem IA) e o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam).
+> Status: aceita (23/12/2026). Revisa o critério de escolha e o desempate do [ADR-0011](0011-parametros-operacionais-motor-geracao.md); mantém o fator de porção, seus limites e a tolerância de ±3%. Respeita o [ADR-0005](0005-motor-deterministico-sem-ia.md) (determinístico, sem IA) e o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam).
 
 O Motor escolhia a combinação de Opções só pelo menor desvio de kcal, e a composição saía como efeito colateral. Numa grade de 9.600 casos fictícios, 43% dos cardápios de Cutting ficavam abaixo de 95% da meta de proteína. Havia escolha: em pelo menos 95% dos casos de cada objetivo, duas ou mais combinações ficam a até 1% de kcal da melhor, e no Cutting a proteína delas varia 65 g na mediana. Dos casos de Cutting abaixo da meta de proteína, 64% tinham uma combinação melhor dentro de ±3% de kcal; os outros 36% são limite do Banco.
 
