@@ -3,9 +3,9 @@ import type {
   ObjetivoDePlano,
   DiaDaSemana,
   PlanoAtivo,
-  PerfilDeRefeicao,
 } from "@/types"
-import { PERFIS_REFEICAO_PADRAO, CHECKLIST_PADRAO } from "@/banco-opcoes"
+import { MOLDES_PADRAO, CHECKLIST_PADRAO, resolverMoldes } from "@/banco-opcoes"
+import type { Molde } from "@/banco-opcoes"
 import { montarPerfisRefeicao } from "./selecao-refeicoes"
 import { montarSessoesTreino }  from "./selecao-treino"
 
@@ -21,8 +21,9 @@ export interface EntradaMontagem {
   readonly macros:     Macros
   readonly objetivo:   ObjetivoDePlano
   readonly peso_kg:    number
-  readonly dias_treino?:            readonly DiaDaSemana[]
-  readonly perfis_refeicao_template?: readonly PerfilDeRefeicao[]
+  readonly dias_treino?: readonly DiaDaSemana[]
+  // Quantas refeições, quando e com que Opções (ADR-0028). Ausente = MOLDES_PADRAO.
+  readonly moldes?:      readonly Molde[]
 }
 
 // Default training schedule — 5 gym days. Sexta has no gym template in
@@ -45,8 +46,8 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     macros,
     objetivo,
     peso_kg,
-    dias_treino              = DIAS_TREINO_PADRAO,
-    perfis_refeicao_template = PERFIS_REFEICAO_PADRAO,
+    dias_treino = DIAS_TREINO_PADRAO,
+    moldes      = MOLDES_PADRAO,
   } = entrada
 
   // Uma meta só: a arredondada, que o Plano guarda e o Motor persegue.
@@ -59,7 +60,7 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     meta_carboidrato_diaria_g:  macros.carboidrato_g,
     meta_gordura_diaria_g:      macros.gordura_g,
     meta_agua_diaria_ml:        metaAgua(peso_kg),
-    perfis_refeicao:            montarPerfisRefeicao(perfis_refeicao_template, {
+    perfis_refeicao:            montarPerfisRefeicao(resolverMoldes(moldes), {
       kcal_meta: meta_calorica_diaria, macros, objetivo,
     }),
     sessoes_treino:             montarSessoesTreino(dias_treino),

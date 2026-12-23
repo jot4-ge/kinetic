@@ -7,3 +7,5 @@ O Plano passa a armazenar `perfis_refeicao: readonly PerfilDeRefeicao[]`, onde c
 Rejeitamos manter o tipo simples (`refeicoes: Refeicao[]`) e resolver na camada de geração porque não há como entregar dados corretos por dia à UI sem ou duplicar os quatro perfis como sete entradas separadas (redundância desnecessária no IndexedDB) ou fazer a UI consultar o Banco diretamente (viola ADR-0007).
 
 **Nota (revisão do ADR-0011):** `opcoes.length === 1` por Refeição continua valendo. Cada OpcaoDeRefeicao escolhida passa a carregar `porcao` (fator do Perfil de Dia; 1 para Opções não escaláveis) e `macros` já escalados; Plano sem `porcao` vale fator 1. O fator é por Perfil de Dia, calculado pelo Motor sobre os slots daquele perfil.
+
+**Nota ([ADR-0028](0028-moldes-separados-do-banco.md)):** os quatro perfis deixaram de ser um bloco só no Banco. Cada um é um Molde (dias, slots e horários) que cita Opções do Banco de refeições; o que o Plano guarda não mudou.
