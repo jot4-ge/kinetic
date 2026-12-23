@@ -5,10 +5,10 @@
 
    - Splash: SEMPRE o tratamento escuro, independente do tema (é um momento à
      parte). Fundo negro do brand (#07090C).
-   - Estados vazios: intenso no dark (figura de alto contraste emergindo do
-     negro); sutil no light (marca discreta sobre o mármore Carrara). Segue o
-     mesmo padrão de três blocos do theme.css: default = light; @media dark
-     :not([data-theme='light']) = sistema escuro; [data-theme='dark'] = toggle.
+   - Os temas seguem o padrão de três blocos do theme.css: default = light;
+     @media dark :not([data-theme='light']) = sistema escuro;
+     [data-theme='dark'] = toggle. (Os estados vazios com o busto saíram na
+     limpeza pós-fase 6, com o EstadoVazio.)
 
    Grão de filme: SVG feTurbulence inline como ::after, opacidade baixa. Sem
    arquivo externo (brand §7.3 — performance). prefers-reduced-motion é coberto
@@ -82,91 +82,4 @@
   letter-spacing: var(--tracking-tagline);
   text-transform: lowercase;
   color: #C9A84C; /* Ouro — sempre, sem variar por tema (é a splash) */
-}
-
-/* ─── Estados vazios ─────────────────────────────────────────────────────── */
-
-.estado-vazio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-4);
-}
-
-.estado-vazio__figura-wrap {
-  position: relative;
-  width: 150px;
-  line-height: 0;
-}
-
-.estado-vazio__figura {
-  display: block;
-  width: 100%;
-  height: auto;
-  -webkit-mask-image: radial-gradient(ellipse 66% 64% at 50% 42%, #000 34%, rgba(0, 0, 0, 0.45) 64%, transparent 82%);
-  mask-image: radial-gradient(ellipse 66% 64% at 50% 42%, #000 34%, rgba(0, 0, 0, 0.45) 64%, transparent 82%);
-}
-
-/* Grão dos estados vazios — presença mínima; some quase por completo no light. */
-.estado-vazio__figura-wrap::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 120px 120px;
-  pointer-events: none;
-}
-
-/* Light (default) — tratamento suave: contraste baixo, brilho levemente alto,
-   grão mínimo, a escultura como marca discreta sobre o mármore claro. */
-.estado-vazio__figura {
-  filter: grayscale(1) contrast(1.35) brightness(1.05);
-  opacity: 0.85;
-}
-.estado-vazio__figura-wrap::after {
-  opacity: 0.015;
-  mix-blend-mode: multiply;
-}
-
-/* Dark via preferência do sistema. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .estado-vazio__figura {
-    filter: grayscale(1) contrast(2.2) brightness(0.85);
-    opacity: 1;
-  }
-  :root:not([data-theme='light']) .estado-vazio__figura-wrap::after {
-    opacity: 0.06;
-    mix-blend-mode: screen;
-  }
-}
-
-/* Dark via toggle manual. */
-:root[data-theme='dark'] .estado-vazio__figura {
-  filter: grayscale(1) contrast(2.2) brightness(0.85);
-  opacity: 1;
-}
-:root[data-theme='dark'] .estado-vazio__figura-wrap::after {
-  opacity: 0.06;
-  mix-blend-mode: screen;
-}
-
-/* ─── Medalhão do Perfil ─────────────────────────────────────────────────────
-   Mesma escultura da splash (escultura-cabeca.webp), recortada em círculo
-   pequeno (layout em src/styles/perfil.css) — precisa de mais contraste que
-   os outros dois usos para não borrar em ~64px. Único uso de imagem com anel
-   de OURO PLENO (não ambiente): marca o estado atual, como o "is-hoje" do
-   calendário (brand §4.3). */
-.perfil__medalhao {
-  filter: grayscale(1) contrast(1.6) brightness(1) saturate(0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .perfil__medalhao {
-    filter: grayscale(1) contrast(1.9) brightness(0.9);
-  }
-}
-
-:root[data-theme='dark'] .perfil__medalhao {
-  filter: grayscale(1) contrast(1.9) brightness(0.9);
 }

@@ -3,7 +3,6 @@
 // lateral no PC — src/styles/shell.css).
 
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom"
-import { BotaoIcone } from "@/components/BotaoIcone"
 import { AtualizacaoPWA } from "@/components/AtualizacaoPWA"
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage"
 import { RotaRaiz } from "@/features/onboarding/RotaRaiz"
@@ -19,28 +18,7 @@ import { DiarioPage } from "@/features/diario/DiarioPage"
 
 import { Navegacao } from "@/ui"
 import { CartaoUsuario } from "@/components/CartaoUsuario"
-import { DESTINOS, destinoDoEstado, origemDoEstado, rotuloDoVoltar, voltarDaRota } from "@/features/shell/navegacao-core"
-
-function IconeVoltar() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 5l-7 7 7 7" />
-    </svg>
-  )
-}
-
-function AcaoHeader() {
-  const { pathname, state } = useLocation()
-  const navigate = useNavigate()
-  const voltarPara = voltarDaRota(pathname, origemDoEstado(state))
-  if (!voltarPara) return null
-  return (
-    <BotaoIcone rotulo={rotuloDoVoltar(voltarPara)} onClick={() => navigate(voltarPara)}>
-      <IconeVoltar />
-    </BotaoIcone>
-  )
-}
+import { DESTINOS, destinoDoEstado } from "@/features/shell/navegacao-core"
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { pathname, state } = useLocation()
@@ -60,8 +38,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   // A Hoje e as telas v2 (Semana, Progresso, Perfil, Diário, Eras, Calendário e
   // /dia/:data) ocupam a largura toda: o Hero vai de borda a borda e o
   // cabeçalho antigo sai (o Hero traz wordmark e Perfil ou Voltar). Fica o
-  // cabeçalho antigo só fora delas (o onboarding). Desde a fase 6b nenhuma
-  // rota usa app-shell--ampla (o CSS fica, sem uso).
+  // cabeçalho antigo só fora delas (o onboarding), só com o wordmark: sem
+  // Voltar, que nenhuma rota dele tinha.
   const classeShell = ehHoje ? "app-shell app-shell--hoje" : ehV2 ? "app-shell app-shell--v2" : "app-shell"
 
   const irPara = (id: string) => {
@@ -87,9 +65,6 @@ function Shell({ children }: { children: React.ReactNode }) {
             <div className="app-header-meandro" aria-hidden="true" />
             <header className="app-header">
               <span className="app-header__wordmark">KINETIC</span>
-              <div className="app-header__acoes">
-                <AcaoHeader />
-              </div>
             </header>
           </>
         )}

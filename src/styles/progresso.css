@@ -43,17 +43,6 @@
 
 .progresso-tela .progresso-tela__topo .k-hero { flex: none; }
 
-.progresso-tela__avatar {
-  width: var(--ui-touch-target-min);
-  height: var(--ui-touch-target-min);
-  display: grid;
-  place-items: center;
-  border-radius: var(--ui-radius-pill);
-  border: 1px solid var(--ouro-moldura);
-  background: var(--ouro-tint);
-  color: var(--hero-texto);
-}
-
 /* ─── Conteúdo ──────────────────────────────────────────────────────────── */
 
 .progresso-tela__grade {

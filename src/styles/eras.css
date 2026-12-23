@@ -3,6 +3,12 @@
    segundo-nivel.css.
    ─────────────────────────────────────────────────────────────────────────── */
 
+/* A raiz da tela em grade, com 16px entre o topo e o conteúdo. Vinha, por
+   coincidência de nome, da regra .eras da Histórico antiga (historico.css,
+   removido na limpeza pós-fase 6); fica aqui para a tela não mudar. Alinhar
+   com o Diário e o Calendário (sem esse espaço) está em docs/ideias.md. */
+.eras { position: relative; display: grid; gap: var(--space-4); list-style: none; }
+
 .eras__jornada-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-3); }
 
 .eras__linha-do-tempo { margin: 0; padding: 0; }

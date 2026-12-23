@@ -1,6 +1,6 @@
 /* ─── Calendário v2 — identidade v2 (fase 6b, ADR-0025) ─────────────────────
    A grade usa o Anel (src/ui); topo e grade do PC em segundo-nivel.css. O
-   Calendário antigo (calendario.css) fica sem uso, sem ser apagado.
+   Calendário antigo (calendario.css) saiu na limpeza pós-fase 6.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Contagens: cartões abaixo do Hero (celular) e no pé do Hero (PC) */

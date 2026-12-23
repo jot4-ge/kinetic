@@ -86,29 +86,6 @@
 }
 
 
-/* ─── Textura de mármore das telas amplas antigas (brand §7.3) ─────────────
-   Veio de tela-hoje.css (apagado na fase 4 com o RegistroDoDia); continua
-   servindo /calendario, /historico e /progresso (.app-shell--ampla). */
-
-.app-shell--ampla {
-  background-color: var(--bg);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='saturate'%20values='0'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'%20opacity='0.16'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-blend-mode: multiply; /* light: veios escuros sutis */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .app-shell--ampla {
-    background-blend-mode: screen; /* dark: veios claros emergindo do negro */
-  }
-}
-:root[data-theme="dark"] .app-shell--ampla {
-  background-blend-mode: screen;
-}
-:root[data-theme="light"] .app-shell--ampla {
-  background-blend-mode: multiply;
-}
-
 /* ─── Avatar do Hero (Hoje, Semana, Progresso): leva ao Perfil (fase 6a) ─── */
 
 .avatar-perfil {

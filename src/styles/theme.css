@@ -260,12 +260,6 @@ body {
   padding-bottom: calc(var(--space-6) + var(--safe-bottom));
 }
 
-@media (min-width: 768px) {
-  .app-shell--ampla {
-    max-width: 960px;
-  }
-}
-
 /* ─── Utilitário: texto só para leitor de tela ────────────────────────────
    Para quando o significado é visual (um numeral dentro de um marco, um ícone)
    e precisa existir em palavras sem ocupar espaço na tela. Não usar display:none
