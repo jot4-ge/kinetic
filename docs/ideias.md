@@ -268,16 +268,6 @@ testes: `saudacaoDoDia` (hoje-core), `formatarDesde` (perfil-core),
 
 ---
 
-## Assets órfãos
-
-`src/assets/escultura-busto.webp` ficou sem uso com o `EstadoVazio` (removido
-na limpeza pós-fase 6); o Vite já não o empacota. Os originais
-`escultura-busto.jpg` e `escultura-cabeca.jpg` (1,6 MB) também não são
-importados. `escultura-cabeca.webp` segue em uso (Splash) e `CREDITS.md`
-documenta as imagens. Pendência: avaliar a remoção dos assets órfãos.
-
----
-
 ## Backup: o que ficou de fora (ADR-0026)
 
 - **Lembrete de backup**: um aviso discreto no Perfil quando o último backup
@@ -367,3 +357,13 @@ Medido em 22/12/2026 rodando as mesmas capturas duas vezes na base
 ## Build não encerra nesta máquina
 
 build não encerra nesta máquina (net use travado no Windows)
+
+Resolvida: voltou a encerrar em 23/12.
+
+---
+
+## Remoção do legacy/
+
+- legacy/index.html expõe nome, peso, altura e a UnB num repositório público; a
+  remoção do legacy/ (depois da tag legacy-final) resolve.
+- Regras .hero-photo* do legacy/style.css ficam sem uso até a remoção.
