@@ -6,12 +6,10 @@ As esculturas usadas na interface são obras de **domínio público** do acervo
 
 | Arquivo | Uso na interface |
 |---|---|
-| `escultura-cabeca.webp` | Splash / tela de abertura; medalhão do Perfil |
-| `escultura-busto.webp` | Estados vazios |
+| `escultura-cabeca.webp` | Splash / tela de abertura |
 
-Os arquivos `escultura-cabeca.jpg` e `escultura-busto.jpg` são os originais sem
-edição (proveniência); os `.webp` correspondentes são as versões otimizadas
-efetivamente servidas pelo app. Todo o tratamento visual (grayscale, contraste,
+O arquivo `escultura-cabeca.jpg` é o original sem edição (proveniência); o
+`.webp` correspondente é a versão otimizada efetivamente servida pelo app. Todo o tratamento visual (grayscale, contraste,
 máscara radial, grão) é feito por CSS em `src/styles/esculturas.css` — as
 imagens não são pré-processadas de forma destrutiva.
 

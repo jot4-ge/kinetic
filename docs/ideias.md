@@ -268,16 +268,6 @@ testes: `saudacaoDoDia` (hoje-core), `formatarDesde` (perfil-core),
 
 ---
 
-## Assets órfãos
-
-`src/assets/escultura-busto.webp` ficou sem uso com o `EstadoVazio` (removido
-na limpeza pós-fase 6); o Vite já não o empacota. Os originais
-`escultura-busto.jpg` e `escultura-cabeca.jpg` (1,6 MB) também não são
-importados. `escultura-cabeca.webp` segue em uso (Splash) e `CREDITS.md`
-documenta as imagens. Pendência: avaliar a remoção dos assets órfãos.
-
----
-
 ## Backup: o que ficou de fora (ADR-0026)
 
 - **Lembrete de backup**: um aviso discreto no Perfil quando o último backup
