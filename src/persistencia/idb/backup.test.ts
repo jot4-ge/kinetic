@@ -1,7 +1,7 @@
 // BackupRepositorio no IdbAdapter (ADR-0026), sobre fake-indexeddb.
 // Cada teste abre um banco com nome próprio (sem estado entre testes).
 import "fake-indexeddb/auto"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { openDb } from "./db"
 import { createIdbAdapter } from "./adapter"
 import type { ConteudoParaGravar } from "../contratos"
@@ -12,6 +12,8 @@ import { construirUsuarioEPlano, ID_USUARIO_LOCAL } from "@/features/onboarding/
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
 import { openDB } from "idb"
 import { lerBackup, montarArquivo, serializarArquivo } from "@/features/backup/backup-core"
+import { exportarBackup } from "@/features/backup/exportar"
+import type { Entrega } from "@/features/backup/entregar"
 
 let contador = 0
 async function abrir() {
@@ -192,5 +194,75 @@ describe("ida e volta de um banco antigo (exportar → arquivo → importar)", (
     expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual(crus)
     const doDia = await destino.registros.listarPorPeriodo(ID_USUARIO_LOCAL, d("2026-06-20"), d("2026-06-20"))
     expect(doDia.map((r) => [r.id, r.agua_consumida_ml])).toEqual([["reg-1", null], ["reg-2", 250]])
+  })
+})
+
+describe("exportar um banco com problema (ADR-0026)", () => {
+  function entregaEspia() {
+    return vi.fn<(texto: string, nome: string) => Promise<Entrega>>(async () => "baixado")
+  }
+
+  it("banco são: entrega o arquivo (controle)", async () => {
+    const { adapter } = await abrir()
+    await adapter.backup.substituirTudo(conteudo("Atleta", "plano-a", ["2026-12-01"]))
+    const entregar = entregaEspia()
+    expect(await exportarBackup(adapter.backup, entregar)).toMatchObject({ tom: "ok" })
+    expect(entregar).toHaveBeenCalledOnce()
+    expect(lerBackup(entregar.mock.calls[0][0]).ok).toBe(true)
+  })
+
+  it("banco corrompido (o app não consegue ler): avisa e não entrega o arquivo", async () => {
+    const { db, adapter } = await abrir()
+    const c = conteudo("Atleta", "plano-a", ["2026-12-01", "2026-12-02"])
+    await adapter.backup.substituirTudo(c)
+    await db.put("registros_aderencia", { ...c.registros[0], registros_refeicao: "?" } as unknown as RegistroDeAderencia)
+    // O próprio app falha ao ler esse dia.
+    await expect(adapter.registros.buscarPorData(ID_USUARIO_LOCAL, d("2026-12-01"))).rejects.toThrow()
+
+    const entregar = entregaEspia()
+    expect(await exportarBackup(adapter.backup, entregar)).toEqual({
+      tom: "erro", texto: "Backup não gerado: há dados danificados neste aparelho, que o app não consegue ler. Nada foi alterado nos seus dados.",
+    })
+    expect(entregar).not.toHaveBeenCalled()
+  })
+
+  it("a leitura do banco falha: avisa e não entrega o arquivo", async () => {
+    const { db, adapter } = await abrir()
+    db.close()
+    const entregar = entregaEspia()
+    expect(await exportarBackup(adapter.backup, entregar)).toMatchObject({ tom: "erro" })
+    expect(entregar).not.toHaveBeenCalled()
+  })
+
+  it("Registro de um Plano que não existe: entrega com aviso, e o arquivo restaura igual", async () => {
+    const { db, adapter } = await abrir()
+    const c = conteudo("Atleta", "plano-a", ["2026-12-01", "2026-12-02"])
+    await adapter.backup.substituirTudo(c)
+    await db.put("registros_aderencia", { ...c.registros[0], plano_id: "sumiu" as PlanoId })
+    const crus = await adapter.backup.lerTudo(ID_USUARIO_LOCAL)
+
+    const entregar = entregaEspia()
+    const mensagem = await exportarBackup(adapter.backup, entregar)
+    expect(mensagem?.tom).toBe("aviso")
+    expect(mensagem?.texto).toMatch(/^Backup salvo: .+\.json\. 1 registro sem plano correspondente; será importado\.$/)
+
+    const lido = lerBackup(entregar.mock.calls[0][0])
+    expect(lido.ok).toBe(true)
+    if (!lido.ok) return
+    const destino = (await abrir()).adapter
+    await destino.backup.substituirTudo(lido.backup.conteudo)
+    expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual(crus)
+  })
+
+  it("dados legíveis que a importação recusaria (dois planos ativos): avisa e não entrega", async () => {
+    const { db, adapter } = await abrir()
+    const c = conteudo("Atleta", "plano-a", ["2026-12-01"])
+    await adapter.backup.substituirTudo(c)
+    await db.put("planos", { ...c.planos[0], id: "plano-b" as PlanoId })
+    const entregar = entregaEspia()
+    expect(await exportarBackup(adapter.backup, entregar)).toEqual({
+      tom: "erro", texto: "Backup não gerado: há dados inconsistentes neste aparelho. Nada foi alterado nos seus dados.",
+    })
+    expect(entregar).not.toHaveBeenCalled()
   })
 })

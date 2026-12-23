@@ -27,6 +27,7 @@ import { textoSugestaoNovoPlano } from "@/features/progresso/progresso-peso-core
 import { formatarPeso } from "@/features/progresso/progresso-core"
 import { numerarEras, ordenarPlanosRecentesPrimeiro, formatarDataCurta } from "@/features/historico/historico-core"
 import { VERSAO_APP } from "@/utils/versao"
+import { SeusDados } from "@/features/backup/SeusDados"
 import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDeTreino, Usuario } from "@/types"
 import {
   DIA_LETRA,
@@ -408,6 +409,7 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
         </div>
         <div className="perfil-tela__coluna">
           <Aparencia />
+          <SeusDados />
           <SegundoNivel planos={planos} inicio={inicio} hoje={hoje} />
           <Rodape />
         </div>
