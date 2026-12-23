@@ -149,6 +149,60 @@ O mesmo vale para o pré-treino "antes do JJ das 17h" do perfil SEXTA
 
 ---
 
+## Perfis de dia e rotina do usuário: decisões e fases
+
+Resultado da auditoria dos Perfis de dia (23/12/2026), com a direção aprovada
+pelo dono do projeto: primeiro separar o **molde** (quantas refeições e quando)
+da **biblioteca** (o que comer), sem mudar resultado; depois derivar o molde da
+rotina informada. Ao contrário do resto deste arquivo, as oito decisões abaixo
+**estão aprovadas**; o ADR-0028 (fase 1) vai formalizá-las. Nada disso está
+implementado.
+
+Pendências encontradas na auditoria:
+
+- **A divisão de treino não respeita os dias escolhidos.** As sessões são presas
+  ao dia da semana (`SESSOES_SEMANA`) e o Motor só filtra: Segunda, Quarta e
+  Sexta dá duas sessões, ambas de peito e tríceps; Sexta e Domingo não dá
+  nenhuma, sem aviso. Hoje não aparece porque o onboarding não envia os dias e
+  vale o cronograma padrão.
+- **Suplementos aparecem para todos.** Todas as opções de pré-treino têm whey, e
+  o checklist padrão traz "Tomar creatina e vitaminas", sem perguntar se a
+  pessoa usa.
+
+Decisões aprovadas:
+
+1. **Horários:** o app propõe, a partir de acordar, dormir e treino, e o usuário
+   edita.
+2. **Número de refeições:** de 3 a 6 por dia, padrão 4 ou 5, com aviso quando a
+   meta não couber.
+3. **Refeição Livre:** desligada por padrão; o usuário liga e escolhe o dia.
+4. **Mudança nos dias de treino:** o cardápio fica congelado no Plano e o app
+   oferece gerar um novo.
+5. **Fator de atividade:** hoje não depende dos dias de treino. A decisão de
+   passar a depender fica para a fase do Motor, com revisão de nutricionista;
+   até lá o cálculo não muda.
+6. **Suplementos:** só para quem disser que usa, inclusive o item do checklist.
+7. **Padrão atual:** os quatro Perfis de dia continuam valendo até o onboarding
+   novo existir.
+8. **Divisão de treino:** ADR próprio, pronto antes de o onboarding perguntar os
+   dias.
+
+Fases, cada uma com auditoria, aprovação e PR próprios:
+
+- **0.** Acertos nos ADRs 0021 e 0027 e este registro.
+- **1.** ADR-0028 e separação de molde e biblioteca, com resultado idêntico.
+- **2.** Curadoria do Banco: cerca de 10 opções novas para as restrições (RF23),
+  mais as pendências do ADR-0027.
+- **3.** Motor: molde pela rotina, filtro de restrições, falha explícita quando
+  uma refeição fica sem opção e regra de menores de 18 anos.
+- **4.** Divisão de treino por número de dias (pode andar junto com 2 e 3).
+- **5.** Onboarding novo: perguntas, consentimento e campos opcionais. Depende
+  de 3 e 4.
+- **6.** Revisão de nutricionista, que bloqueia o uso por terceiros.
+- **7.** Login e nuvem (ADR-0017). Depende de 5 e 6.
+
+---
+
 ## Revisão de nutricionista antes de uso por terceiros
 
 Os macros do Banco são estimativas (TACO 4ª ed. e rótulos típicos), as metas
