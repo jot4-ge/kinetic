@@ -145,7 +145,8 @@ dado para isso (RF23); falta o Motor filtrar por ele e o onboarding coletar.
 Mexer na estrutura da TERCA (ex.: um quinto slot) foi recusado na curadoria
 exatamente por ser rotina pessoal: fica para esse desenho.
 O mesmo vale para o pré-treino "antes do JJ das 17h" do perfil SEXTA
-(`REFEICOES_SEXTA`), que o ADR-0024 deixou fora da unificação do jiu-jítsu.
+(Molde SEXTA, em `moldes.ts`), que o ADR-0024 deixou fora da unificação do
+jiu-jítsu.
 
 ---
 
@@ -153,10 +154,10 @@ O mesmo vale para o pré-treino "antes do JJ das 17h" do perfil SEXTA
 
 Resultado da auditoria dos Perfis de dia (23/12/2026), com a direção aprovada
 pelo dono do projeto: primeiro separar o **molde** (quantas refeições e quando)
-da **biblioteca** (o que comer), sem mudar resultado; depois derivar o molde da
+do **Banco** (o que comer), sem mudar resultado; depois derivar o molde da
 rotina informada. Ao contrário do resto deste arquivo, as oito decisões abaixo
-**estão aprovadas**; o ADR-0028 (fase 1) vai formalizá-las. Nada disso está
-implementado.
+**estão aprovadas** e registradas no ADR-0028. Só a separação está implementada
+(fase 1).
 
 Pendências encontradas na auditoria:
 
@@ -190,9 +191,14 @@ Decisões aprovadas:
 Fases, cada uma com auditoria, aprovação e PR próprios:
 
 - **0.** Acertos nos ADRs 0021 e 0027 e este registro.
-- **1.** ADR-0028 e separação de molde e biblioteca, com resultado idêntico.
+- **1.** ADR-0028 e separação de molde e Banco, com resultado idêntico. Feita: as
+  escolhas de hoje estão congeladas em dois arquivos de referência
+  (`perfis-padrao.golden.json` e `cardapios.golden.json`).
 - **2.** Curadoria do Banco: cerca de 10 opções novas para as restrições (RF23),
-  mais as pendências do ADR-0027.
+  mais as pendências do ADR-0027. É a **única fase que pode refazer as
+  referências congeladas**, com o diff aprovado pelo dono do projeto. Unificar
+  também as duas descrições mais curtas do fim de semana (mingau e arroz com
+  frango), mantidas nos Moldes para não mudar resultado.
 - **3.** Motor: molde pela rotina, filtro de restrições, falha explícita quando
   uma refeição fica sem opção e regra de menores de 18 anos.
 - **4.** Divisão de treino por número de dias (pode andar junto com 2 e 3).

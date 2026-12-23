@@ -59,8 +59,12 @@ Conjunto curado de Opções de Refeição e exercícios mantido manualmente (nã
 _Evitar_: biblioteca, catálogo, base de dados de alimentos
 
 **Perfil de Dia**:
-Agrupamento de Refeições que se aplica a um ou mais dias da semana com o mesmo padrão alimentar. Um Plano contém múltiplos Perfis de Dia: a UI exibe o Perfil correspondente ao dia atual usando `resolverPerfilDia`. Simétrico ao conceito de SessaoTreino, que agrupa exercícios por dia de treino. O Banco de Opções define quatro Perfis: CEDO (Seg/Qua/Qui), TERCA, SEXTA e FIM_DE_SEMANA (Sáb/Dom).
+Agrupamento de Refeições que se aplica a um ou mais dias da semana com o mesmo padrão alimentar. Um Plano contém múltiplos Perfis de Dia: a UI exibe o Perfil correspondente ao dia atual usando `resolverPerfilDia`. Simétrico ao conceito de SessaoTreino, que agrupa exercícios por dia de treino. Os Perfis nascem de um Molde. Os quatro Moldes padrão são CEDO (Seg/Qua/Qui), TERCA, SEXTA e FIM_DE_SEMANA (Sáb/Dom).
 _Evitar_: cardápio do dia, template de dia, plano diário
+
+**Molde**:
+Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e a lista de slots, cada um com tipo (café, lanche, principal, pré-treino, ceia), horário e as Opções permitidas, em ordem (ADR-0028). Diz o *quando*; o *o quê* está no Banco de Opções (`BANCO_REFEICOES`). O Motor de Geração recebe os Moldes, e o Plano guarda só o resultado, como Perfis de Dia. Os Moldes padrão são a rotina do primeiro usuário, não regra do produto.
+_Evitar_: template, modelo de dia, grade
 
 **Refeição**:
 Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (ex: Café da manhã às 07:00 no perfil CEDO; Café da manhã às 08:30 no perfil TERCA). Contém uma ou mais Opções de Refeição, cada uma com macros precisos. O Motor de Geração seleciona exatamente uma Opção por slot ao montar o Plano.
