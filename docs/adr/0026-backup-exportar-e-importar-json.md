@@ -1,6 +1,6 @@
 # Backup: exportar e importar os dados em JSON
 
-> Status: proposta (vira "aceita" no PR, com a aprovação). Estende o [ADR-0007](0007-camada-de-persistencia-abstraida.md) (a Camada de Persistência ganha leitura total e substituição atômica), abre uma exceção explícita no [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (pesos não se apagam, salvo por uma restauração confirmada) e confere, na importação, a invariante do [ADR-0002](0002-plano-arquivado-nao-substituido.md) (um único Plano Ativo).
+> Status: aceita (23/12/2026). Estende o [ADR-0007](0007-camada-de-persistencia-abstraida.md) (a Camada de Persistência ganha leitura total e substituição atômica), abre uma exceção explícita no [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (pesos não se apagam, salvo por uma restauração confirmada) e confere, na importação, a invariante do [ADR-0002](0002-plano-arquivado-nao-substituido.md) (um único Plano Ativo).
 
 Os dados do Kinetic vivem só no IndexedDB do aparelho (Camada 1, sem backend). Limpar os dados do navegador, trocar de aparelho ou desinstalar o PWA apaga tudo. Até a nuvem (Camada 2), o Usuário precisa de um backup manual.
 
