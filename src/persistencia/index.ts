@@ -12,6 +12,9 @@ export type {
   RegistroRepositorio,
   PesoRepositorio,
   AtividadeLivreRepositorio,
+  BackupRepositorio,
+  ConteudoCru,
+  ConteudoParaGravar,
 } from "./contratos"
 
 export { openDb, DB_NAME, DB_VERSION } from "./idb/db"

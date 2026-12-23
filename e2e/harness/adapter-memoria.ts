@@ -143,5 +143,28 @@ export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia
         )
       },
     },
+
+    // ADR-0026: o mesmo contrato do IdbAdapter. Em memória não há falha no
+    // meio (sem E/S): esvazia e preenche os Maps de uma vez.
+    backup: {
+      async lerTudo(usuarioId: UsuarioId) {
+        const doUsuario = <T extends { usuario_id: string }>(m: Map<string, T>) => [...m.values()].filter((x) => x.usuario_id === usuarioId)
+        return {
+          usuario: usuarios.get(usuarioId) ?? null,
+          planos: doUsuario(planos),
+          registros: doUsuario(registros),
+          pesos: doUsuario(pesos),
+          atividades: doUsuario(atividades),
+        }
+      },
+      async substituirTudo(conteudo) {
+        for (const m of [usuarios, planos, registros, pesos, atividades] as Map<string, unknown>[]) m.clear()
+        usuarios.set(conteudo.usuario.id, conteudo.usuario)
+        for (const p of conteudo.planos) planos.set(p.id, p)
+        for (const r of conteudo.registros) registros.set(r.id, r)
+        for (const p of conteudo.pesos) pesos.set(p.id, p)
+        for (const a of conteudo.atividades) atividades.set(a.id, a)
+      },
+    },
   }
 }

@@ -110,6 +110,38 @@ export interface AtividadeLivreRepositorio {
   listarPorPeriodo(usuarioId: UsuarioId, de: ISODate, ate: ISODate): Promise<AtividadeLivre[]>
 }
 
+// ─── BackupRepositorio ─────────────────────────────────────────────────────
+// ADR-0026: o backup do Usuário inteiro. A primeira operação sobre várias
+// stores — por isso fica atrás da interface, como arquivarEAtivar.
+//
+// lerTudo: os objetos COMO ESTÃO no banco (sem parse: o backup preserva campos
+// legados e desconhecidos), numa transação de leitura — um retrato coerente.
+// substituirTudo: esvazia as cinco stores do Usuário e grava o conteúdo, numa
+// transação só: se algo falha (ou a aba fecha no meio), nada muda. Quem chama
+// já validou o conteúdo (backup-core); a store de exercícios não é tocada.
+// Camada 1 é de um Usuário só: esvaziar a store inteira é esvaziar a dele.
+
+export interface ConteudoCru {
+  readonly usuario: unknown
+  readonly planos: readonly unknown[]
+  readonly registros: readonly unknown[]
+  readonly pesos: readonly unknown[]
+  readonly atividades: readonly unknown[]
+}
+
+export interface ConteudoParaGravar {
+  readonly usuario: Usuario
+  readonly planos: readonly Plano[]
+  readonly registros: readonly RegistroDeAderencia[]
+  readonly pesos: readonly RegistroDePeso[]
+  readonly atividades: readonly AtividadeLivre[]
+}
+
+export interface BackupRepositorio {
+  lerTudo(usuarioId: UsuarioId): Promise<ConteudoCru>
+  substituirTudo(conteudo: ConteudoParaGravar): Promise<void>
+}
+
 // ─── CamadaDePersistencia — unified seam ──────────────────────────────────
 // The single value the rest of the app receives (via React context or DI).
 // Camada 1: IdbAdapter (src/persistencia/idb/index.ts) — TODO
@@ -122,4 +154,5 @@ export interface CamadaDePersistencia {
   readonly registros:  RegistroRepositorio
   readonly pesos:      PesoRepositorio
   readonly atividades: AtividadeLivreRepositorio
+  readonly backup:     BackupRepositorio
 }
