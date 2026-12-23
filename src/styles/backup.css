@@ -1,0 +1,111 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Backup (ADR-0026): o cartão "Seus dados" do Perfil, o painel "Importar
+   backup" (dentro de um <dialog>) e a entrada "Restaurar de um backup" no
+   onboarding. Só tokens: cores do tema, espaços, raios e fontes da UI.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.seus-dados__texto,
+.restaurar-backup__texto {
+  margin: 0;
+  font: 14px/20px var(--ui-font-body);
+  color: var(--text-muted);
+}
+
+.seus-dados__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.seus-dados__acoes > .k-botao { flex: 1 1 auto; }
+
+/* A região aria-live existe sempre (vazia ocupa nada): o anúncio é certo. */
+.seus-dados__mensagem:empty { display: none; }
+
+.seus-dados__resultado,
+.restaurar-backup__resultado {
+  margin: 0;
+  font: 13px/19px var(--ui-font-body);
+  color: var(--text-muted);
+}
+
+/* O texto diz o resultado; a cor só reforça. */
+.seus-dados__resultado.is-erro,
+.restaurar-backup__resultado.is-erro { color: var(--feedback-erro); }
+.seus-dados__resultado.is-aviso,
+.restaurar-backup__resultado.is-aviso { color: var(--accent-text); }
+
+/* ─── Painel ──────────────────────────────────────────────────────────── */
+
+.backup-painel {
+  display: grid;
+  gap: var(--ui-space-4);
+  font-family: var(--ui-font-body);
+}
+
+.backup-painel__resumo {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin: 0;
+}
+
+.backup-painel__resumo > div { display: grid; gap: 2px; }
+
+.backup-painel__resumo dt {
+  font: 12px/16px var(--ui-font-body);
+  color: var(--text-muted);
+}
+
+.backup-painel__resumo dd {
+  margin: 0;
+  font: 14px/20px var(--ui-font-data);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.backup-painel__aviso {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ouro-tint);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text);
+}
+
+.backup-painel__erro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--feedback-erro);
+}
+
+/* Celular: um botão por linha, o principal por último (perto do polegar). */
+.backup-painel__acoes {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+@media (min-width: 768px) {
+  .backup-painel__acoes {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* "Baixar backup dos dados atuais" ocupa a linha toda, acima dos dois. */
+  .backup-painel__acoes > .k-botao--fantasma { grid-column: 1 / -1; }
+}
+
+/* ─── Onboarding ──────────────────────────────────────────────────────── */
+
+.restaurar-backup {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-6);
+  padding: var(--ui-space-5) 0 var(--ui-space-6);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.restaurar-backup__titulo {
+  margin: 0;
+  font: 500 17px/24px var(--font-display);
+  color: var(--text);
+}

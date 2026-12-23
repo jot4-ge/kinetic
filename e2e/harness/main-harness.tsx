@@ -28,6 +28,7 @@ import "@/styles/segundo-nivel.css"
 import "@/styles/diario.css"
 import "@/styles/eras.css"
 import "@/styles/calendario-v2.css"
+import "@/styles/backup.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
@@ -56,9 +57,20 @@ const cenarioPlano = (params.get("plano") ?? undefined) as CenarioPlano | undefi
 // Diário, Eras e Calendário); dias=300 para medir o Diário com jornada longa.
 const cenarioEras = (params.get("eras") ?? undefined) as CenarioEras | undefined
 const diasDaJornada = params.get("dias") ? Number(params.get("dias")) : undefined
-const persistencia = contarConsultas(criarAdapterMemoria(
-  montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada),
-))
+const sementeDoCenario = montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada)
+// ?banco=corrompido — o primeiro Registro fica fora do schema (backup,
+// ADR-0026: exportar avisa e não entrega o arquivo).
+const bancoCorrompido = params.get("banco") === "corrompido"
+// ?referencia=quebrada — os 5 Registros mais recentes apontam para um Plano
+// que não existe (as telas aguentam; o backup avisa, ADR-0026).
+const referenciaQuebrada = params.get("referencia") === "quebrada"
+const recentes = new Set([...sementeDoCenario.registros].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5).map((r) => r.id))
+const registrosDaSemente = sementeDoCenario.registros.map((r, i) => {
+  if (bancoCorrompido && i === 0) return { ...r, agua_consumida_ml: "?" as unknown as number }
+  if (referenciaQuebrada && recentes.has(r.id)) return { ...r, plano_id: "plano-que-nao-existe" as typeof r.plano_id }
+  return r
+})
+const persistencia = contarConsultas(criarAdapterMemoria({ ...sementeDoCenario, registros: registrosDaSemente }))
 
 // Conta as chamadas a cada método da persistência (fase 6b: o teste de
 // desempenho do Diário confirma que não há uma consulta por dia). Só leitura

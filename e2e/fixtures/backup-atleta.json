@@ -1,0 +1,2319 @@
+{
+  "formato": "kinetic-backup",
+  "versao_formato": 1,
+  "versao_app": "1.0.0",
+  "exportado_em": "2026-07-28T21:15:00.000Z",
+  "db_version": 3,
+  "dados": {
+    "usuario": {
+      "id": "usuario-local",
+      "nome": "Atleta",
+      "email": "usuario@exemplo.invalid",
+      "peso_kg": 79.8,
+      "altura_cm": 178,
+      "idade": 30,
+      "sexo": "M",
+      "fator_atividade": "ModeramenteAtivo",
+      "objetivo": "Cutting",
+      "plano_ativo_id": "atleta-plano-2",
+      "criado_em": "2026-07-06T15:00:00.000Z",
+      "rotina_treino": {
+        "treinos": [
+          {
+            "dia_da_semana": "Segunda",
+            "horario": "18:30",
+            "duracao_min": 60
+          },
+          {
+            "dia_da_semana": "Quarta",
+            "horario": "18:30",
+            "duracao_min": 60
+          },
+          {
+            "dia_da_semana": "Sexta",
+            "horario": "07:00",
+            "duracao_min": 45
+          }
+        ]
+      }
+    },
+    "planos": [
+      {
+        "objetivo": "Bulk",
+        "meta_calorica_diaria": 3103,
+        "meta_proteina_diaria_g": 148,
+        "meta_carboidrato_diaria_g": 479,
+        "meta_gordura_diaria_g": 66,
+        "meta_agua_diaria_ml": 2870,
+        "perfis_refeicao": [
+          {
+            "dias": [
+              "Segunda",
+              "Quarta",
+              "Quinta"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "07:00",
+                "opcoes": [
+                  {
+                    "id": "shake-proteico",
+                    "descricao": "Shake (150g banana · 200ml leite desnatado · 30g whey · 20g aveia)",
+                    "macros": {
+                      "kcal": 541,
+                      "proteina_g": 44,
+                      "carboidrato_g": 79,
+                      "gordura_g": 5
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "gluten",
+                      "suplemento"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "11:30",
+                "opcoes": [
+                  {
+                    "id": "pao-queijo-frango",
+                    "descricao": "Pão francês · 20g queijo · 100g frango desfiado",
+                    "macros": {
+                      "kcal": 471,
+                      "proteina_g": 53,
+                      "carboidrato_g": 35,
+                      "gordura_g": 13
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "carne"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "almoco",
+                "nome": "Almoço",
+                "horario": "14:00",
+                "opcoes": [
+                  {
+                    "id": "arroz-feijao-frango",
+                    "descricao": "Arroz branco (150g) · Feijão (100g) · Frango grelhado (150g) · Salada à vontade",
+                    "macros": {
+                      "kcal": 676,
+                      "proteina_g": 72,
+                      "carboidrato_g": 74,
+                      "gordura_g": 10
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "pre-treino",
+                "nome": "Pré-treino",
+                "horario": "16:15",
+                "opcoes": [
+                  {
+                    "id": "aveia-whey-fruta",
+                    "descricao": "40g aveia · 30g whey · 1 fruta",
+                    "macros": {
+                      "kcal": 480,
+                      "proteina_g": 38,
+                      "carboidrato_g": 68,
+                      "gordura_g": 7
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "jantar",
+                "nome": "Jantar",
+                "horario": "20:00",
+                "opcoes": [
+                  {
+                    "id": "arroz-feijao-frango",
+                    "descricao": "Arroz branco (150g) · Feijão (100g) · Frango grelhado (150g) · Salada à vontade",
+                    "macros": {
+                      "kcal": 676,
+                      "proteina_g": 72,
+                      "carboidrato_g": 74,
+                      "gordura_g": 10
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "22:00",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-leve",
+                    "descricao": "200g iogurte desnatado · 30g whey (mais leve)",
+                    "macros": {
+                      "kcal": 257,
+                      "proteina_g": 39,
+                      "carboidrato_g": 20,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Terca"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "08:30",
+                "opcoes": [
+                  {
+                    "id": "pao-ovos-cafe-com-leite",
+                    "descricao": "2 pães franceses (100g) · 3 ovos mexidos · 30g queijo minas · café com 200ml leite integral",
+                    "macros": {
+                      "kcal": 988,
+                      "proteina_g": 55,
+                      "carboidrato_g": 98,
+                      "gordura_g": 42
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "ovo",
+                      "lactose"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "12:30",
+                "opcoes": [
+                  {
+                    "id": "sanduiche-pasta-amendoim",
+                    "descricao": "Pão de forma integral (2 fatias, 50g) · 20g pasta de amendoim · 1 banana · 200ml leite integral",
+                    "macros": {
+                      "kcal": 693,
+                      "proteina_g": 24,
+                      "carboidrato_g": 90,
+                      "gordura_g": 27
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "oleaginosas",
+                      "lactose"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "almoco-jantar",
+                "nome": "Almoço / Jantar",
+                "horario": "18:00",
+                "opcoes": [
+                  {
+                    "id": "prato-reforcado-carne",
+                    "descricao": "Arroz branco (200g) · Feijão (150g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+                    "macros": {
+                      "kcal": 932,
+                      "proteina_g": 67,
+                      "carboidrato_g": 109,
+                      "gordura_g": 25
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "21:00",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-frutas",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1~2 frutas",
+                    "macros": {
+                      "kcal": 496,
+                      "proteina_g": 50,
+                      "carboidrato_g": 67,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Sexta"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "08:30",
+                "opcoes": [
+                  {
+                    "id": "pao-ovos-cafe-com-leite",
+                    "descricao": "2 pães franceses (100g) · 3 ovos mexidos · 30g queijo minas · café com 200ml leite integral",
+                    "macros": {
+                      "kcal": 918,
+                      "proteina_g": 51,
+                      "carboidrato_g": 91,
+                      "gordura_g": 39
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "ovo",
+                      "lactose"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "12:30",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-fruta",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1 fruta",
+                    "macros": {
+                      "kcal": 393,
+                      "proteina_g": 46,
+                      "carboidrato_g": 47,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "pre-treino",
+                "nome": "Pré-treino",
+                "horario": "16:15",
+                "opcoes": [
+                  {
+                    "id": "aveia-whey-fruta",
+                    "descricao": "40g aveia · 30g whey · 1 fruta (antes do JJ das 17h)",
+                    "macros": {
+                      "kcal": 480,
+                      "proteina_g": 38,
+                      "carboidrato_g": 68,
+                      "gordura_g": 7
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "almoco-jantar",
+                "nome": "Almoço / Jantar",
+                "horario": "18:00",
+                "opcoes": [
+                  {
+                    "id": "arroz-feijao-carne",
+                    "descricao": "Arroz branco (150g) · Feijão (100g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+                    "macros": {
+                      "kcal": 736,
+                      "proteina_g": 57,
+                      "carboidrato_g": 74,
+                      "gordura_g": 23
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "21:00",
+                "opcoes": [
+                  {
+                    "id": "vitamina-banana-amendoim",
+                    "descricao": "Vitamina: 250ml leite integral · 1 banana · 20g aveia · 15g pasta de amendoim",
+                    "macros": {
+                      "kcal": 575,
+                      "proteina_g": 21,
+                      "carboidrato_g": 70,
+                      "gordura_g": 23
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "gluten",
+                      "oleaginosas"
+                    ],
+                    "porcao": 1.3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Sabado",
+              "Domingo"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "09:00",
+                "opcoes": [
+                  {
+                    "id": "ovos-pao-fruta",
+                    "descricao": "3 ovos + pão francês (50g) + 1 fruta",
+                    "macros": {
+                      "kcal": 666,
+                      "proteina_g": 36,
+                      "carboidrato_g": 77,
+                      "gordura_g": 24
+                    },
+                    "restricoes": [
+                      "ovo",
+                      "gluten"
+                    ],
+                    "porcao": 1.5
+                  }
+                ]
+              },
+              {
+                "id": "almoco",
+                "nome": "Almoço",
+                "horario": "12:00",
+                "opcoes": [
+                  {
+                    "id": "refeicao-livre",
+                    "descricao": "Refeição livre (o que quiser — abaixo de 1000 kcal)",
+                    "macros": {
+                      "kcal": 900,
+                      "proteina_g": 30,
+                      "carboidrato_g": 105,
+                      "gordura_g": 40
+                    },
+                    "restricoes": [],
+                    "escalavel": false,
+                    "porcao": 1
+                  }
+                ]
+              },
+              {
+                "id": "lanche-pre-treino",
+                "nome": "Lanche / Pré-treino",
+                "horario": "15:30",
+                "opcoes": [
+                  {
+                    "id": "aveia-whey",
+                    "descricao": "40g aveia · 30g whey (sem fruta — treino em seguida)",
+                    "macros": {
+                      "kcal": 410,
+                      "proteina_g": 42,
+                      "carboidrato_g": 44,
+                      "gordura_g": 8
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.5
+                  }
+                ]
+              },
+              {
+                "id": "jantar-ceia",
+                "nome": "Jantar + Ceia",
+                "horario": "20:00",
+                "opcoes": [
+                  {
+                    "id": "jantar-ceia-padrao",
+                    "descricao": "Refeição padrão (carb + proteína + salada) · iogurte/whey na ceia",
+                    "macros": {
+                      "kcal": 1077,
+                      "proteina_g": 128,
+                      "carboidrato_g": 108,
+                      "gordura_g": 15
+                    },
+                    "restricoes": [
+                      "carne",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.5
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "sessoes_treino": [
+          {
+            "id": "sessao-segunda",
+            "dia_da_semana": "Segunda",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "supino-reto-barra",
+                    "exercicio_id": "supino-reto-barra"
+                  },
+                  {
+                    "id": "supino-inclinado-pesado",
+                    "exercicio_id": "supino-inclinado-pesado"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "crucifixo-inclinado",
+                    "exercicio_id": "crucifixo-inclinado"
+                  },
+                  {
+                    "id": "peck-deck-volume",
+                    "exercicio_id": "peck-deck-volume"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "crossover-alto",
+                    "exercicio_id": "crossover-alto"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "triceps-pulley-corda",
+                    "exercicio_id": "triceps-pulley-corda"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "triceps-testa",
+                    "exercicio_id": "triceps-testa"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-terca",
+            "dia_da_semana": "Terca",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "puxada-larga",
+                    "exercicio_id": "puxada-larga"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "remada-curvada",
+                    "exercicio_id": "remada-curvada"
+                  },
+                  {
+                    "id": "remada-unilateral",
+                    "exercicio_id": "remada-unilateral"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "puxada-neutra-fechada",
+                    "exercicio_id": "puxada-neutra-fechada"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "pullover-haltere",
+                    "exercicio_id": "pullover-haltere"
+                  },
+                  {
+                    "id": "pullover-polia",
+                    "exercicio_id": "pullover-polia"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "rosca-direta-barra",
+                    "exercicio_id": "rosca-direta-barra"
+                  },
+                  {
+                    "id": "rosca-martelo",
+                    "exercicio_id": "rosca-martelo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "rosca-21-barra",
+                    "exercicio_id": "rosca-21-barra"
+                  },
+                  {
+                    "id": "rosca-concentrada",
+                    "exercicio_id": "rosca-concentrada"
+                  },
+                  {
+                    "id": "rosca-spider-curl",
+                    "exercicio_id": "rosca-spider-curl"
+                  },
+                  {
+                    "id": "rosca-cabo-unilateral",
+                    "exercicio_id": "rosca-cabo-unilateral"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-quarta",
+            "dia_da_semana": "Quarta",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "supino-inclinado-pump",
+                    "exercicio_id": "supino-inclinado-pump"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "crossover-baixo",
+                    "exercicio_id": "crossover-baixo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "flexao-lenta",
+                    "exercicio_id": "flexao-lenta"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "peck-deck-pump",
+                    "exercicio_id": "peck-deck-pump"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-quinta",
+            "dia_da_semana": "Quinta",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "arnold-press",
+                    "exercicio_id": "arnold-press"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "elevacao-lateral-drop",
+                    "exercicio_id": "elevacao-lateral-drop"
+                  },
+                  {
+                    "id": "elevacao-lateral-cabo",
+                    "exercicio_id": "elevacao-lateral-cabo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "elevacao-frontal-alt",
+                    "exercicio_id": "elevacao-frontal-alt"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "crucifixo-inverso",
+                    "exercicio_id": "crucifixo-inverso"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "face-pull",
+                    "exercicio_id": "face-pull"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "encolhimento-ombros",
+                    "exercicio_id": "encolhimento-ombros"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-sabado",
+            "dia_da_semana": "Sabado",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "agachamento-livre",
+                    "exercicio_id": "agachamento-livre"
+                  },
+                  {
+                    "id": "leg-press-45",
+                    "exercicio_id": "leg-press-45"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "hack-squat",
+                    "exercicio_id": "hack-squat"
+                  },
+                  {
+                    "id": "cadeira-extensora",
+                    "exercicio_id": "cadeira-extensora"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "stiff-romeno",
+                    "exercicio_id": "stiff-romeno"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "mesa-flexora",
+                    "exercicio_id": "mesa-flexora"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "panturrilha-em-pe",
+                    "exercicio_id": "panturrilha-em-pe"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "abdominal-crunch-maquina",
+                    "exercicio_id": "abdominal-crunch-maquina"
+                  },
+                  {
+                    "id": "abdominal-remador",
+                    "exercicio_id": "abdominal-remador"
+                  }
+                ]
+              },
+              {
+                "id": "slot-7",
+                "ordem": 7,
+                "opcoes": [
+                  {
+                    "id": "prancha-lateral",
+                    "exercicio_id": "prancha-lateral"
+                  },
+                  {
+                    "id": "abdominal-infra",
+                    "exercicio_id": "abdominal-infra"
+                  }
+                ]
+              },
+              {
+                "id": "slot-8",
+                "ordem": 8,
+                "opcoes": [
+                  {
+                    "id": "abdominal-bicicleta",
+                    "exercicio_id": "abdominal-bicicleta"
+                  }
+                ]
+              },
+              {
+                "id": "slot-9",
+                "ordem": 9,
+                "opcoes": [
+                  {
+                    "id": "puxada-larga",
+                    "exercicio_id": "puxada-larga"
+                  }
+                ]
+              },
+              {
+                "id": "slot-10",
+                "ordem": 10,
+                "opcoes": [
+                  {
+                    "id": "remada-maquina",
+                    "exercicio_id": "remada-maquina"
+                  }
+                ]
+              },
+              {
+                "id": "slot-11",
+                "ordem": 11,
+                "opcoes": [
+                  {
+                    "id": "pullover-polia",
+                    "exercicio_id": "pullover-polia"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          }
+        ],
+        "checklist_template": [
+          {
+            "id": "agua-completa",
+            "descricao": "Beber toda a água do dia"
+          },
+          {
+            "id": "dormir-7h",
+            "descricao": "Dormir pelo menos 7 horas"
+          },
+          {
+            "id": "sem-pular-refeicao",
+            "descricao": "Não pular nenhuma refeição"
+          },
+          {
+            "id": "suplementacao",
+            "descricao": "Tomar creatina e vitaminas"
+          }
+        ],
+        "id": "atleta-plano-1",
+        "usuario_id": "usuario-local",
+        "autor_id": "usuario-local",
+        "criado_em": "2026-03-02T15:00:00.000Z",
+        "vigencia": {
+          "status": "arquivado",
+          "inicio": "2026-03-02",
+          "fim": "2026-07-06"
+        }
+      },
+      {
+        "objetivo": "Cutting",
+        "meta_calorica_diaria": 2244,
+        "meta_proteina_diaria_g": 176,
+        "meta_carboidrato_diaria_g": 241,
+        "meta_gordura_diaria_g": 64,
+        "meta_agua_diaria_ml": 2793,
+        "perfis_refeicao": [
+          {
+            "dias": [
+              "Segunda",
+              "Quarta",
+              "Quinta"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "07:00",
+                "opcoes": [
+                  {
+                    "id": "shake-proteico",
+                    "descricao": "Shake (150g banana · 200ml leite desnatado · 30g whey · 20g aveia)",
+                    "macros": {
+                      "kcal": 395,
+                      "proteina_g": 32,
+                      "carboidrato_g": 58,
+                      "gordura_g": 4
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "gluten",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "11:30",
+                "opcoes": [
+                  {
+                    "id": "pao-queijo-frango",
+                    "descricao": "Pão francês · 20g queijo · 100g frango desfiado",
+                    "macros": {
+                      "kcal": 344,
+                      "proteina_g": 39,
+                      "carboidrato_g": 26,
+                      "gordura_g": 10
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "carne"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "almoco",
+                "nome": "Almoço",
+                "horario": "14:00",
+                "opcoes": [
+                  {
+                    "id": "hamburguer-caseiro",
+                    "descricao": "Pão hambúrguer (50g) · Patinho moído (150g) · 20g queijo · Alface/tomate · 1 fruta",
+                    "macros": {
+                      "kcal": 489,
+                      "proteina_g": 43,
+                      "carboidrato_g": 48,
+                      "gordura_g": 14
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "carne"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "pre-treino",
+                "nome": "Pré-treino",
+                "horario": "16:15",
+                "opcoes": [
+                  {
+                    "id": "pao-whey-agua",
+                    "descricao": "Pão francês (50g) · 30g whey com água",
+                    "macros": {
+                      "kcal": 238,
+                      "proteina_g": 26,
+                      "carboidrato_g": 28,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "jantar",
+                "nome": "Jantar",
+                "horario": "20:00",
+                "opcoes": [
+                  {
+                    "id": "hamburguer-caseiro",
+                    "descricao": "Pão hambúrguer (50g) · Patinho moído (150g) · 20g queijo · Alface/tomate · 1 fruta",
+                    "macros": {
+                      "kcal": 489,
+                      "proteina_g": 43,
+                      "carboidrato_g": 48,
+                      "gordura_g": 14
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "carne"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "22:00",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-fruta",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1 fruta (caseína natural)",
+                    "macros": {
+                      "kcal": 287,
+                      "proteina_g": 33,
+                      "carboidrato_g": 34,
+                      "gordura_g": 2
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Terca"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "08:30",
+                "opcoes": [
+                  {
+                    "id": "mingau-aveia-whey-fruta",
+                    "descricao": "Mingau: 55g aveia em flocos · 30g whey · 1 fruta fatiada · canela + adoçante",
+                    "macros": {
+                      "kcal": 596,
+                      "proteina_g": 43,
+                      "carboidrato_g": 87,
+                      "gordura_g": 8
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "12:30",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-fruta",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1 fruta",
+                    "macros": {
+                      "kcal": 423,
+                      "proteina_g": 49,
+                      "carboidrato_g": 50,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "almoco-jantar",
+                "nome": "Almoço / Jantar",
+                "horario": "18:00",
+                "opcoes": [
+                  {
+                    "id": "arroz-feijao-frango",
+                    "descricao": "Arroz branco (150g) · Feijão (100g) · Frango grelhado (150g) · Salada à vontade",
+                    "macros": {
+                      "kcal": 728,
+                      "proteina_g": 77,
+                      "carboidrato_g": 80,
+                      "gordura_g": 11
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "21:00",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-frutas",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1~2 frutas",
+                    "macros": {
+                      "kcal": 496,
+                      "proteina_g": 50,
+                      "carboidrato_g": 67,
+                      "gordura_g": 3
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.4
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Sexta"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "08:30",
+                "opcoes": [
+                  {
+                    "id": "pao-queijo-frango-fruta",
+                    "descricao": "Pão francês · 20g queijo · 100g frango desfiado · 1 fruta",
+                    "macros": {
+                      "kcal": 481,
+                      "proteina_g": 44,
+                      "carboidrato_g": 53,
+                      "gordura_g": 11
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "carne"
+                    ],
+                    "porcao": 1.05
+                  }
+                ]
+              },
+              {
+                "id": "lanche",
+                "nome": "Lanche",
+                "horario": "12:30",
+                "opcoes": [
+                  {
+                    "id": "iogurte-whey-fruta",
+                    "descricao": "200g iogurte zero gordura · 30g whey · 1 fruta",
+                    "macros": {
+                      "kcal": 317,
+                      "proteina_g": 37,
+                      "carboidrato_g": 38,
+                      "gordura_g": 2
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.05
+                  }
+                ]
+              },
+              {
+                "id": "pre-treino",
+                "nome": "Pré-treino",
+                "horario": "16:15",
+                "opcoes": [
+                  {
+                    "id": "aveia-whey-fruta",
+                    "descricao": "40g aveia · 30g whey · 1 fruta (antes do JJ das 17h)",
+                    "macros": {
+                      "kcal": 387,
+                      "proteina_g": 30,
+                      "carboidrato_g": 55,
+                      "gordura_g": 5
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 1.05
+                  }
+                ]
+              },
+              {
+                "id": "almoco-jantar",
+                "nome": "Almoço / Jantar",
+                "horario": "18:00",
+                "opcoes": [
+                  {
+                    "id": "arroz-feijao-carne",
+                    "descricao": "Arroz branco (150g) · Feijão (100g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+                    "macros": {
+                      "kcal": 594,
+                      "proteina_g": 46,
+                      "carboidrato_g": 60,
+                      "gordura_g": 19
+                    },
+                    "restricoes": [
+                      "carne"
+                    ],
+                    "porcao": 1.05
+                  }
+                ]
+              },
+              {
+                "id": "ceia",
+                "nome": "Ceia",
+                "horario": "21:00",
+                "opcoes": [
+                  {
+                    "id": "vitamina-banana-amendoim",
+                    "descricao": "Vitamina: 250ml leite integral · 1 banana · 20g aveia · 15g pasta de amendoim",
+                    "macros": {
+                      "kcal": 464,
+                      "proteina_g": 17,
+                      "carboidrato_g": 57,
+                      "gordura_g": 19
+                    },
+                    "restricoes": [
+                      "lactose",
+                      "gluten",
+                      "oleaginosas"
+                    ],
+                    "porcao": 1.05
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dias": [
+              "Sabado",
+              "Domingo"
+            ],
+            "refeicoes": [
+              {
+                "id": "cafe-da-manha",
+                "nome": "Café da manhã",
+                "horario": "09:00",
+                "opcoes": [
+                  {
+                    "id": "mingau-aveia-whey-fruta",
+                    "descricao": "55g aveia + 30g whey + 1 fruta",
+                    "macros": {
+                      "kcal": 405,
+                      "proteina_g": 29,
+                      "carboidrato_g": 59,
+                      "gordura_g": 6
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "almoco",
+                "nome": "Almoço",
+                "horario": "12:00",
+                "opcoes": [
+                  {
+                    "id": "refeicao-livre",
+                    "descricao": "Refeição livre (o que quiser — abaixo de 1000 kcal)",
+                    "macros": {
+                      "kcal": 900,
+                      "proteina_g": 30,
+                      "carboidrato_g": 105,
+                      "gordura_g": 40
+                    },
+                    "restricoes": [],
+                    "escalavel": false,
+                    "porcao": 1
+                  }
+                ]
+              },
+              {
+                "id": "lanche-pre-treino",
+                "nome": "Lanche / Pré-treino",
+                "horario": "15:30",
+                "opcoes": [
+                  {
+                    "id": "aveia-whey",
+                    "descricao": "40g aveia · 30g whey (sem fruta — treino em seguida)",
+                    "macros": {
+                      "kcal": 259,
+                      "proteina_g": 27,
+                      "carboidrato_g": 28,
+                      "gordura_g": 5
+                    },
+                    "restricoes": [
+                      "gluten",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              },
+              {
+                "id": "jantar-ceia",
+                "nome": "Jantar + Ceia",
+                "horario": "20:00",
+                "opcoes": [
+                  {
+                    "id": "jantar-ceia-padrao",
+                    "descricao": "Refeição padrão (carb + proteína + salada) · iogurte/whey na ceia",
+                    "macros": {
+                      "kcal": 682,
+                      "proteina_g": 81,
+                      "carboidrato_g": 68,
+                      "gordura_g": 10
+                    },
+                    "restricoes": [
+                      "carne",
+                      "lactose",
+                      "suplemento"
+                    ],
+                    "porcao": 0.95
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "sessoes_treino": [
+          {
+            "id": "sessao-segunda",
+            "dia_da_semana": "Segunda",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "supino-reto-barra",
+                    "exercicio_id": "supino-reto-barra"
+                  },
+                  {
+                    "id": "supino-inclinado-pesado",
+                    "exercicio_id": "supino-inclinado-pesado"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "crucifixo-inclinado",
+                    "exercicio_id": "crucifixo-inclinado"
+                  },
+                  {
+                    "id": "peck-deck-volume",
+                    "exercicio_id": "peck-deck-volume"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "crossover-alto",
+                    "exercicio_id": "crossover-alto"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "triceps-pulley-corda",
+                    "exercicio_id": "triceps-pulley-corda"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "triceps-testa",
+                    "exercicio_id": "triceps-testa"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-terca",
+            "dia_da_semana": "Terca",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "puxada-larga",
+                    "exercicio_id": "puxada-larga"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "remada-curvada",
+                    "exercicio_id": "remada-curvada"
+                  },
+                  {
+                    "id": "remada-unilateral",
+                    "exercicio_id": "remada-unilateral"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "puxada-neutra-fechada",
+                    "exercicio_id": "puxada-neutra-fechada"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "pullover-haltere",
+                    "exercicio_id": "pullover-haltere"
+                  },
+                  {
+                    "id": "pullover-polia",
+                    "exercicio_id": "pullover-polia"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "rosca-direta-barra",
+                    "exercicio_id": "rosca-direta-barra"
+                  },
+                  {
+                    "id": "rosca-martelo",
+                    "exercicio_id": "rosca-martelo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "rosca-21-barra",
+                    "exercicio_id": "rosca-21-barra"
+                  },
+                  {
+                    "id": "rosca-concentrada",
+                    "exercicio_id": "rosca-concentrada"
+                  },
+                  {
+                    "id": "rosca-spider-curl",
+                    "exercicio_id": "rosca-spider-curl"
+                  },
+                  {
+                    "id": "rosca-cabo-unilateral",
+                    "exercicio_id": "rosca-cabo-unilateral"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-quarta",
+            "dia_da_semana": "Quarta",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "supino-inclinado-pump",
+                    "exercicio_id": "supino-inclinado-pump"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "crossover-baixo",
+                    "exercicio_id": "crossover-baixo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "flexao-lenta",
+                    "exercicio_id": "flexao-lenta"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "peck-deck-pump",
+                    "exercicio_id": "peck-deck-pump"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-quinta",
+            "dia_da_semana": "Quinta",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "arnold-press",
+                    "exercicio_id": "arnold-press"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "elevacao-lateral-drop",
+                    "exercicio_id": "elevacao-lateral-drop"
+                  },
+                  {
+                    "id": "elevacao-lateral-cabo",
+                    "exercicio_id": "elevacao-lateral-cabo"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "elevacao-frontal-alt",
+                    "exercicio_id": "elevacao-frontal-alt"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "crucifixo-inverso",
+                    "exercicio_id": "crucifixo-inverso"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "face-pull",
+                    "exercicio_id": "face-pull"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "encolhimento-ombros",
+                    "exercicio_id": "encolhimento-ombros"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          },
+          {
+            "id": "sessao-sabado",
+            "dia_da_semana": "Sabado",
+            "slots": [
+              {
+                "id": "slot-1",
+                "ordem": 1,
+                "opcoes": [
+                  {
+                    "id": "agachamento-livre",
+                    "exercicio_id": "agachamento-livre"
+                  },
+                  {
+                    "id": "leg-press-45",
+                    "exercicio_id": "leg-press-45"
+                  }
+                ]
+              },
+              {
+                "id": "slot-2",
+                "ordem": 2,
+                "opcoes": [
+                  {
+                    "id": "hack-squat",
+                    "exercicio_id": "hack-squat"
+                  },
+                  {
+                    "id": "cadeira-extensora",
+                    "exercicio_id": "cadeira-extensora"
+                  }
+                ]
+              },
+              {
+                "id": "slot-3",
+                "ordem": 3,
+                "opcoes": [
+                  {
+                    "id": "stiff-romeno",
+                    "exercicio_id": "stiff-romeno"
+                  }
+                ]
+              },
+              {
+                "id": "slot-4",
+                "ordem": 4,
+                "opcoes": [
+                  {
+                    "id": "mesa-flexora",
+                    "exercicio_id": "mesa-flexora"
+                  }
+                ]
+              },
+              {
+                "id": "slot-5",
+                "ordem": 5,
+                "opcoes": [
+                  {
+                    "id": "panturrilha-em-pe",
+                    "exercicio_id": "panturrilha-em-pe"
+                  }
+                ]
+              },
+              {
+                "id": "slot-6",
+                "ordem": 6,
+                "opcoes": [
+                  {
+                    "id": "abdominal-crunch-maquina",
+                    "exercicio_id": "abdominal-crunch-maquina"
+                  },
+                  {
+                    "id": "abdominal-remador",
+                    "exercicio_id": "abdominal-remador"
+                  }
+                ]
+              },
+              {
+                "id": "slot-7",
+                "ordem": 7,
+                "opcoes": [
+                  {
+                    "id": "prancha-lateral",
+                    "exercicio_id": "prancha-lateral"
+                  },
+                  {
+                    "id": "abdominal-infra",
+                    "exercicio_id": "abdominal-infra"
+                  }
+                ]
+              },
+              {
+                "id": "slot-8",
+                "ordem": 8,
+                "opcoes": [
+                  {
+                    "id": "abdominal-bicicleta",
+                    "exercicio_id": "abdominal-bicicleta"
+                  }
+                ]
+              },
+              {
+                "id": "slot-9",
+                "ordem": 9,
+                "opcoes": [
+                  {
+                    "id": "puxada-larga",
+                    "exercicio_id": "puxada-larga"
+                  }
+                ]
+              },
+              {
+                "id": "slot-10",
+                "ordem": 10,
+                "opcoes": [
+                  {
+                    "id": "remada-maquina",
+                    "exercicio_id": "remada-maquina"
+                  }
+                ]
+              },
+              {
+                "id": "slot-11",
+                "ordem": 11,
+                "opcoes": [
+                  {
+                    "id": "pullover-polia",
+                    "exercicio_id": "pullover-polia"
+                  }
+                ]
+              }
+            ],
+            "tem_jj": false
+          }
+        ],
+        "checklist_template": [
+          {
+            "id": "agua-completa",
+            "descricao": "Beber toda a água do dia"
+          },
+          {
+            "id": "dormir-7h",
+            "descricao": "Dormir pelo menos 7 horas"
+          },
+          {
+            "id": "sem-pular-refeicao",
+            "descricao": "Não pular nenhuma refeição"
+          },
+          {
+            "id": "suplementacao",
+            "descricao": "Tomar creatina e vitaminas"
+          }
+        ],
+        "id": "atleta-plano-2",
+        "usuario_id": "usuario-local",
+        "autor_id": "usuario-local",
+        "criado_em": "2026-07-06T15:00:00.000Z",
+        "vigencia": {
+          "status": "ativo",
+          "inicio": "2026-07-06"
+        }
+      }
+    ],
+    "registros": [
+      {
+        "id": "atleta-reg-1",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-1",
+        "data": "2026-03-03",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-ovos-cafe-com-leite"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "sanduiche-pasta-amendoim"
+          },
+          {
+            "refeicao_id": "almoco-jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "prato-reforcado-carne"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-frutas"
+          }
+        ],
+        "agua_consumida_ml": 2500,
+        "treino_realizado": true,
+        "jj_realizado": true,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-2",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-1",
+        "data": "2026-04-14",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-ovos-cafe-com-leite"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "sanduiche-pasta-amendoim"
+          }
+        ],
+        "agua_consumida_ml": 3200,
+        "treino_realizado": false,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-3",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-1",
+        "data": "2026-06-30",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-ovos-cafe-com-leite"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "sanduiche-pasta-amendoim"
+          },
+          {
+            "refeicao_id": "almoco-jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "prato-reforcado-carne"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-frutas"
+          }
+        ],
+        "agua_consumida_ml": 3000,
+        "treino_realizado": true,
+        "jj_realizado": false,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-4",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-20",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "shake-proteico"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-queijo-frango"
+          },
+          {
+            "refeicao_id": "almoco",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "pre-treino",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-whey-agua"
+          },
+          {
+            "refeicao_id": "jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 2500,
+        "treino_realizado": true,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-5",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-21",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "mingau-aveia-whey-fruta"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 3200,
+        "treino_realizado": false,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-6",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-22",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "shake-proteico"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-queijo-frango"
+          },
+          {
+            "refeicao_id": "almoco",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "pre-treino",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-whey-agua"
+          },
+          {
+            "refeicao_id": "jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 3000,
+        "treino_realizado": true,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-7",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-23",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "shake-proteico"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-queijo-frango"
+          },
+          {
+            "refeicao_id": "almoco",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "pre-treino",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-whey-agua"
+          },
+          {
+            "refeicao_id": "jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 2500,
+        "treino_realizado": false,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-8",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-24",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-queijo-frango-fruta"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          },
+          {
+            "refeicao_id": "pre-treino",
+            "status": "Seguiu",
+            "opcao_seguida_id": "aveia-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 3200,
+        "treino_realizado": true,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-9",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-27",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "shake-proteico"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-queijo-frango"
+          },
+          {
+            "refeicao_id": "almoco",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "pre-treino",
+            "status": "Seguiu",
+            "opcao_seguida_id": "pao-whey-agua"
+          },
+          {
+            "refeicao_id": "jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "hamburguer-caseiro"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          }
+        ],
+        "agua_consumida_ml": 3000,
+        "treino_realizado": false,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      },
+      {
+        "id": "atleta-reg-10",
+        "usuario_id": "usuario-local",
+        "plano_id": "atleta-plano-2",
+        "data": "2026-07-28",
+        "editado_em": null,
+        "registros_refeicao": [
+          {
+            "refeicao_id": "cafe-da-manha",
+            "status": "Seguiu",
+            "opcao_seguida_id": "mingau-aveia-whey-fruta"
+          },
+          {
+            "refeicao_id": "lanche",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-fruta"
+          },
+          {
+            "refeicao_id": "almoco-jantar",
+            "status": "Seguiu",
+            "opcao_seguida_id": "arroz-feijao-frango"
+          },
+          {
+            "refeicao_id": "ceia",
+            "status": "Seguiu",
+            "opcao_seguida_id": "iogurte-whey-frutas"
+          }
+        ],
+        "agua_consumida_ml": 2500,
+        "treino_realizado": true,
+        "jj_realizado": null,
+        "checklist": {
+          "agua-completa": true,
+          "dormir-7h": true,
+          "sem-pular-refeicao": false,
+          "suplementacao": false
+        },
+        "registros_exercicio": []
+      }
+    ],
+    "pesos": [
+      {
+        "id": "atleta-peso-1",
+        "usuario_id": "usuario-local",
+        "data": "2026-03-02",
+        "peso_kg": 82,
+        "criado_em": "2026-03-02T08:00:00.000Z",
+        "editado_em": null
+      },
+      {
+        "id": "atleta-peso-2",
+        "usuario_id": "usuario-local",
+        "data": "2026-05-04",
+        "peso_kg": 80.6,
+        "criado_em": "2026-05-04T08:00:00.000Z",
+        "editado_em": null
+      },
+      {
+        "id": "atleta-peso-3",
+        "usuario_id": "usuario-local",
+        "data": "2026-07-06",
+        "peso_kg": 79.8,
+        "criado_em": "2026-07-06T08:00:00.000Z",
+        "editado_em": null
+      },
+      {
+        "id": "atleta-peso-4",
+        "usuario_id": "usuario-local",
+        "data": "2026-07-20",
+        "peso_kg": 79.3,
+        "criado_em": "2026-07-20T08:00:00.000Z",
+        "editado_em": null
+      },
+      {
+        "id": "atleta-peso-5",
+        "usuario_id": "usuario-local",
+        "data": "2026-07-27",
+        "peso_kg": 78.9,
+        "criado_em": "2026-07-27T08:00:00.000Z",
+        "editado_em": null
+      }
+    ],
+    "atividades": [
+      {
+        "id": "atleta-ativ-1",
+        "usuario_id": "usuario-local",
+        "data": "2026-07-25",
+        "atividade": {
+          "tipo": "Corrida"
+        },
+        "horario": "08:00",
+        "duracao_min": 40,
+        "criado_em": "2026-07-25T11:00:00.000Z",
+        "editado_em": null
+      },
+      {
+        "id": "atleta-ativ-2",
+        "usuario_id": "usuario-local",
+        "data": "2026-07-28",
+        "atividade": {
+          "tipo": "JiuJitsu"
+        },
+        "horario": "20:00",
+        "duracao_min": 90,
+        "criado_em": "2026-07-28T23:30:00.000Z",
+        "editado_em": null
+      }
+    ]
+  }
+}

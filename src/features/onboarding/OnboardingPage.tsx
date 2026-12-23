@@ -14,6 +14,7 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { useNavigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
+import { RestaurarBackup } from "@/features/backup/RestaurarBackup"
 import {
   validarFormulario,
   construirUsuarioEPlano,
@@ -426,6 +427,9 @@ export function OnboardingPage() {
           {enviando ? "Gerando…" : rotuloEnviar}
         </button>
       </form>
+
+      {/* Aparelho novo: em vez de gerar, trazer tudo de um backup (ADR-0026). */}
+      {modo === "inicial" ? <RestaurarBackup /> : null}
     </section>
   )
 }

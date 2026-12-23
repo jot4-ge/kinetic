@@ -6,6 +6,7 @@ import type {
   RegistroRepositorio,
   PesoRepositorio,
   AtividadeLivreRepositorio,
+  BackupRepositorio,
 } from "../contratos"
 import type {
   UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId,
@@ -221,6 +222,61 @@ function makeAtividades(db: RotinaIDB): AtividadeLivreRepositorio {
   }
 }
 
+// As cinco stores do Usuário (a de exercícios é estática e fica de fora).
+const STORES_DO_USUARIO = ["usuarios", "planos", "registros_aderencia", "registros_peso", "atividades_livres"] as const
+
+function makeBackup(db: RotinaIDB): BackupRepositorio {
+  return {
+    async lerTudo(usuarioId: UsuarioId) {
+      const tx = db.transaction(STORES_DO_USUARIO, "readonly")
+      // [id] < [id, qualquer data] < [id, []]: todas as datas do Usuário.
+      const doUsuario = IDBKeyRange.bound([usuarioId], [usuarioId, []])
+      const [usuario, planos, registros, pesos, atividades] = await Promise.all([
+        tx.objectStore("usuarios").get(usuarioId),
+        tx.objectStore("planos").index("por_usuario").getAll(usuarioId),
+        tx.objectStore("registros_aderencia").index("por_usuario_e_data").getAll(doUsuario),
+        tx.objectStore("registros_peso").index("por_usuario_e_data").getAll(doUsuario),
+        tx.objectStore("atividades_livres").index("por_usuario_e_data").getAll(doUsuario),
+      ])
+      await tx.done
+      return { usuario: usuario ?? null, planos, registros, pesos, atividades }
+    },
+
+    async substituirTudo(conteudo) {
+      const tx = db.transaction(STORES_DO_USUARIO, "readwrite")
+      // Depois de um abort, todos os pedidos pendentes rejeitam (AbortError);
+      // o erro que importa é o primeiro. Cada pedido ganha um catch ao nascer,
+      // para os demais não virarem rejeições sem tratamento.
+      const pedidos: Promise<unknown>[] = []
+      const pedir = (p: Promise<unknown>) => {
+        p.catch(() => undefined)
+        pedidos.push(p)
+      }
+      try {
+        // Todos os pedidos saem de uma vez, sem await no meio: a transação
+        // não fecha antes do último put. Erro em qualquer um aborta tudo.
+        for (const s of STORES_DO_USUARIO) pedir(tx.objectStore(s).clear())
+        pedir(tx.objectStore("usuarios").put(conteudo.usuario))
+        for (const p of conteudo.planos) pedir(tx.objectStore("planos").put(p))
+        for (const r of conteudo.registros) pedir(tx.objectStore("registros_aderencia").put(r))
+        for (const p of conteudo.pesos) pedir(tx.objectStore("registros_peso").put(p))
+        for (const a of conteudo.atividades) pedir(tx.objectStore("atividades_livres").put(a))
+        await Promise.all([...pedidos, tx.done])
+      } catch (e) {
+        // Um put que lança na hora (objeto sem chave) não aborta sozinho a
+        // transação: sem este abort, os clear() já pedidos seriam gravados.
+        try {
+          tx.abort()
+        } catch {
+          // já abortada pelo próprio IndexedDB
+        }
+        await tx.done.catch(() => undefined)
+        throw e
+      }
+    },
+  }
+}
+
 export function createIdbAdapter(db: RotinaIDB): CamadaDePersistencia {
   return {
     usuarios:   makeUsuarios(db),
@@ -229,5 +285,6 @@ export function createIdbAdapter(db: RotinaIDB): CamadaDePersistencia {
     registros:  makeRegistros(db),
     pesos:      makePesos(db),
     atividades: makeAtividades(db),
+    backup:     makeBackup(db),
   }
 }

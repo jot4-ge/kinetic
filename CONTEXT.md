@@ -34,6 +34,10 @@ _Evitar_: usar "Era" fora da UI (Eras, Diário) — em domínio, dados e código
 Uma **visão** (tela `/diario`), não uma entidade: a lista dos dias do Usuário, do mais recente ao mais antigo, agrupada por mês e marcada pelas Eras. Para cada dia junta o que já existe — o Registro de Aderência (refeições, treino, água), as Atividades livres, o JJ de Registro antigo (adaptador do ADR-0024) e a pesagem do dia — sem gravar nada e sem dado próprio (ADR-0025).
 _Evitar_: "diário" como sinônimo de Registro de Aderência (um Registro é um dia; o Diário é a tela que lista os dias)
 
+**Backup**:
+Um **arquivo JSON** com todo o conteúdo do Usuário (o Usuário com a Rotina, os Planos, os Registros de Aderência, os pesos e as Atividades livres), exportado e importado no próprio aparelho. Importar **substitui tudo**, depois de um resumo e de uma confirmação; não mescla. **Preserva o estado do banco** como está, inclusive Registros de Aderência duplicados na mesma data ou sem Plano correspondente (estes com aviso), e o formato rejeita só o que o app não suporta. Não leva o banco de exercícios nem o tema (ADR-0026).
+_Evitar_: "sincronizar" (não há nuvem na Camada 1) e "restaurar parte" (o backup é sempre o conjunto inteiro)
+
 **Usuário**:
 A pessoa que possui Planos e gera Registros de Aderência. Pode ter um Plano Ativo e múltiplos Planos Arquivados. É o dono do Plano — mas não necessariamente quem o criou ou quem tem permissão para editá-lo (ver ADR-0004).
 _Evitar_: pessoa, atleta, cliente

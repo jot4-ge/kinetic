@@ -275,3 +275,95 @@ na limpeza pós-fase 6); o Vite já não o empacota. Os originais
 `escultura-busto.jpg` e `escultura-cabeca.jpg` (1,6 MB) também não são
 importados. `escultura-cabeca.webp` segue em uso (Splash) e `CREDITS.md`
 documenta as imagens. Pendência: avaliar a remoção dos assets órfãos.
+
+---
+
+## Backup: o que ficou de fora (ADR-0026)
+
+- **Lembrete de backup**: um aviso discreto no Perfil quando o último backup
+  ficou antigo (exige guardar a data da última exportação no aparelho).
+- **Backup automático**: gerar o arquivo sozinho de tempos em tempos (o PWA
+  não grava arquivos sem um gesto da pessoa; avaliar a File System Access API
+  no PC e o que o iOS permite).
+- **Mesclar** em vez de substituir: juntar um backup aos dados atuais. Precisa
+  de regra clara para conflitos de Plano Ativo, de Registro por data e de peso
+  por data.
+
+---
+
+## Dois Registros na mesma data
+
+Duas abas abertas num dia sem Registro criam dois Registros na mesma data;
+avaliar índice único por data (exige ADR e migração aditiva).
+
+Como as telas se comportam hoje, **só por leitura do código** (23/12/2026, não
+reproduzido no app). Nenhuma quebra, mas não escolhem o mesmo Registro. O
+IndexedDB devolve os empates de data em ordem de `id`, que é um UUID aleatório:
+"primeiro" e "último" abaixo são o menor e o maior `id`, não o mais antigo e o
+mais novo.
+
+- **Hoje** (e `/dia/:data`): abre e edita o primeiro (`buscarPorData`); o outro
+  não aparece. Enquanto as duas abas seguem abertas, cada uma grava no seu; ao
+  recarregar, as duas passam a mostrar o primeiro, e o que foi marcado só no
+  outro parece ter sumido (continua no banco). Na semana e na sequência do
+  painel, o dia de hoje usa o Registro aberto e os dias passados usam o último.
+- **Diário**: a linha do dia mostra o último, mas tocar nela abre `/dia/:data`
+  com o primeiro: os valores podem diferir, e editar ali não muda a linha. No
+  resumo do mês, "dias registrados" conta os dois e a aderência média inclui os
+  dois; os treinos contam o dia uma vez (o último).
+- **Calendário**: o anel e o painel do dia usam o primeiro; as contagens do mês
+  (completos, parciais, faltas) e a aderência da semana usam o último. O anel
+  pode não bater com os totais.
+- **Semana**: usa o primeiro (`find`) em tudo; bate com Hoje e `/dia/:data`.
+- Fora dessas quatro: em Progresso, aderência, treinos e constância usam o
+  último, e a média de kcal conta os dois; em Eras, a contagem de dias conta os
+  dois; a sequência do cartão do Usuário (PC) usa o último até para hoje, e
+  pode diferir da de Hoje.
+
+---
+
+## Registro cujo Plano não existe
+
+Verificado em 23/12/2026 no código e no harness (`?referencia=quebrada`):
+nenhuma tela quebra; o dia é tratado como "sem plano" e sai das médias. O
+backup aceita esses Registros, com aviso (ADR-0026). Pendência de texto:
+`/dia/:data` e o cartão do dia na Semana dizem que o dia é "anterior ao seu
+primeiro Plano", o que não é verdade nesse caso.
+
+---
+
+## Intermitência de montagem do harness
+
+Investigar a intermitência de montagem do harness no test:visual (timeout,
+GPU do Chrome, carga da máquina). Quatro ocorrências na semana de 22/12/2026:
+a página não chega a `data-harness-pronto` em 30 s e o mesmo spec passa
+isolado.
+
+---
+
+## Ruído conhecido nas capturas
+
+Medido em 22/12/2026 rodando as mesmas capturas duas vezes na base
+(`chore/limpar-ui-antiga`) e duas na `feat/backup-dados`:
+
+- Hero de Hoje (`hoje-treino-dark-desktop-inteira`) e de Progresso
+  (`progresso-unico-dark-mobile-topo`): o fundo do Hero sai um pouco diferente
+  quando a captura roda sob a carga do `test:visual` completo (até 11/255 em
+  Hoje e 4/255 em Progresso). Rodando só essas specs, base e branch saem iguais
+  byte a byte.
+- Painel da Semana (`semana-atividades-light-*-dia-futuro`/`-dia-passado`):
+  alterna entre duas versões de uma rodada para outra, na base e na branch
+  (17 a 42 pixels na borda do painel, até 3/255).
+- Troca de navegador, medida em 23/12/2026: capturas feitas com o Google Chrome
+  instalado (`channel: "chrome"`) e com o headless shell do Playwright (o padrão
+  do projeto) diferem em todas as telas, em geral nas bordas e no antialiasing.
+  Com o mesmo navegador, base e branch saem iguais byte a byte em 187 das 206;
+  as outras são 18 do Perfil (o cartão "Seus dados") e
+  `semana/dia-sem-plano-dark-desktop` (1/255). Para comparar capturas, gerar as
+  duas com o mesmo navegador.
+
+---
+
+## Build não encerra nesta máquina
+
+build não encerra nesta máquina (net use travado no Windows)

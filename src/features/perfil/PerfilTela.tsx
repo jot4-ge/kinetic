@@ -27,6 +27,7 @@ import { textoSugestaoNovoPlano } from "@/features/progresso/progresso-peso-core
 import { formatarPeso } from "@/features/progresso/progresso-core"
 import { numerarEras, ordenarPlanosRecentesPrimeiro, formatarDataCurta } from "@/features/historico/historico-core"
 import { VERSAO_APP } from "@/utils/versao"
+import { SeusDados } from "@/features/backup/SeusDados"
 import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDeTreino, Usuario } from "@/types"
 import {
   DIA_LETRA,
@@ -354,9 +355,11 @@ export interface PerfilTelaProps {
   planos: readonly Plano[]
   pesoRecente: RegistroDePeso | null
   onSalvarRotina: (rotina: RotinaDeTreino) => Promise<void>
+  /** Depois de importar um backup: o dono relê os dados. */
+  onImportado: () => void
 }
 
-export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina }: PerfilTelaProps) {
+export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onImportado }: PerfilTelaProps) {
   const navigate = useNavigate()
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
@@ -408,6 +411,7 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
         </div>
         <div className="perfil-tela__coluna">
           <Aparencia />
+          <SeusDados onImportado={onImportado} />
           <SegundoNivel planos={planos} inicio={inicio} hoje={hoje} />
           <Rodape />
         </div>
