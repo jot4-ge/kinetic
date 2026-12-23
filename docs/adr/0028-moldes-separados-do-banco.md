@@ -1,0 +1,36 @@
+# Moldes de refeição separados do Banco de Opções
+
+> Status: proposta. Revisa o [ADR-0012](0012-refeicoes-por-perfil-de-dia.md) (de onde vêm os Perfis de Dia; o formato gravado no Plano não muda) e responde à questão dos Perfis de Dia que o [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) deixou aberta. Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0011](0011-parametros-operacionais-motor-geracao.md) (fator de porção) e o [ADR-0027](0027-motor-desempata-por-macros.md) (critério de escolha).
+
+Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de uma pessoa: aulas à tarde, jiu-jítsu às 17h, Refeição Livre no fim de semana. Estavam escritos num bloco só, que misturava **quantas refeições e quando** com **o que comer**, e presos ao dia da semana. Por isso não acompanham os dias de treino (no Plano padrão, terça tem treino sem pré-treino; sexta e domingo têm pré-treino sem treino) e a mesma Opção aparecia repetida em vários lugares: 43 entradas para 23 Opções.
+
+**Decisão desta fase.**
+
+1. **Banco de refeições** (`BANCO_REFEICOES`): cada Opção uma vez só, com macros, restrições e os tipos de Refeição a que serve (café, lanche, principal, pré-treino, ceia). Sem dia e sem horário. Uma Opção sem tipo só entra quando um Molde a cita pelo id: é o caso da Refeição Livre e do "Jantar + Ceia".
+2. **Molde** (`Molde`): os dias a que se aplica e a lista de slots, cada um com id, tipo, nome, horário e as Opções permitidas. O slot pode trocar a descrição de uma Opção, e é assim que os textos da rotina original ("antes do JJ das 17h", "treino em seguida") ficam só nos quatro Moldes padrão (`MOLDES_PADRAO`).
+3. **Resolvedor** (`resolverMoldes`): função pura que junta os dois e devolve os Perfis de Dia no formato que o Motor já entendia. Opção citada que não existe no Banco é erro.
+4. **O Motor recebe os Moldes como entrada**, com `MOLDES_PADRAO` como padrão. O critério de escolha e o fator de porção não mudam.
+
+**Nenhum resultado muda.** O Molde e os tipos não são gravados no Plano; schema, IndexedDB, backup e telas ficam como estão.
+
+**A prova é uma referência congelada**, gerada pelo código anterior à separação: os quatro Perfis de Dia resolvidos (`perfis-padrao.golden.json`, inclusive a ordem das Opções) e a escolha do Motor em 300 perfis fictícios (`cardapios.golden.json`). Fora do repositório, 3.008 Planos completos foram comparados campo a campo. **As referências só podem ser refeitas na fase 2 (curadoria do Banco), com o diff aprovado pelo dono do projeto.** Antes disso, um teste de referência que falha indica um erro na mudança, não uma referência velha.
+
+**Direção aprovada para as próximas fases** (nada disto está implementado):
+
+1. O app propõe os horários e o Usuário edita.
+2. De 3 a 6 refeições por dia, com aviso quando a meta não couber.
+3. Refeição Livre não é padrão: o Usuário liga e escolhe o dia.
+4. Mudar os dias de treino não muda o cardápio, que fica congelado no Plano; o app oferece um Plano novo.
+5. O fator de atividade fica como está até a fase do Motor, com revisão de nutricionista.
+6. Suplementos (whey, creatina) só para quem disser que usa. A creatina do checklist não é tratada nesta fase.
+7. Até o onboarding novo, os Moldes atuais continuam sendo o padrão.
+8. A divisão de treino por dia tem ADR próprio.
+
+**Consequências.**
+
+- A **ordem das Opções no slot faz parte do contrato**: é o último desempate do Motor (ADR-0027).
+- Os **ids de Refeição e de Opção são estáveis**: os Registros de Aderência apontam para eles. O mesmo id de Refeição tem o mesmo nome no Plano inteiro, então um Molde com dois lanches precisa de ids diferentes.
+- Um Molde novo com outro número de slots ou outros horários não exige mudança no Motor nem no schema do Plano.
+- O Banco ainda não cobre as restrições alimentares (RF23): isso é a curadoria da fase 2.
+
+**Rejeitamos** fazer o Motor consultar os slots diretamente (mexe no algoritmo de escolha sem ganho agora), apenas mover os cardápios de arquivo (textos e macros continuariam repetidos) e calcular o Perfil de Dia na leitura, a partir da Rotina de treino (ela é mutável e sem histórico, então mudar um dia de treino mudaria o cardápio e a aderência de dias passados).
