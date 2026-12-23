@@ -43,7 +43,7 @@ A pessoa que possui Planos e gera Registros de Aderência. Pode ter um Plano Ati
 _Evitar_: pessoa, atleta, cliente
 
 **Motor de Geração**:
-O componente que produz um Plano a partir das especificações do Usuário. Opera em duas etapas: (1) cálculo determinístico de meta calórica e macros via TMB (Mifflin-St Jeor) + fator de atividade + ajuste por objetivo; (2) seleção de itens do Banco de Opções que satisfazem esses números e as preferências do Usuário. Sem IA generativa — mesmos inputs sempre produzem o mesmo Plano. O Plano gerado contém exatamente uma OpcaoDeRefeicao por Refeição (a mais próxima do alvo calórico). Parâmetros de ajuste calórico e distribuição de macros documentados em ADR-0011.
+O componente que produz um Plano a partir das especificações do Usuário. Opera em duas etapas: (1) cálculo determinístico de meta calórica e macros via TMB (Mifflin-St Jeor) + fator de atividade + ajuste por objetivo; (2) seleção de itens do Banco de Opções que satisfazem esses números e as preferências do Usuário. Sem IA generativa — mesmos inputs sempre produzem o mesmo Plano. O Plano gerado contém exatamente uma OpcaoDeRefeicao por Refeição (por Perfil de Dia, a combinação que fecha a meta calórica dentro de uma faixa de 1% e, nela, a que menos falta deixa nos macros). Parâmetros de ajuste calórico e distribuição de macros documentados em ADR-0011; critério de escolha, em ADR-0027.
 _Evitar_: gerador, algoritmo, calculadora de plano
 
 **TMB** (Taxa Metabólica Basal):
