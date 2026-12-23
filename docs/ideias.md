@@ -107,23 +107,28 @@ uso mostrar que a repetição manual pesa.
 
 ---
 
-## Motor desempatando por distância de macros do objetivo
+## Motor desempatando por macros: o que ficou em aberto (ADR-0027)
 
-A curadoria do Banco (issue `revisao-macros-banco`, dez/2026) mostrou o limite
-de curar só o dado: o Motor escolhe a combinação de Opções **só pela kcal**, e a
-composição sai como efeito colateral. Uma opção mais magra em proteína entra
-também nos Planos de Cutting; uma mais proteica, também nos de Bulk. Na grade de
-9.600 casos, nenhum conjunto de opções atendeu os dois ao mesmo tempo: o
-conjunto aprovado levou a proteína do Cutting de +25 g para 0 g na mediana
-(metade dos casos abaixo da meta) enquanto o Bulk ainda fica +70 g.
+O desempate por macros está no Motor (ADR-0027). Custo conhecido: na terça do
+Cutting, a gordura abaixo de 75% do piso sobe de 38% para 50% dos casos, porque
+a proteína vem primeiro. A solução é a curadoria do Banco, numa fase própria:
+opções com gordura e pouco carboidrato em lanche e ceia, e opções ricas em
+carboidrato e pouco proteína para o Bulk.
 
-Direção candidata (fase futura, **com ADR**, porque muda o ADR-0011): entre as
-combinações cuja soma escalada fica dentro de ±3% da meta, escolher a de menor
-distância de macros ao objetivo (ex.: soma ponderada dos desvios relativos de
-proteína e gordura, com peso maior para proteína abaixo da meta no Cutting e
-gordura abaixo do piso). Continua determinístico (ADR-0005). Questões: a
-métrica e os pesos; se a proteína abaixo da meta deve virar restrição dura; o
-custo da enumeração quando o Banco crescer.
+Pré-requisitos de fases futuras:
+
+- **Restrições alimentares (RF23)**: com Banco filtrado, todo Perfil de dia fica
+  com algum slot vazio e o Motor devolve o cardápio sem escolher nem escalar;
+  resolver antes do filtro do onboarding (Banco por restrição e curadoria).
+- **Menores de 18 anos**: o onboarding aceita a partir de 14 anos e o Motor não
+  bloqueia Cutting; criar a regra (sem déficit, só manutenção ou crescimento) e
+  revisar com nutricionista antes de abrir para terceiros.
+- **Descrição e porção**: a descrição em gramas não acompanha o fator (afeta
+  cerca de 92% dos casos); avaliar ingredientes estruturados (campo opcional) no
+  Banco.
+- **Curadoria do Banco, fase 2**: omelete (300 kcal, 24 P, 6 C, 20 G) ou similar
+  para lanche e ceia no Cutting; opções ricas em carboidrato e pouco proteína
+  para o Bulk.
 
 ---
 

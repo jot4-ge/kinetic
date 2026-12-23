@@ -14,7 +14,7 @@ Proteína calculada por objetivo: 2,2 g/kg em Cutting e Recomposição (teto da 
 
 Por Perfil de Dia, o Motor agora faz duas coisas, de forma determinística:
 
-1. **Escolhe a combinação** de Opções (uma por slot) e **calcula um fator de porção** que minimizam `|soma_escalada − kcal_meta|`.
+1. **Escolhe a combinação** de Opções (uma por slot) e **calcula um fator de porção** que minimizam `|soma_escalada − kcal_meta|`. *(Revisto pelo [ADR-0027](0027-motor-desempata-por-macros.md): as combinações a até 1% da meta concorrem entre si pelos macros.)*
 2. **Escala** kcal e macros das Opções escaláveis pelo fator. A `descricao` (texto livre) não é reescrita.
 
 Parâmetros (constantes nomeadas em `src/motor-geracao/escala-porcao.ts`):
@@ -23,14 +23,14 @@ Parâmetros (constantes nomeadas em `src/motor-geracao/escala-porcao.ts`):
 - **Passo 0,05** (legível: "porção ×1,25") e **limite [0,7; 1,5]**. Fora disso o desvio é **declarado**, não se inventa porção absurda.
 - **Opções não escaláveis** (`escalavel: false`, hoje só a Refeição Livre, cuja descrição promete "abaixo de 1000 kcal") entram na soma com fator 1. O fator é calculado sobre a parte escalável: `f = (kcal_meta − kcal das não escaláveis) ÷ kcal das escaláveis`, arredondado ao passo e limitado.
 - **Escalado e arredondado por Opção**: `Math.round(valor × f)` em kcal, proteína, carboidrato e gordura.
-- **Desempate fixo**: menor desvio, depois menor `|f − 1|`, depois a primeira combinação na ordem de declaração do Banco.
+- **Desempate fixo**: menor desvio, depois menor `|f − 1|`, depois a primeira combinação na ordem de declaração do Banco. *(Vale para a escolha só por kcal, que virou referência; o desempate completo está no ADR-0027.)*
 - **Tolerância declarada: ±3% da `meta_calorica_diaria`** (`TOLERANCIA_META`). Com o passo de 0,05 e folga de escala, o desvio simulado ficou ≤2,6%. Fora da tolerância, o desvio é residual: acontece quando o fator bate o limite (na grade simulada, ~33% dos casos, quase todos metas altas em perfis de 4 slots).
 
 Cada Opção escolhida carrega `porcao` (o fator; 1 para as não escaláveis) no Plano, com `macros` **já escalados**. O Plano continua auto-contido (ADR-0003, ADR-0012) e os consumidores continuam lendo `opcao.macros`. Plano sem `porcao` (gerado antes desta revisão) vale fator 1.
 
 O desvio residual não é campo do Plano: deriva-se de `soma das kcal do Perfil − meta_calorica_diaria`, e "bateu o limite" deriva-se de `porcao` em 0,7 ou 1,5. A UI avisa, de forma discreta, quando o desvio passa de `TOLERANCIA_META`, em Planos novos e antigos.
 
-Mantido: Tiebreak por posição de declaração no Banco, sem estado adicional. O fator reduz a soma kcal ao alvo, mas **não corrige a composição**: o Banco é rico em proteína e pobre em gordura, e escalar para cima aumenta o excesso de proteína. Isso é curadoria do Banco (issue `revisao-macros-banco`), fora do escopo desta decisão.
+Mantido: Tiebreak por posição de declaração no Banco, sem estado adicional. O fator reduz a soma kcal ao alvo, mas **não corrige a composição**: o Banco é rico em proteína e pobre em gordura, e escalar para cima aumenta o excesso de proteína. Isso é curadoria do Banco (issue `revisao-macros-banco`), fora do escopo desta decisão. O ADR-0027 melhora a composição pela escolha da combinação, dentro da faixa de kcal; o restante continua sendo curadoria.
 
 ## Distribuição calórica por Perfil de Dia (ADR-0012)
 

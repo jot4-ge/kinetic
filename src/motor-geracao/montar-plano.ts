@@ -49,14 +49,19 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     perfis_refeicao_template = PERFIS_REFEICAO_PADRAO,
   } = entrada
 
+  // Uma meta só: a arredondada, que o Plano guarda e o Motor persegue.
+  const meta_calorica_diaria = Math.round(kcal_meta)
+
   return {
     objetivo,
-    meta_calorica_diaria:       Math.round(kcal_meta),
+    meta_calorica_diaria,
     meta_proteina_diaria_g:     macros.proteina_g,
     meta_carboidrato_diaria_g:  macros.carboidrato_g,
     meta_gordura_diaria_g:      macros.gordura_g,
     meta_agua_diaria_ml:        metaAgua(peso_kg),
-    perfis_refeicao:            montarPerfisRefeicao(perfis_refeicao_template, kcal_meta),
+    perfis_refeicao:            montarPerfisRefeicao(perfis_refeicao_template, {
+      kcal_meta: meta_calorica_diaria, macros, objetivo,
+    }),
     sessoes_treino:             montarSessoesTreino(dias_treino),
     checklist_template:         CHECKLIST_PADRAO,
   }

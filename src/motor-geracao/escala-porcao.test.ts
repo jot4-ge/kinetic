@@ -6,6 +6,7 @@ import {
 import { gerarPlano } from "./index"
 import { REFEICOES_CEDO } from "@/banco-opcoes"
 import type { Refeicao, OpcaoDeRefeicao, FatorAtividade, ObjetivoDePlano } from "@/types"
+import type { AlvoDoDia } from "./escolha-macros"
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -18,6 +19,11 @@ const opcao = (id: string, kcal: number, extra: Partial<OpcaoDeRefeicao> = {}): 
 
 const refeicao = (id: string, ...opcoes: OpcaoDeRefeicao[]): Refeicao => ({
   id, nome: id, horario: "08:00", opcoes,
+})
+
+// Metas de macros zeradas: nenhuma falta, a escolha fica com a kcal e o fator.
+const soKcal = (kcal_meta: number): AlvoDoDia => ({
+  kcal_meta, objetivo: "Manutencao", macros: { proteina_g: 0, carboidrato_g: 0, gordura_g: 0 },
 })
 
 const somaKcal = (refeicoes: readonly Refeicao[]) =>
@@ -78,13 +84,13 @@ describe("montarRefeicoes", () => {
   it("fecha a meta escalando as porções (um fator para o perfil todo)", () => {
     const template = [refeicao("a", opcao("a1", 400)), refeicao("b", opcao("b1", 400)),
                       refeicao("c", opcao("c1", 400)), refeicao("d", opcao("d1", 400))]
-    const r = montarRefeicoes(template, 2000)
+    const r = montarRefeicoes(template, soKcal(2000))
     expect(r.every(x => x.opcoes.length === 1 && x.opcoes[0].porcao === 1.25)).toBe(true)
     expect(somaKcal(r)).toBe(2000)
   })
 
   it("preserva id, nome e horário das refeições", () => {
-    const r = montarRefeicoes(REFEICOES_CEDO, 2508)
+    const r = montarRefeicoes(REFEICOES_CEDO, soKcal(2508))
     REFEICOES_CEDO.forEach((orig, i) => {
       expect(r[i].id).toBe(orig.id)
       expect(r[i].nome).toBe(orig.nome)
@@ -94,14 +100,14 @@ describe("montarRefeicoes", () => {
 
   it("teto: meta alta demais → fator 1,5 e desvio residual (nada de porção absurda)", () => {
     const template = [refeicao("a", opcao("a1", 400)), refeicao("b", opcao("b1", 400))]
-    const r = montarRefeicoes(template, 5000)
+    const r = montarRefeicoes(template, soKcal(5000))
     expect(r.map(x => x.opcoes[0].porcao)).toEqual([1.5, 1.5])
     expect(somaKcal(r)).toBe(1200)
   })
 
   it("piso: meta baixa demais → fator 0,7", () => {
     const template = [refeicao("a", opcao("a1", 400)), refeicao("b", opcao("b1", 400))]
-    const r = montarRefeicoes(template, 100)
+    const r = montarRefeicoes(template, soKcal(100))
     expect(r.map(x => x.opcoes[0].porcao)).toEqual([0.7, 0.7])
     expect(somaKcal(r)).toBe(560)
   })
@@ -115,7 +121,7 @@ describe("montarRefeicoes", () => {
       refeicao("a", opcao("a-300", 300), opcao("a-500", 500)),
       refeicao("b", opcao("b-500", 500), opcao("b-900", 900)),
     ]
-    const r = montarRefeicoes(template, 1000)
+    const r = montarRefeicoes(template, soKcal(1000))
     expect(r.map(x => x.opcoes[0].id)).toEqual(["a-500", "b-500"])
     expect(r[0].opcoes[0].porcao).toBe(1)
     expect(somaKcal(r)).toBe(1000)
@@ -124,20 +130,20 @@ describe("montarRefeicoes", () => {
   it("empate de desvio → menor |fator − 1|", () => {
     // 1 slot; meta 1000. As duas Opções fecham exato: 1000 (f 1) e 800 (f 1,25).
     const template = [refeicao("a", opcao("a-800", 800), opcao("a-1000", 1000))]
-    const r = montarRefeicoes(template, 1000)
+    const r = montarRefeicoes(template, soKcal(1000))
     expect(r[0].opcoes[0].id).toBe("a-1000")
     expect(r[0].opcoes[0].porcao).toBe(1)
   })
 
   it("empate total → primeira combinação na ordem do Banco", () => {
     const template = [refeicao("a", opcao("primeira", 1000), opcao("segunda", 1000))]
-    const r = montarRefeicoes(template, 1000)
+    const r = montarRefeicoes(template, soKcal(1000))
     expect(r[0].opcoes[0].id).toBe("primeira")
   })
 
   it("é determinístico: mesmos inputs → mesmo output", () => {
-    const a = montarRefeicoes(REFEICOES_CEDO, 3357)
-    const b = montarRefeicoes(REFEICOES_CEDO, 3357)
+    const a = montarRefeicoes(REFEICOES_CEDO, soKcal(3357))
+    const b = montarRefeicoes(REFEICOES_CEDO, soKcal(3357))
     expect(JSON.stringify(a)).toBe(JSON.stringify(b))
   })
 
@@ -151,7 +157,7 @@ describe("montarRefeicoes", () => {
         refeicao("c", opcao("c1", 500)),
       ]
       // (2150 − 900) ÷ 1000 = 1,25
-      const r = montarRefeicoes(template, 2150)
+      const r = montarRefeicoes(template, soKcal(2150))
       expect(r[0].opcoes[0].macros).toEqual(livre.macros)
       expect(r[0].opcoes[0].porcao).toBe(1)
       expect(r[1].opcoes[0].porcao).toBe(1.25)
@@ -161,7 +167,7 @@ describe("montarRefeicoes", () => {
 
     it("nunca escala a Refeição Livre, mesmo no teto", () => {
       const template = [refeicao("almoco", livre), refeicao("b", opcao("b1", 200))]
-      const r = montarRefeicoes(template, 9000)
+      const r = montarRefeicoes(template, soKcal(9000))
       expect(r[0].opcoes[0].macros.kcal).toBe(900)
       expect(r[1].opcoes[0].porcao).toBe(1.5)
     })
@@ -173,13 +179,13 @@ describe("montarRefeicoes", () => {
       ]
       // meta 1000: normal+b1 fecha em 1000 (f 1); livre+b1 tem (1000−900)÷500 = 0,2,
       // que o piso leva a 0,7 → 900+350 = 1250 (muito acima da meta).
-      const r = montarRefeicoes(template, 1000)
+      const r = montarRefeicoes(template, soKcal(1000))
       expect(r[0].opcoes[0].id).toBe("normal")
     })
 
     it("meta baixa com a Livre escolhida: a parte escalável vai ao piso, a Livre não muda", () => {
       const template = [refeicao("almoco", livre), refeicao("b", opcao("b1", 500))]
-      const r = montarRefeicoes(template, 800)
+      const r = montarRefeicoes(template, soKcal(800))
       expect(r[0].opcoes[0].macros.kcal).toBe(900)
       expect(r[1].opcoes[0].porcao).toBe(0.7)
     })
