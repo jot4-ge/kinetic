@@ -54,15 +54,16 @@ export {
   abdominal_bicicleta,
 } from "./exercicios"
 
-// Refeicao templates by day type, and the default day-to-profile mapping.
-// Motor de Geração reads PERFIS_REFEICAO_PADRAO to build perfis_refeicao in the Plano.
-export {
-  REFEICOES_CEDO,
-  REFEICOES_TERCA,
-  REFEICOES_SEXTA,
-  REFEICOES_FIM_DE_SEMANA,
-  PERFIS_REFEICAO_PADRAO,
-} from "./refeicoes"
+// Refeições (ADR-0028): o que comer (Banco), quantas e quando (Moldes) e a função
+// que junta os dois nos Perfis de Dia que o Motor de Geração usa.
+export { BANCO_REFEICOES } from "./banco-refeicoes"
+export type { EntradaDoBanco, TipoDeRefeicao } from "./banco-refeicoes"
+export { MOLDES_PADRAO } from "./moldes"
+export type { Molde, OpcaoDoSlot, SlotDoMolde } from "./moldes"
+export { resolverMoldes } from "./resolver-moldes"
+
+// Moldes padrão já resolvidos.
+export { PERFIS_REFEICAO_PADRAO, REFEICOES_CEDO } from "./refeicoes"
 
 // Week training split — Motor de Geração reads SESSOES_SEMANA to build SessaoTreino[].
 export { SESSOES_SEMANA } from "./treinos"
