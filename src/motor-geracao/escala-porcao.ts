@@ -1,4 +1,6 @@
 import type { Macros, OpcaoDeRefeicao, Refeicao } from "@/types"
+import { escolherCombinacao } from "./escolha-macros"
+import type { AlvoDoDia, Candidata } from "./escolha-macros"
 
 // Fator de porção por Perfil de Dia (ADR-0011, revisado).
 //
@@ -52,12 +54,6 @@ export function escalarOpcao(opcao: OpcaoDeRefeicao, fator: number): OpcaoDeRefe
   return { ...opcao, macros: escalarMacros(opcao.macros, fator), porcao: fator }
 }
 
-interface Candidata {
-  readonly escolhidas: readonly OpcaoDeRefeicao[]
-  readonly fator: number
-  readonly soma_kcal: number
-}
-
 // Fator de uma combinação: o f que fecha (meta − kcal das não escaláveis) ÷
 // soma das escaláveis, arredondado ao passo e limitado. Sem parte escalável
 // não há o que escalar: fator 1.
@@ -75,45 +71,35 @@ function fatorDaCombinacao(escolhidas: readonly OpcaoDeRefeicao[], kcal_meta: nu
 function avaliar(escolhidas: readonly OpcaoDeRefeicao[], kcal_meta: number): Candidata {
   const fator = fatorDaCombinacao(escolhidas, kcal_meta)
   // Soma real, com o arredondamento por Opção: é o que o Plano vai guardar.
-  const soma_kcal = escolhidas.reduce((s, o) => s + escalarOpcao(o, fator).macros.kcal, 0)
-  return { escolhidas, fator, soma_kcal }
+  const soma = { kcal: 0, proteina_g: 0, carboidrato_g: 0, gordura_g: 0 }
+  for (const opcao of escolhidas) {
+    const { macros } = escalarOpcao(opcao, fator)
+    soma.kcal += macros.kcal
+    soma.proteina_g += macros.proteina_g
+    soma.carboidrato_g += macros.carboidrato_g
+    soma.gordura_g += macros.gordura_g
+  }
+  const distancia_do_fator = Math.abs(Math.round(fator * PASSOS_POR_UNIDADE) - PASSOS_POR_UNIDADE)
+  return { escolhidas, fator, distancia_do_fator, soma }
 }
 
-// Determinismo: menor desvio; empate → menor |fator − 1|; empate → a primeira
-// combinação na ordem de declaração do Banco (a enumeração é lexicográfica e só
-// substitui por "estritamente melhor").
-function melhorQue(a: Candidata, b: Candidata, kcal_meta: number): boolean {
-  const da = Math.abs(a.soma_kcal - kcal_meta)
-  const db = Math.abs(b.soma_kcal - kcal_meta)
-  if (da !== db) return da < db
-  return Math.abs(a.fator - 1) < Math.abs(b.fator - 1)
+// Todas as combinações (uma Opção por Refeição), na ordem de declaração do
+// Banco, cada uma com o fator que fecha a kcal. O maior perfil do Banco tem 144.
+function combinacoes(template: readonly Refeicao[], kcal_meta: number): readonly Candidata[] {
+  let parciais: readonly (readonly OpcaoDeRefeicao[])[] = [[]]
+  for (const refeicao of template) {
+    parciais = parciais.flatMap(p => refeicao.opcoes.map(o => [...p, o]))
+  }
+  return parciais.map(escolhidas => avaliar(escolhidas, kcal_meta))
 }
 
-// Escolhe a combinação (uma Opção por Refeição) e o fator que minimizam
-// |soma escalada − kcal_meta|, e devolve as Refeições com UMA Opção cada, já
-// escalada. Enumeração completa: o maior perfil do Banco tem 180 combinações.
+// Escolhe a combinação e o fator pelo critério do ADR-0027 (faixa de kcal,
+// depois macros) e devolve as Refeições com UMA Opção cada, já escalada.
 export function montarRefeicoes(
   template: readonly Refeicao[],
-  kcal_meta: number,
+  alvo: AlvoDoDia,
 ): readonly Refeicao[] {
-  const achado: { melhor: Candidata | null } = { melhor: null }
-  const atual: OpcaoDeRefeicao[] = []
-
-  const percorrer = (i: number): void => {
-    if (i === template.length) {
-      const candidata = avaliar([...atual], kcal_meta)
-      if (!achado.melhor || melhorQue(candidata, achado.melhor, kcal_meta)) achado.melhor = candidata
-      return
-    }
-    for (const opcao of template[i].opcoes) {
-      atual.push(opcao)
-      percorrer(i + 1)
-      atual.pop()
-    }
-  }
-  percorrer(0)
-
-  const escolha = achado.melhor
+  const escolha = escolherCombinacao(combinacoes(template, alvo.kcal_meta), alvo)
   if (!escolha) return template
   return template.map((refeicao, i) => ({
     ...refeicao,

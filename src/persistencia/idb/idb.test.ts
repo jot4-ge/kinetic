@@ -15,6 +15,8 @@ import type {
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
 import { gerarPlano, porcaoDaOpcao } from "@/motor-geracao"
 import type { ConteudoDoPlano } from "@/motor-geracao"
+// Planos fictícios gravados pelo Motor anterior ao ADR-0027.
+import textoAtleta from "../../../e2e/fixtures/backup-atleta.json?raw"
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -629,6 +631,21 @@ describe("Plano antigo, sem o campo `porcao`", () => {
     })
     await db.put("planos", { ...ruim, perfis_refeicao: perfis } as never)
     await expect(adapter.planos.buscarAtivo(uid)).rejects.toThrow()
+  })
+})
+
+// ─── Plano anterior ao desempate por macros (ADR-0027) ────────────────────────
+
+describe("Plano gravado antes do ADR-0027", () => {
+  it("abre idêntico ao que foi gravado: nada é recalculado", async () => {
+    const { planos } = JSON.parse(textoAtleta).dados as { planos: (PlanoAtivo | PlanoArquivado)[] }
+    expect(planos.length).toBe(2)
+    const db = await openDb(`test-rotina-${++dbCounter}`)
+    const adapter = createIdbAdapter(db)
+    for (const plano of planos) {
+      await db.put("planos", plano as never)
+      expect(await adapter.planos.buscar(plano.id)).toEqual(plano)
+    }
   })
 })
 

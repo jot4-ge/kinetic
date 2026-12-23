@@ -14,6 +14,8 @@ export {
   PORCAO_MIN, PORCAO_MAX, PASSO_PORCAO, TOLERANCIA_META,
 } from "./escala-porcao"
 export type { DesvioDoDia } from "./escala-porcao"
+export { FAIXA_KCAL_PCT, PISO_PROTEINA_PCT, PESOS_FALTA } from "./escolha-macros"
+export type { AlvoDoDia } from "./escolha-macros"
 export { montarSessoesTreino }                from "./selecao-treino"
 export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
