@@ -45,6 +45,7 @@ import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
+import type { Molde }                    from "@/banco-opcoes"
 
 // Etapa 1: biometria + objetivo → resultado nutricional completo
 export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional {
@@ -59,6 +60,7 @@ export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional 
 // para ser persistido pela Camada de Persistência com id, usuario_id, criado_em, etc.
 export interface EntradaGerarPlano extends EntradaCalculo {
   readonly dias_treino?: readonly DiaDaSemana[]
+  readonly moldes?:      readonly Molde[] // ausente = MOLDES_PADRAO (ADR-0028)
 }
 
 export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
@@ -69,5 +71,6 @@ export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
     objetivo:    entrada.objetivo,
     peso_kg:     entrada.peso_kg,
     dias_treino: entrada.dias_treino,
+    moldes:      entrada.moldes,
   })
 }
