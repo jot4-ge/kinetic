@@ -34,3 +34,35 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 - O Banco ainda não cobre as restrições alimentares (RF23): isso é a curadoria da fase 2.
 
 **Rejeitamos** fazer o Motor consultar os slots diretamente (mexe no algoritmo de escolha sem ganho agora), apenas mover os cardápios de arquivo (textos e macros continuariam repetidos) e calcular o Perfil de Dia na leitura, a partir da Rotina de treino (ela é mutável e sem histórico, então mudar um dia de treino mudaria o cardápio e a aderência de dias passados).
+
+## Adendo (dez/2026, curadoria do Banco): gramas do alimento pronto
+
+> Status: aceita. Aditivo: não muda o formato do Plano, o schema nem o Motor.
+
+**Convenção.** Os gramas das descrições das Opções são do alimento **pronto, como é comido** (arroz cozido, carne grelhada), nunca cru. Os macros seguem a mesma base: a linha da tabela usada é a do alimento já preparado. Quando a tabela não tem a linha do alimento pronto, o valor é marcado como **não verificado** e fica listado em `docs/ideias.md` ("para o nutricionista").
+
+**Carne bovina.** As Opções diziam "Carne bovina (150g)", sem corte nem estado, e o Banco usava 35 g de proteína (23,3 g por 100 g), coerente com carne crua. Passaram a "Carne bovina grelhada" com a linha da TACO 4ª ed. nº 377, *Carne, bovina, patinho, sem gordura, grelhado*: 219 kcal, 35,9 g de proteína, 7,3 g de lipídeos, 0 g de carboidrato por 100 g (a linha nº 376, crua, tem 133 kcal, 21,7 g, 4,5 g). Afeta `arroz-feijao-carne`, `prato-reforcado-carne` e `hamburguer-caseiro` (que dizia "patinho moído"): +18,85 g de proteína e +2,75 g de gordura nos 150 g.
+
+**Fontes das Opções de Cutting e Bulk.** TACO 4ª ed. (NEPA/Unicamp, edição ampliada e revisada), valores por 100 g conferidos no PDF; o número é o da coluna "Número do alimento".
+
+| Alimento | Fonte | kcal | P | C | G | Verificada |
+|---|---|---|---|---|---|---|
+| Ovo, de galinha, inteiro, cozido/10minutos | TACO 488 | 146 | 13,3 | 0,6 | 9,5 | sim (50 g de parte comestível por ovo: premissa, não verificada) |
+| Queijo, minas, frescal | TACO 461 | 264 | 17,4 | 3,2 | 20,2 | sim |
+| Tomate, com semente, cru | TACO 157 | 15 | 1,1 | 3,1 | 0,2 | sim |
+| Tomate, molho industrializado | TACO 159 | 38 | 1,4 | 7,7 | 0,9 | sim |
+| Azeite, de oliva, extra virgem | TACO 260 | 884 | 0 | 0 | 100 | sim (10 ml ≈ 9 g: densidade não verificada) |
+| Abacate, cru | TACO 163 | 96 | 1,2 | 6,0 | 8,4 | sim |
+| Frango, peito, sem pele, grelhado | TACO 410 | 159 | 32,0 | 0 | 2,5 | sim |
+| Iogurte, natural | TACO 448 | 51 | 4,1 | 1,9 | 3,0 | sim |
+| Castanha-do-Brasil, crua | TACO 589 | 643 | 14,5 | 15,1 | 63,5 | sim |
+| Banana, prata, crua | TACO 182 | 98 | 1,3 | 26,0 | 0,1 | sim |
+| Cuscuz, de milho, cozido com sal | TACO 533 | 113 | 2,2 | 25,3 | 0,7 | sim |
+| Mel, de abelha | TACO 507 | 309 | 0 | 84,0 | 0 | sim |
+| Polvilho, doce (goma de tapioca seca) | TACO 146 | 351 | 0,4 | 86,8 | Tr | parcial: é o alimento seco, não a tapioca pronta; a descrição diz "50g de goma seca" |
+| Arroz, tipo 1, cozido | TACO 3 | 128 | 2,5 | 28,1 | 0,2 | sim |
+| Feijão, carioca, cozido | TACO 561 | 76 | 4,8 | 13,6 | 0,5 | sim |
+| Carne, bovina, patinho, sem gordura, grelhado | TACO 377 | 219 | 35,9 | 0 | 7,3 | sim |
+| Pasta, cooked, enriched, without added salt (macarrão cozido) | USDA FDC 169737 (a TACO só tem "Macarrão, trigo, cru", nº 40) | 158 (660 kJ) | 5,8 | 30,9 | 0,93 | sim, mas não é a TACO |
+
+Opções: `omelete-queijo`, `omelete-simples`, `ovos-cozidos-abacate`, `frango-abacate`, `iogurte-castanha-banana` (Cutting: gordura e proteína em lanche e ceia); `cuscuz-banana-mel`, `tapioca-banana-mel`, `macarronada-carne`, `prato-gigante-carne` (Bulk: carboidrato alto e proteína baixa). Cada uma entra **no fim** da lista de cada slot e é escolhida só por mérito de macros (ADR-0027). **Nenhuma entra no Molde do fim de semana:** lá, a Refeição Livre (40 g de gordura estimados) carregava a gordura do dia e, com as Opções novas, o Motor deixa de precisar dela (no Bulk, a Refeição Livre no almoço cai de 74% para 32% dos cardápios) e a gordura abaixo do piso sobe de 30,7% para 44–67%. O fim de semana fica para a fase do Motor, junto da decisão "Refeição Livre não é padrão" (decisão 3 de `docs/ideias.md`). O Cutting do fim de semana (proteína abaixo de 95% em 29,8% dos casos) é limite do Molde, que tem 4 combinações. O sábado do Bulk continua 9% abaixo da meta na tela Semana. Os gramas de cada ingrediente estão na descrição da Opção; os macros são gramas × a linha da tabela acima, arredondados em cada macro, com kcal = 4P + 4C + 9G. A revisão por nutricionista continua pendente.

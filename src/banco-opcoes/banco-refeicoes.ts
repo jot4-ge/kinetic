@@ -9,6 +9,11 @@
 // macros foram calculados pelos ingredientes, com a TACO 4ª edição / IBGE e
 // rótulos típicos. Revisar antes de uso num plano real.
 //
+// Convenção dos gramas: os gramas das descrições são do alimento PRONTO, como é
+// comido (arroz cozido, carne grelhada), nunca cru; os macros seguem a mesma base
+// (docs/adr/0028-moldes-separados-do-banco.md, adendo). As Opções de Cutting e
+// Bulk têm a linha da tabela por ingrediente no mesmo adendo.
+//
 // Decisões:
 //   - "Hidratação inicial" (0 kcal) fica de fora: a água está em
 //     RegistroDeAderencia.agua_consumida_ml.
@@ -86,6 +91,15 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       restricoes: ["gluten", "ovo", "lactose"],
     },
   },
+  {
+    tipos: ["cafe"],
+    opcao: {
+      id: "cuscuz-banana-mel",
+      descricao: "Cuscuz de milho (200g) · 1 banana grande (150g) · 1 colher de sopa de mel (20g)",
+      macros: { kcal: 466, proteina_g: 6, carboidrato_g: 106, gordura_g: 2 },
+      restricoes: [],
+    },
+  },
   // ─── Lanche ───────────────────────────────────────────
   {
     tipos: ["lanche", "ceia"],
@@ -123,6 +137,60 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       restricoes: ["gluten", "oleaginosas", "lactose"],
     },
   },
+  {
+    tipos: ["lanche", "ceia"],
+    opcao: {
+      id: "omelete-queijo",
+      descricao: "Omelete: 3 ovos (150g) · 30g queijo minas frescal · tomate (100g)",
+      macros: { kcal: 313, proteina_g: 26, carboidrato_g: 5, gordura_g: 21 },
+      restricoes: ["ovo", "lactose"],
+    },
+  },
+  {
+    tipos: ["lanche", "ceia"],
+    opcao: {
+      id: "omelete-simples",
+      descricao: "Omelete: 3 ovos (150g) · tomate (100g) · 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 307, proteina_g: 21, carboidrato_g: 4, gordura_g: 23 },
+      restricoes: ["ovo"],
+    },
+  },
+  {
+    tipos: ["lanche", "ceia"],
+    opcao: {
+      id: "ovos-cozidos-abacate",
+      descricao: "3 ovos cozidos (150g) · abacate (100g)",
+      macros: { kcal: 319, proteina_g: 21, carboidrato_g: 7, gordura_g: 23 },
+      restricoes: ["ovo"],
+    },
+  },
+  {
+    tipos: ["lanche", "ceia"],
+    opcao: {
+      id: "frango-abacate",
+      descricao: "Frango grelhado desfiado (120g) · abacate (100g) · tomate (100g)",
+      macros: { kcal: 308, proteina_g: 41, carboidrato_g: 9, gordura_g: 12 },
+      restricoes: ["carne"],
+    },
+  },
+  {
+    tipos: ["lanche", "ceia"],
+    opcao: {
+      id: "iogurte-castanha-banana",
+      descricao: "200g iogurte natural integral · 20g castanha-do-pará · 1 banana (100g)",
+      macros: { kcal: 351, proteina_g: 12, carboidrato_g: 33, gordura_g: 19 },
+      restricoes: ["lactose", "oleaginosas"],
+    },
+  },
+  {
+    tipos: ["pre-treino", "lanche"],
+    opcao: {
+      id: "tapioca-banana-mel",
+      descricao: "Tapioca (50g de goma seca) · 1 banana (100g) · 1 colher de sopa de mel (20g)",
+      macros: { kcal: 352, proteina_g: 2, carboidrato_g: 86, gordura_g: 0 },
+      restricoes: [],
+    },
+  },
   // ─── Principal (almoço e jantar) ───────────────────────────────────────────
   {
     tipos: ["principal"],
@@ -137,8 +205,8 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "arroz-feijao-carne",
-      descricao: "Arroz branco (150g) · Feijão (100g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
-      macros: { kcal: 566, proteina_g: 44, carboidrato_g: 57, gordura_g: 18 },
+      descricao: "Arroz branco (150g) · Feijão (100g) · Carne bovina grelhada (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 669, proteina_g: 63, carboidrato_g: 57, gordura_g: 21 },
       restricoes: ["carne"],
     },
   },
@@ -146,8 +214,8 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "hamburguer-caseiro",
-      descricao: "Pão hambúrguer (50g) · Patinho moído (150g) · 20g queijo · Alface/tomate · 1 fruta",
-      macros: { kcal: 515, proteina_g: 45, carboidrato_g: 50, gordura_g: 15 },
+      descricao: "Pão hambúrguer (50g) · Patinho grelhado (150g) · 20g queijo · Alface/tomate · 1 fruta",
+      macros: { kcal: 618, proteina_g: 64, carboidrato_g: 50, gordura_g: 18 },
       restricoes: ["gluten", "lactose", "carne"],
     },
   },
@@ -155,8 +223,26 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "prato-reforcado-carne",
-      descricao: "Arroz branco (200g) · Feijão (150g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
-      macros: { kcal: 666, proteina_g: 48, carboidrato_g: 78, gordura_g: 18 },
+      descricao: "Arroz branco (200g) · Feijão (150g) · Carne bovina grelhada (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 769, proteina_g: 67, carboidrato_g: 78, gordura_g: 21 },
+      restricoes: ["carne"],
+    },
+  },
+  {
+    tipos: ["principal"],
+    opcao: {
+      id: "macarronada-carne",
+      descricao: "Macarrão cozido (250g) · carne bovina grelhada (100g) · molho de tomate (80g) · 1 colher de chá de azeite (5ml)",
+      macros: { kcal: 675, proteina_g: 52, carboidrato_g: 83, gordura_g: 15 },
+      restricoes: ["gluten", "carne"],
+    },
+  },
+  {
+    tipos: ["principal"],
+    opcao: {
+      id: "prato-gigante-carne",
+      descricao: "Arroz branco (300g) · Feijão (150g) · Carne bovina grelhada (100g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 786, proteina_g: 51, carboidrato_g: 105, gordura_g: 18 },
       restricoes: ["carne"],
     },
   },
