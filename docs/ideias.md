@@ -132,6 +132,34 @@ Pré-requisitos de fases futuras:
 
 ---
 
+## Vegetariano abaixo da meta de proteína; piso de kcal do Motor para Cutting
+
+Achados da auditoria da curadoria do Banco (fase 2, dez/2026), medidos na grade
+fictícia de 9.600 Perfis de dia. Nenhum se resolve só com opções novas.
+
+- **Vegetariano abaixo da meta de proteína.** Mesmo com opções vegetarianas
+  novas, 40% dos casos ficam abaixo de 95% da meta de proteína (63,5% no
+  Cutting); vegetariano sem ovo, 60%. Fecha só com uma fonte vegetal de proteína
+  (soja, tofu), que hoje não tem marcador: `RESTRICOES_ALIMENTARES` é um enum
+  gravado nas Opções do Plano e validado pelo zod, então um valor novo é mudança
+  de schema. Fica para a fase 3, com um **ADR aditivo** que amplie o enum.
+- **Piso de kcal do Motor para Cutting.** Metas de Cutting abaixo de 1.500 kcal
+  são 9,8% da grade (abaixo de 1.200, 0,7%) e causam todos os casos de Cutting
+  que ficam fora de ±3% depois da curadoria: o menor alcance de um Perfil de dia
+  é 0,7 × a soma das menores Opções. O Motor não tem piso de kcal. Decidir o
+  piso (aviso ou bloqueio) junto da **regra para menores de 18 anos** e da
+  **revisão de nutricionista** (seção "Revisão de nutricionista antes de uso por
+  terceiros"), não no Banco.
+- **Carne bovina: cru ou cozido?** As Opções dizem só "Carne bovina (150g)", sem
+  corte nem estado. O Banco usa 35 g de proteína para 150 g (23,3 g por 100 g),
+  coerente com carne **crua** (patinho cru na TACO, de memória: ~21,7 g por 100
+  g); se os 150 g forem pesados cozidos, a proteína está subestimada em 15 a 20
+  g por refeição. Afeta `arroz-feijao-carne`, `prato-reforcado-carne` e
+  `hamburguer-caseiro`. Nenhum número mudou na fase 2 / PR 1; a decisão de mudar
+  fica para o PR 2, com medição.
+
+---
+
 ## Cardápio gerado no onboarding no lugar dos Perfis de dia fixos
 
 Os quatro Perfis de dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA), seus horários e a
