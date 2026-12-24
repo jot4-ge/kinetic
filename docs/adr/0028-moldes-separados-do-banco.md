@@ -34,3 +34,11 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 - O Banco ainda não cobre as restrições alimentares (RF23): isso é a curadoria da fase 2.
 
 **Rejeitamos** fazer o Motor consultar os slots diretamente (mexe no algoritmo de escolha sem ganho agora), apenas mover os cardápios de arquivo (textos e macros continuariam repetidos) e calcular o Perfil de Dia na leitura, a partir da Rotina de treino (ela é mutável e sem histórico, então mudar um dia de treino mudaria o cardápio e a aderência de dias passados).
+
+## Adendo (dez/2026, curadoria do Banco): gramas do alimento pronto
+
+> Status: aceita. Aditivo: não muda o formato do Plano, o schema nem o Motor.
+
+**Convenção.** Os gramas das descrições das Opções são do alimento **pronto, como é comido** (arroz cozido, carne grelhada), nunca cru. Os macros seguem a mesma base: a linha da tabela usada é a do alimento já preparado. Quando a tabela não tem a linha do alimento pronto, o valor é marcado como **não verificado** e fica listado em `docs/ideias.md` ("para o nutricionista").
+
+**Carne bovina.** As Opções diziam "Carne bovina (150g)", sem corte nem estado, e o Banco usava 35 g de proteína (23,3 g por 100 g), coerente com carne crua. Passaram a "Carne bovina grelhada" com a linha da TACO 4ª ed. nº 377, *Carne, bovina, patinho, sem gordura, grelhado*: 219 kcal, 35,9 g de proteína, 7,3 g de lipídeos, 0 g de carboidrato por 100 g (a linha nº 376, crua, tem 133 kcal, 21,7 g, 4,5 g). Afeta `arroz-feijao-carne`, `prato-reforcado-carne` e `hamburguer-caseiro` (que dizia "patinho moído"): +18,85 g de proteína e +2,75 g de gordura nos 150 g.
