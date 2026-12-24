@@ -9,6 +9,10 @@
 // macros foram calculados pelos ingredientes, com a TACO 4ª edição / IBGE e
 // rótulos típicos. Revisar antes de uso num plano real.
 //
+// Convenção dos gramas: os gramas das descrições são do alimento PRONTO, como é
+// comido (arroz cozido, carne grelhada), nunca cru; os macros seguem a mesma base
+// (docs/adr/0028-moldes-separados-do-banco.md, adendo).
+//
 // Decisões:
 //   - "Hidratação inicial" (0 kcal) fica de fora: a água está em
 //     RegistroDeAderencia.agua_consumida_ml.
@@ -137,8 +141,8 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "arroz-feijao-carne",
-      descricao: "Arroz branco (150g) · Feijão (100g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
-      macros: { kcal: 566, proteina_g: 44, carboidrato_g: 57, gordura_g: 18 },
+      descricao: "Arroz branco (150g) · Feijão (100g) · Carne bovina grelhada (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 669, proteina_g: 63, carboidrato_g: 57, gordura_g: 21 },
       restricoes: ["carne"],
     },
   },
@@ -146,8 +150,8 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "hamburguer-caseiro",
-      descricao: "Pão hambúrguer (50g) · Patinho moído (150g) · 20g queijo · Alface/tomate · 1 fruta",
-      macros: { kcal: 515, proteina_g: 45, carboidrato_g: 50, gordura_g: 15 },
+      descricao: "Pão hambúrguer (50g) · Patinho grelhado (150g) · 20g queijo · Alface/tomate · 1 fruta",
+      macros: { kcal: 618, proteina_g: 64, carboidrato_g: 50, gordura_g: 18 },
       restricoes: ["gluten", "lactose", "carne"],
     },
   },
@@ -155,8 +159,8 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["principal"],
     opcao: {
       id: "prato-reforcado-carne",
-      descricao: "Arroz branco (200g) · Feijão (150g) · Carne bovina (150g) · Salada com 1 colher de sopa de azeite (10ml)",
-      macros: { kcal: 666, proteina_g: 48, carboidrato_g: 78, gordura_g: 18 },
+      descricao: "Arroz branco (200g) · Feijão (150g) · Carne bovina grelhada (150g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 769, proteina_g: 67, carboidrato_g: 78, gordura_g: 21 },
       restricoes: ["carne"],
     },
   },
