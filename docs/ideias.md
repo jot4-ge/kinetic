@@ -126,9 +126,9 @@ Pré-requisitos de fases futuras:
 - **Descrição e porção**: a descrição em gramas não acompanha o fator (afeta
   cerca de 92% dos casos); avaliar ingredientes estruturados (campo opcional) no
   Banco.
-- **Curadoria do Banco, fase 2**: omelete (300 kcal, 24 P, 6 C, 20 G) ou similar
-  para lanche e ceia no Cutting; opções ricas em carboidrato e pouco proteína
-  para o Bulk.
+- **Curadoria do Banco, fase 2**: feita para Cutting e Bulk nos Moldes CEDO,
+  TERCA e SEXTA (9 Opções novas, ADR-0028, adendo). Faltam o fim de semana (ver
+  "Fim de semana fora da curadoria") e as restrições (RF23).
 
 ---
 
@@ -150,13 +150,50 @@ fictícia de 9.600 Perfis de dia. Nenhum se resolve só com opções novas.
   piso (aviso ou bloqueio) junto da **regra para menores de 18 anos** e da
   **revisão de nutricionista** (seção "Revisão de nutricionista antes de uso por
   terceiros"), não no Banco.
-- **Carne bovina: cru ou cozido?** As Opções dizem só "Carne bovina (150g)", sem
-  corte nem estado. O Banco usa 35 g de proteína para 150 g (23,3 g por 100 g),
-  coerente com carne **crua** (patinho cru na TACO, de memória: ~21,7 g por 100
-  g); se os 150 g forem pesados cozidos, a proteína está subestimada em 15 a 20
-  g por refeição. Afeta `arroz-feijao-carne`, `prato-reforcado-carne` e
-  `hamburguer-caseiro`. Nenhum número mudou na fase 2 / PR 1; a decisão de mudar
-  fica para o PR 2, com medição.
+
+## Fim de semana fora da curadoria do Banco
+
+As Opções novas de Cutting e Bulk **não entram no Molde do fim de semana** (e a
+Refeição Livre continua lá). Medido na grade de 9.600 casos, com as 4 Opções novas
+no fim de semana, a gordura abaixo do piso passava de 30,7% para 66,8% no Bulk e
+de 48% para 71,8% na Manutenção (Cutting: de 81% para 85,7%): a Refeição Livre
+(40 g de gordura **estimados**) e o `jantar-ceia-padrao` carregavam a gordura do dia, e as Opções novas tiram esse
+papel deles. Nenhuma variante testada cumpriu o critério de não piorar mais de
+5 pontos em ±3%, proteína < 95% e gordura abaixo do piso. Efeito: o Bulk do fim de
+semana segue com 26,5% fora de ±3% (metas altas, teto do Molde) e o sábado do Bulk
+ainda fica 9% abaixo da meta na tela Semana.
+
+- **Por que fica de fora:** no Bulk, a Refeição Livre no almoço cai de 74% para 32%
+  dos cardápios (o Motor passa a fechar a kcal com as Opções novas) e a gordura do
+  dia cai junto.
+- **Cutting no fim de semana** (proteína abaixo de 95% em 29,8%, gordura abaixo de
+  75% do piso em 55%): é **limite do Molde**, que tem 4 combinações e dois slots de
+  Opção única; Opção nova não resolve sem mudar o Molde.
+- **Quando resolver:** na fase do Motor (molde pela rotina), **junto da decisão
+  "Refeição Livre não é padrão"** (decisão 3 de "Perfis de dia e rotina do
+  usuário"): com ela desligada por padrão, o fim de semana deixa de depender dela
+  para carregar a gordura. Alternativas: Opções de fim de semana com gordura (as de
+  ovo e abacate) junto das de carboidrato, ou decidir o que a Refeição Livre
+  representa no Motor (hoje ela só entra pela kcal).
+
+## Para o nutricionista: valores das Opções que não foram verificados
+
+Os macros do Banco são estimativas (ver "Revisão de nutricionista antes de uso por
+terceiros"). Os itens abaixo são os que ficaram **sem linha de tabela** ou com
+premissa, na curadoria de dez/2026 (ADR-0028, adendo):
+
+- **3 ovos = 150 g** de parte comestível (50 g por ovo): premissa, não verificada.
+- **Tapioca em goma seca:** `tapioca-banana-mel` usa "50g de goma seca" com a linha
+  *Polvilho, doce* (TACO 146, alimento seco); não há linha da tapioca pronta, e a
+  descrição foge da convenção do alimento pronto.
+- **Azeite: 10 ml ≈ 9 g** (densidade não verificada).
+- **Macarrão cozido** vem da USDA FDC 169737 (*Pasta, cooked, enriched, without added
+  salt*), não da TACO, que só tem o macarrão cru (nº 40).
+- **Carne bovina grelhada** usa a linha do patinho sem gordura (TACO 377). Se a
+  carne comida for outra (acém, alcatra, com gordura), a proteína e a gordura mudam.
+- **Hambúrguer caseiro** foi corrigido pela mesma diferença de carne (+18,85 g de
+  proteína, +2,75 g de gordura nos 150 g), não recalculado ingrediente a ingrediente.
+- **Refeição Livre** (900 kcal, 30/105/40) é um marcador, não uma medida.
 
 ---
 
