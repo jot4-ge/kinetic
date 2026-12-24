@@ -56,7 +56,7 @@ describe("Banco de Opções — restricoes", () => {
   const REGRAS: readonly (readonly [RegExp, readonly RestricaoAlimentar[]])[] = [
     [/whey/, ["suplemento", "lactose"]],
     [/\bovos?\b/, ["ovo"]],
-    [/p[ãa]o|p[ãa]es|aveia/, ["gluten"]],
+    [/p[ãa]o|p[ãa]es|aveia|macarr/, ["gluten"]],
     [/frango|carne|patinho/, ["carne"]],
     [/leite|iogurte|queijo|muçarela/, ["lactose"]],
     [/amendoim|castanha/, ["oleaginosas"]],

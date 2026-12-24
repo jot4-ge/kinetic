@@ -40,6 +40,7 @@ const MOLDE_CEDO: Molde = {
       opcoes: [
         "shake-proteico",
         "pao-com-ovos",
+        "cuscuz-banana-mel",
       ],
     },
     {
@@ -48,6 +49,9 @@ const MOLDE_CEDO: Molde = {
         "iogurte-whey-fruta",
         "pao-queijo-frango",
         "overnight-oats",
+        "omelete-queijo",
+        "omelete-simples",
+        "frango-abacate",
       ],
     },
     {
@@ -56,6 +60,7 @@ const MOLDE_CEDO: Molde = {
         "arroz-feijao-frango",
         "arroz-feijao-carne",
         "hamburguer-caseiro",
+        "prato-gigante-carne",
       ],
     },
     {
@@ -63,6 +68,7 @@ const MOLDE_CEDO: Molde = {
       opcoes: [
         "aveia-whey-fruta",
         "pao-whey-agua",
+        "tapioca-banana-mel",
       ],
     },
     {
@@ -77,6 +83,9 @@ const MOLDE_CEDO: Molde = {
       opcoes: [
         { id: "iogurte-whey-fruta", descricao: "200g iogurte zero gordura · 30g whey · 1 fruta (caseína natural)" },
         "iogurte-whey-leve",
+        "omelete-simples",
+        "ovos-cozidos-abacate",
+        "frango-abacate",
       ],
     },
   ],
@@ -91,6 +100,7 @@ const tardeCafe: SlotDoMolde = {
     "bolo-microondas",
     "pao-queijo-frango-fruta",
     "pao-ovos-cafe-com-leite",
+    "cuscuz-banana-mel",
   ],
 }
 
@@ -99,6 +109,10 @@ const tardeLanche: SlotDoMolde = {
   opcoes: [
     "iogurte-whey-fruta",
     "sanduiche-pasta-amendoim",
+    "omelete-queijo",
+    "omelete-simples",
+    "frango-abacate",
+    "iogurte-castanha-banana",
   ],
 }
 
@@ -106,6 +120,7 @@ const tardePreTreino: SlotDoMolde = {
   id: "pre-treino", tipo: "pre-treino", nome: "Pré-treino", horario: "16:15",
   opcoes: [
     { id: "aveia-whey-fruta", descricao: "40g aveia · 30g whey · 1 fruta (antes do JJ das 17h)" },
+    "tapioca-banana-mel",
   ],
 }
 
@@ -115,6 +130,8 @@ const tardeAlmocoJantar: SlotDoMolde = {
     "arroz-feijao-frango",
     "arroz-feijao-carne",
     "prato-reforcado-carne",
+    "macarronada-carne",
+    "prato-gigante-carne",
   ],
 }
 
@@ -123,6 +140,10 @@ const tardeCeia: SlotDoMolde = {
   opcoes: [
     "iogurte-whey-frutas",
     "vitamina-banana-amendoim",
+    "omelete-simples",
+    "ovos-cozidos-abacate",
+    "frango-abacate",
+    "iogurte-castanha-banana",
   ],
 }
 
