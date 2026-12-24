@@ -86,15 +86,6 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       restricoes: ["gluten", "ovo", "lactose"],
     },
   },
-  {
-    tipos: ["cafe"],
-    opcao: {
-      id: "ovos-pao-fruta",
-      descricao: "3 ovos + pão francês (50g) + 1 fruta",
-      macros: { kcal: 444, proteina_g: 24, carboidrato_g: 51, gordura_g: 16 },
-      restricoes: ["ovo", "gluten"],
-    },
-  },
   // ─── Lanche ───────────────────────────────────────────
   {
     tipos: ["lanche", "ceia"],
@@ -109,7 +100,7 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: ["lanche"],
     opcao: {
       id: "pao-queijo-frango",
-      descricao: "Pão francês · 20g queijo · 100g frango desfiado",
+      descricao: "Pão francês (50g) · 20g queijo · 100g frango desfiado",
       macros: { kcal: 362, proteina_g: 41, carboidrato_g: 27, gordura_g: 10 },
       restricoes: ["gluten", "lactose", "carne"],
     },
@@ -242,7 +233,7 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
     tipos: [],
     opcao: {
       id: "jantar-ceia-padrao",
-      descricao: "Refeição padrão (carb + proteína + salada) · iogurte/whey na ceia",
+      descricao: "Arroz branco (150g) · Frango grelhado (150g) · Salada com 1 colher de chá de azeite (5ml) · 200g iogurte zero gordura · 30g whey · 1 fruta",
       macros: { kcal: 718, proteina_g: 85, carboidrato_g: 72, gordura_g: 10 },
       restricoes: ["carne", "lactose", "suplemento"],
     },

@@ -154,7 +154,7 @@ const MOLDE_FIM_DE_SEMANA: Molde = {
       id: "cafe-da-manha", tipo: "cafe", nome: "Café da manhã", horario: "09:00",
       opcoes: [
         { id: "mingau-aveia-whey-fruta", descricao: "55g aveia + 30g whey + 1 fruta" },
-        "ovos-pao-fruta",
+        { id: "pao-com-ovos", descricao: "3 ovos + pão francês (50g) + 1 fruta" },
       ],
     },
     {
