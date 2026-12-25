@@ -63,8 +63,12 @@ Agrupamento de Refeições que se aplica a um ou mais dias da semana com o mesmo
 _Evitar_: cardápio do dia, template de dia, plano diário
 
 **Molde**:
-Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e a lista de slots, cada um com tipo (café, lanche, principal, pré-treino, ceia), horário e as Opções permitidas, em ordem (ADR-0028). Diz o *quando*; o *o quê* está no Banco de Opções (`BANCO_REFEICOES`). O Motor de Geração recebe os Moldes, e o Plano guarda só o resultado, como Perfis de Dia. Os Moldes padrão são a rotina do primeiro usuário, não regra do produto.
+Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e a lista de slots, cada um com tipo (café, lanche, principal, pré-treino, ceia), horário e as Opções permitidas, em ordem (ADR-0028). Diz o *quando*; o *o quê* está no Banco de Opções (`BANCO_REFEICOES`). O Motor de Geração recebe os Moldes, e o Plano guarda só o resultado, como Perfis de Dia. Os Moldes padrão são a rotina do primeiro usuário, não regra do produto: valem quando não há Rotina informada (ADR-0029).
 _Evitar_: template, modelo de dia, grade
+
+**Rotina informada**:
+O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, e se quer Refeição Livre e em que dia (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
+_Evitar_: confundir com a Rotina de treino, que é do Usuário, persistida e fora do Motor
 
 **Refeição**:
 Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (ex: Café da manhã às 07:00 no perfil CEDO; Café da manhã às 08:30 no perfil TERCA). Contém uma ou mais Opções de Refeição, cada uma com macros precisos. O Motor de Geração seleciona exatamente uma Opção por slot ao montar o Plano.

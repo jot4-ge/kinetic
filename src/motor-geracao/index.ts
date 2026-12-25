@@ -45,7 +45,8 @@ import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
-import type { Molde }                    from "@/banco-opcoes"
+import { criarMolde }                    from "@/banco-opcoes"
+import type { Molde, RotinaInformada }   from "@/banco-opcoes"
 
 // Etapa 1: biometria + objetivo → resultado nutricional completo
 export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional {
@@ -61,16 +62,23 @@ export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional 
 export interface EntradaGerarPlano extends EntradaCalculo {
   readonly dias_treino?: readonly DiaDaSemana[]
   readonly moldes?:      readonly Molde[] // ausente = MOLDES_PADRAO (ADR-0028)
+  // Rotina informada (ADR-0029): dela saem os Moldes e os dias de treino, então
+  // não vem junto de `moldes` nem de `dias_treino`. Só o app atual gera sem ela.
+  readonly rotina?:      RotinaInformada
 }
 
 export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
+  const { rotina } = entrada
+  if (rotina && (entrada.moldes || entrada.dias_treino)) {
+    throw new Error("Com rotina, não informe moldes nem dias_treino: eles saem dela.")
+  }
   const nutricao = calcularNutricao(entrada)
   return montarConteudoDoPlano({
     kcal_meta:   nutricao.kcal_meta,
     macros:      nutricao.macros,
     objetivo:    entrada.objetivo,
     peso_kg:     entrada.peso_kg,
-    dias_treino: entrada.dias_treino,
-    moldes:      entrada.moldes,
+    dias_treino: rotina ? rotina.dias_treino : entrada.dias_treino,
+    moldes:      entrada.moldes ?? criarMolde(rotina),
   })
 }
