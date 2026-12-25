@@ -497,3 +497,21 @@ Resolvida: voltou a encerrar em 23/12.
 - legacy/index.html expõe nome, peso, altura e a UnB num repositório público; a
   remoção do legacy/ (depois da tag legacy-final) resolve.
 - Regras .hero-photo* do legacy/style.css ficam sem uso até a remoção.
+
+---
+
+## Desempenho do Motor com 6 refeições
+
+O Motor enumera todas as combinações de cada Perfil de Dia. Nos Moldes gerados
+pela rotina (ADR-0029), medido no Chromium com a CPU limitada em 6x (sem celular
+real), gerar o Plano com 6 refeições leva **1,2 a 1,5 s**, e **3 s** no pior caso
+(sete horários de treino diferentes).
+
+- **Quando:** PR 3e, antes do onboarding (fase 5).
+- **Como:** reaproveitar o cálculo entre dias com as mesmas Opções, **sem truncar
+  Opções por ordem**.
+- **Critério:** pior caso abaixo de 1 s com CPU 6x; se não chegar, gerar num Web
+  Worker.
+
+**No início do 3b:** remedir o efeito de 3 a 6 refeições com a ordem real do
+Banco. Os números da auditoria usaram outra ordem, que só pesa em empates.
