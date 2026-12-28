@@ -117,9 +117,8 @@ carboidrato e pouco proteína para o Bulk.
 
 Pré-requisitos de fases futuras:
 
-- **Restrições alimentares (RF23)**: com Banco filtrado, todo Perfil de dia fica
-  com algum slot vazio e o Motor devolve o cardápio sem escolher nem escalar;
-  resolver antes do filtro do onboarding (Banco por restrição e curadoria).
+- **Restrições alimentares (RF23)**: o Motor filtra pela Rotina informada
+  (ADR-0029, PR 3b). Falta o onboarding perguntar (fase 5).
 - **Menores de 18 anos**: o onboarding aceita a partir de 14 anos e o Motor não
   bloqueia Cutting; criar a regra (sem déficit, só manutenção ou crescimento) e
   revisar com nutricionista antes de abrir para terceiros.
@@ -128,7 +127,7 @@ Pré-requisitos de fases futuras:
   Banco.
 - **Curadoria do Banco, fase 2**: feita para Cutting e Bulk nos Moldes CEDO,
   TERCA e SEXTA (9 Opções novas, ADR-0028, adendo). Faltam o fim de semana (ver
-  "Fim de semana fora da curadoria") e as restrições (RF23).
+  "Fim de semana fora da curadoria").
 
 ---
 
@@ -143,6 +142,9 @@ fictícia de 9.600 Perfis de dia. Nenhum se resolve só com opções novas.
   (soja, tofu), que hoje não tem marcador: `RESTRICOES_ALIMENTARES` é um enum
   gravado nas Opções do Plano e validado pelo zod, então um valor novo é mudança
   de schema. Fica para a fase 3, com um **ADR aditivo** que amplie o enum.
+- **Quanto o aviso de proteína aparece** (PR 3b, 300 perfis fictícios, 5 refeições):
+  em **22%** dos casos vegetarianos, e em **45%** sem whey. A melhoria é a mesma:
+  soja ou tofu, com o ADR que amplie o enum.
 - **Piso de kcal do Motor para Cutting.** Metas de Cutting abaixo de 1.500 kcal
   são 9,8% da grade (abaixo de 1.200, 0,7%) e causam todos os casos de Cutting
   que ficam fora de ±3% depois da curadoria: o menor alcance de um Perfil de dia
@@ -194,6 +196,28 @@ premissa, na curadoria de dez/2026 (ADR-0028, adendo):
 - **Hambúrguer caseiro** foi corrigido pela mesma diferença de carne (+18,85 g de
   proteína, +2,75 g de gordura nos 150 g), não recalculado ingrediente a ingrediente.
 - **Refeição Livre** (900 kcal, 30/105/40) é um marcador, não uma medida.
+- **Pasta de amendoim** (`banana-pasta-amendoim`) usa a linha *Amendoim, torrado,
+  salgado* (TACO 558): a TACO não tem pasta de amendoim.
+- **4 claras = 130 g** (`omelete-claras-queijo`): premissa, não verificada.
+
+Marcadores de restrição **conservadores ou duvidosos** (auditoria do PR 3b, dez/2026;
+a tela não pode tratar o filtro como garantia para alérgicos):
+
+- **Ovo em massa e pão industrial** (conservador): `macarronada-carne` (há macarrão
+  com ovos), `hamburguer-caseiro` (pão de hambúrguer) e `sanduiche-pasta-amendoim`
+  (pão de forma) estão marcados com ovo, embora muitas marcas não tenham. O pão
+  francês não está marcado.
+- **Aveia marcada com glúten** (conservador): a aveia não tem trigo, mas costuma vir
+  contaminada.
+- **"lactose" vale para todo leite e derivado**, inclusive whey, sem separar
+  intolerância à lactose de alergia à proteína do leite, e sem contar versões zero
+  lactose.
+- **Queijo no vegetariano:** pode levar coalho animal; o filtro "carne" não tira.
+- **"oleaginosas" junta amendoim e castanhas** (conservador).
+- **Traços e contaminação** (cuscuz de milho, goma de tapioca, pasta de amendoim,
+  castanhas) e **soja** (pão, whey) não têm marcador.
+- **Refeição Livre** não tem marcador porque o conteúdo é livre: o filtro não vale
+  para ela.
 
 ---
 
@@ -461,6 +485,17 @@ isolado.
 
 ---
 
+## test:visual com porta configurável
+
+Em 28/12/2026 a porta 5174, fixa em `playwright.config.ts`, estava ocupada por outro
+app local. Com `reuseExistingServer: true`, o Playwright testou esse app no lugar do
+Kinetic: 357 falhas de montagem do harness em 23 minutos. Em outra porta, com uma
+configuração fora do repositório, a suíte passou. Pendência: porta configurável (por
+variável de ambiente) e falhar cedo quando quem responde não é o Kinetic. Pode ser
+também uma das causas da intermitência acima.
+
+---
+
 ## Ruído conhecido nas capturas
 
 Medido em 22/12/2026 rodando as mesmas capturas duas vezes na base
@@ -513,5 +548,7 @@ real), gerar o Plano com 6 refeições leva **1,2 a 1,5 s**, e **3 s** no pior c
 - **Critério:** pior caso abaixo de 1 s com CPU 6x; se não chegar, gerar num Web
   Worker.
 
-**No início do 3b:** remedir o efeito de 3 a 6 refeições com a ordem real do
-Banco. Os números da auditoria usaram outra ordem, que só pesa em empates.
+**Com restrição é mais pesado:** as Opções que só entram com restrição levam o pior
+Perfil de Dia de 226.800 para 512.000 combinações (6 refeições, sem oleaginosas) e
+433.664 (sem whey). O critério inclui esse pior caso: **abaixo de 1 s com CPU 6x;
+se não chegar, Web Worker**.

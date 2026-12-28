@@ -67,7 +67,7 @@ Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e
 _Evitar_: template, modelo de dia, grade
 
 **Rotina informada**:
-O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, e se quer Refeição Livre e em que dia (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
+O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, se quer Refeição Livre e em que dia, o que evita (restrições) e se usa whey e creatina (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
 _Evitar_: confundir com a Rotina de treino, que é do Usuário, persistida e fora do Motor
 
 **Refeição**:
@@ -75,7 +75,7 @@ Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (
 _Evitar_: refeição livre (ambíguo com Refeição Livre), meal
 
 **Opção de Refeição**:
-Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção tem valores canônicos de kcal, proteína, carboidrato e gordura (kcal = 4P + 4C + 9G) e, no Banco, a lista de **restrições** que contém (lactose, glúten, oleaginosas, ovo, carne, suplemento). As restrições são só dado por enquanto: o Motor ainda não filtra por elas. Os **gramas da descrição são do alimento pronto, como é comido** (arroz cozido, carne grelhada), nunca cru, e os macros seguem a mesma base (ADR-0028, adendo).
+Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção tem valores canônicos de kcal, proteína, carboidrato e gordura (kcal = 4P + 4C + 9G) e, no Banco, a lista de **restrições** que contém (lactose, glúten, oleaginosas, ovo, carne, suplemento). Quando a Rotina informada traz restrições, as Opções que as contêm não concorrem; isso ajuda a evitar, não é garantia para alérgicos (ADR-0029). Os **gramas da descrição são do alimento pronto, como é comido** (arroz cozido, carne grelhada), nunca cru, e os macros seguem a mesma base (ADR-0028, adendo).
 _Evitar_: alternativa, variação
 
 **SessaoTreino**:
