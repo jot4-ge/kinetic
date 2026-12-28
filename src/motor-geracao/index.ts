@@ -20,6 +20,9 @@ export { montarSessoesTreino }                from "./selecao-treino"
 export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
 
+export { calcularAvisos }                     from "./avisos"
+export type { AvisoDaGeracao }                from "./avisos"
+
 // ─── Tipos intermediários ─────────────────────────────────────────────────────
 import type { Macros, ObjetivoDePlano, FatorAtividade, DiaDaSemana } from "@/types"
 
@@ -45,6 +48,8 @@ import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
+import { calcularAvisos }                from "./avisos"
+import type { AvisoDaGeracao }           from "./avisos"
 import { checklistPara, criarMolde, restricoesDaRotina } from "@/banco-opcoes"
 import type { Molde, RotinaInformada }   from "@/banco-opcoes"
 
@@ -67,20 +72,33 @@ export interface EntradaGerarPlano extends EntradaCalculo {
   readonly rotina?:      RotinaInformada
 }
 
+// O Plano e, à parte, o que a pessoa precisa saber sobre ele. Os avisos nunca são
+// gravados no Plano (ADR-0029); sem rotina, não há avisos.
+export interface PlanoComAvisos {
+  readonly plano:  ConteudoDoPlano
+  readonly avisos: readonly AvisoDaGeracao[]
+}
+
 export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
+  return gerarPlanoComAvisos(entrada).plano
+}
+
+export function gerarPlanoComAvisos(entrada: EntradaGerarPlano): PlanoComAvisos {
   const { rotina } = entrada
   if (rotina && (entrada.moldes || entrada.dias_treino)) {
     throw new Error("Com rotina, não informe moldes nem dias_treino: eles saem dela.")
   }
   const nutricao = calcularNutricao(entrada)
-  return montarConteudoDoPlano({
+  const moldes = entrada.moldes ?? criarMolde(rotina)
+  const plano = montarConteudoDoPlano({
     kcal_meta:   nutricao.kcal_meta,
     macros:      nutricao.macros,
     objetivo:    entrada.objetivo,
     peso_kg:     entrada.peso_kg,
     dias_treino: rotina ? rotina.dias_treino : entrada.dias_treino,
-    moldes:      entrada.moldes ?? criarMolde(rotina),
+    moldes,
     evitar:      restricoesDaRotina(rotina),
     checklist:   checklistPara(rotina?.suplementos),
   })
+  return { plano, avisos: rotina ? calcularAvisos({ rotina, moldes, plano }) : [] }
 }
