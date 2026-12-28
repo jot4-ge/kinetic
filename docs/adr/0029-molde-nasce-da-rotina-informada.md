@@ -103,12 +103,27 @@ O aviso de kcal sai quase sempre para metas abaixo de 1.500 kcal com qualquer n�
 
 - O schema do Plano e o IndexedDB não mudam. A rotina, as restrições e os suplementos **não são persistidos**: guardar isso no Usuário fica para a fase 5, com ADR próprio.
 - A ordem das Opções no Banco passa a ser o último desempate também nos Moldes gerados (ADR-0027).
-- Com 6 refeições há até 226.800 combinações por Perfil de Dia. Um teste falha acima de 250.000 por Molde, para o crescimento do Banco não passar despercebido. **Com restrição, as seis Opções novas levam o teto a 512.000** (sem oleaginosas, com whey) e a 433.664 (sem whey): outro teste guarda esse teto, e o critério do PR 3e inclui o pior deles: abaixo de 1 s com CPU 6x, senão Web Worker. Medido no Chromium com a CPU limitada em 6x (sem celular real): gerar o Plano leva cerca de 0,1 s com 5 refeições, 1,2 a 1,5 s com 6 e 3 s no pior caso (6 refeições e sete horários de treino diferentes).
+- Com 6 refeições há até 226.800 combinações por Perfil de Dia. Um teste falha acima de 250.000 por Molde, para o crescimento do Banco não passar despercebido. **Com restrição, as seis Opções novas levam o teto a 512.000** (sem oleaginosas, com whey) e a 433.664 (sem whey): outro teste guarda esse teto.
+- **Desempenho (PR 3e).** O Motor continua visitando **todas** as combinações, na mesma ordem e com o mesmo desempate: sem heurística e sem truncar Opções. Mudou como ele calcula:
+  - dias com as mesmas Opções na mesma ordem são resolvidos uma vez;
+  - cada metade do dia é somada antes para cada um dos 17 fatores, e juntar as duas troca a soma de seis Opções por uma;
+  - as somas ficam em colunas de números, sem um objeto por combinação.
+
+  A soma em metades é exata porque os macros são inteiros, e um teste compara a escolha com a enumeração direta. Medido no Chromium com a CPU limitada em 6x (sem celular real), 9 atletas fictícios:
+
+  | Geração do Plano | Antes: mediana / maior | Depois: mediana / maior |
+  |---|---|---|
+  | 6 refeições | 1.051 / 1.164 ms | 81 / 109 ms |
+  | 6 refeições, sete horários de treino | 2.542 / 2.762 ms | 160 / 201 ms |
+  | 6 refeições, sem oleaginosas (512 mil) | 2.726 / 3.190 ms | 217 / 280 ms |
+  | Pior caso: sem oleaginosas, um dia de descanso e seis horários | 7.623 / 8.485 ms | 459 / 585 ms |
+
+  Não foi preciso Web Worker. O pior Plano visita 1,74 milhão de combinações: 512 mil no dia sem treino e 307 mil em cada uma das quatro posições do pré-treino.
 - Até a fase 4, os dias de treino informados só filtram as sessões fixas por dia da semana (`SESSOES_SEMANA`): o onboarding não deve perguntar os dias antes disso.
 
 **Rejeitamos** uma regra genérica que reproduzisse os Moldes padrão (eles se contradizem: há treino sem pré-treino e pré-treino sem treino), um teto de Opções por ordem, relaxar restrição para preencher slot e gravar avisos no Plano.
 
 **Pendências na aceitação** (28/12/2026):
 
-- **PR 3e, desempenho:** com 6 refeições a geração leva de 1,2 a 3 s com a CPU limitada em 6x, e o pior caso com restrição chega a 512 mil combinações. Critério: abaixo de 1 s com CPU 6x, senão Web Worker. Antes do onboarding (fase 5).
+- **PR 3e, desempenho: resolvida em 28/12/2026.** O pior caso ficou abaixo de 1 s com CPU 6x (0,59 s), sem Web Worker. Números em "Consequências".
 - **Tudo o que está em "Depende de nutricionista"**, que bloqueia o uso por terceiros.
