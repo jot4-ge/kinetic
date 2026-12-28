@@ -45,8 +45,8 @@ export interface ContextoSemana {
 export type Momento = "passado" | "hoje" | "futuro"
 
 export interface TreinoPlanejado {
-  /** "Peito e tríceps" — os grupos principais, na ordem da sessão. */
-  readonly grupos: string
+  /** "Peito e tríceps" — os grupos principais ou, com peito, costas e pernas, "Corpo inteiro". */
+  readonly nome: string
   readonly totalSeries: number
   /** Da Rotina de treino; null quando a Rotina não define o dia. */
   readonly horario: string | null
@@ -139,7 +139,7 @@ export function planejarDia(data: ISODate, ctx: ContextoSemana): DiaPlanejado {
     const resumo = resumirTreino(sessao, ctx.exercicios)
     const naRotina = treinoNaRotina(ctx.rotina, dia)
     treino = {
-      grupos: resumo.grupos,
+      nome: resumo.nome,
       totalSeries: resumo.totalSeries,
       horario: naRotina?.horario ?? null,
       duracao_min: naRotina?.duracao_min ?? null,
@@ -277,5 +277,5 @@ export function detalheDoTreino(treino: TreinoPlanejado): string {
 
 // "Treino · Peito e tríceps" (sem letra: decisão D9 da fase 4).
 export function tituloDoTreino(treino: TreinoPlanejado): string {
-  return treino.grupos ? `Treino · ${treino.grupos}` : "Treino"
+  return treino.nome ? `Treino · ${treino.nome}` : "Treino"
 }

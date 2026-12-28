@@ -373,6 +373,11 @@ profissional de educação física"), e a revisão faz parte da fase 6.
   divide a linha com "definir horário" e quebra: um dia de pernas (4 grupos)
   ocupa 5 linhas. Ideia: passar "definir horário" para baixo do nome. É mudança
   de design, então precisa de aprovação e capturas; antes da fase 5.
+- **Regra do rótulo "Corpo inteiro" (decidida).** Em Hoje, na Semana e na página
+  de um dia, a sessão se chama "Corpo inteiro" só quando tem peito, costas e
+  pernas (quadríceps ou isquiotibiais). As outras listam os grupos, por mais que
+  sejam: o sábado do treino padrão tem cinco, sem peito, e continua listando. O
+  Calendário e o Diário sempre mostram os grupos.
 
 ---
 

@@ -199,7 +199,26 @@ describe("treino", () => {
     expect(resumirTreino(sessao, banco).grupos).toBe("Costas e bíceps")
   })
 
-  it("subtítulo: grupos e contagem; sem sessão, as refeições previstas", () => {
+  it("nome: Corpo inteiro só com peito, costas e pernas (os grupos seguem completos); senão, os grupos", () => {
+    const com = (...grupos: Exercicio["grupos_musculares"]) =>
+      resumirTreino(
+        { ...sessao, slots: grupos.map((g, i) => slot(i + 1, g)) },
+        new Map(grupos.map((g) => [g as string, ex(g, g, [g], 3)])),
+      )
+    const inteiro = com("Costas", "Peito", "Quadriceps")
+    expect(inteiro).toMatchObject({ nome: "Corpo inteiro", grupos: "Costas, peito e quadríceps" })
+    expect(subtituloDoDia(inteiro, 5)).toBe("Corpo inteiro · 3 exercícios")
+    expect(com("Isquiotibiais", "Costas", "Peito").nome).toBe("Corpo inteiro")
+
+    // Falta peito (o sábado do treino padrão), pernas ou costas.
+    expect(com("Quadriceps", "Isquiotibiais", "Panturrilha", "Abdomen", "Costas").nome)
+      .toBe("Quadríceps, isquiotibiais, panturrilha, abdômen e costas")
+    expect(com("Peito", "Costas", "Ombros", "Biceps", "Triceps").nome).toBe("Peito, costas, ombros, bíceps e tríceps")
+    expect(com("Peito", "Costas", "Panturrilha").nome).toBe("Peito, costas e panturrilha")
+    expect(com("Peito", "Quadriceps").nome).toBe("Peito e quadríceps")
+  })
+
+  it("subtítulo: nome e contagem; sem sessão, as refeições previstas", () => {
     expect(subtituloDoDia(resumirTreino(sessao, banco), 5)).toBe("Costas e bíceps · 3 exercícios")
     expect(subtituloDoDia(null, 5)).toBe("Sem treino · 5 refeições previstas")
     expect(subtituloDoDia(null, 1)).toBe("Sem treino · 1 refeição prevista")

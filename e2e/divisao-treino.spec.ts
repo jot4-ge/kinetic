@@ -16,11 +16,14 @@ const nav = (page: Page) => page.getByRole("navigation", { name: "Principal" })
 const cartaoTreino = (page: Page) => page.locator(".hoje-tela__treino")
 const dia = (page: Page, nome: RegExp) => page.getByRole("button", { name: nome }).filter({ visible: true }).first()
 
-test("Hoje mostra a sessão do dia, com a lista inteira ao abrir", async ({ page }) => {
+test("corpo inteiro: o nome curto em Hoje e na Semana, e a lista inteira ao abrir", async ({ page }) => {
   await abrir(page, "/hoje", "Segunda,Quarta,Sexta")
+  await expect(cartaoTreino(page).getByRole("heading", { name: "Corpo inteiro" })).toBeVisible()
   await expect(cartaoTreino(page)).toContainText("6 exercícios")
   await cartaoTreino(page).getByRole("button", { name: /^\+ \d+ exercício/ }).click()
   await expect(cartaoTreino(page).getByRole("listitem")).toHaveCount(6)
+  await nav(page).getByRole("link", { name: "Semana" }).click()
+  await expect(page.getByText("Treino · Corpo inteiro").filter({ visible: true }).first()).toBeVisible()
 })
 
 test("sete dias: a sessão de abdômen em Hoje, e nenhum descanso na Semana", async ({ page }) => {

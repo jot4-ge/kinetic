@@ -22,16 +22,16 @@ function ler(texto: string) {
   return r.backup.conteudo
 }
 
-// Hoje: os grupos e quantos exercícios aparecem em cada sessão.
+// Hoje: o nome e quantos exercícios aparecem em cada sessão.
 const emHoje = (plano: Plano) => plano.sessoes_treino.map((s) => {
-  const { grupos, exercicios } = resumirTreino(s, EXERCICIOS)
+  const { nome, exercicios } = resumirTreino(s, EXERCICIOS)
   expect(exercicios).toHaveLength(s.slots.length) // nenhum some da lista
-  return `${s.dia_da_semana}: ${grupos} (${exercicios.length})`
+  return `${s.dia_da_semana}: ${nome} (${exercicios.length})`
 })
 
 const naSemana = (planos: readonly Plano[], registros: readonly RegistroDeAderencia[]) =>
   planejarSemana({ hoje: HOJE, planos, registros, atividades: [], exercicios: EXERCICIOS, rotina: undefined })
-    .map((d) => d.treino?.grupos ?? null)
+    .map((d) => d.treino?.nome ?? null)
 
 const SETE_DIAS = { de: "2026-07-23" as ISODate, ate: HOJE, dias: 7 }
 

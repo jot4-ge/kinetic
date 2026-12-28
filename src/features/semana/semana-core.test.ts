@@ -135,9 +135,9 @@ describe("datas da semana", () => {
 })
 
 describe("planejarDia", () => {
-  it("dia de treino: grupos, séries e, sem Rotina, sem horário nem duração", () => {
+  it("dia de treino: nome, séries e, sem Rotina, sem horário nem duração", () => {
     const dia = planejarDia(d("2026-07-27"), ctx()) // segunda
-    expect(dia.treino).toEqual({ grupos: "Peito e tríceps", totalSeries: 7, horario: null, duracao_min: null })
+    expect(dia.treino).toEqual({ nome: "Peito e tríceps", totalSeries: 7, horario: null, duracao_min: null })
     expect(dia.momento).toBe("passado")
   })
 
@@ -284,10 +284,10 @@ describe("lista do dia", () => {
 
 describe("textos do treino", () => {
   it("título sem letra e detalhe com ou sem duração", () => {
-    const t = { grupos: "Peito e tríceps", totalSeries: 24, horario: "18:30", duracao_min: 55 }
+    const t = { nome: "Peito e tríceps", totalSeries: 24, horario: "18:30", duracao_min: 55 }
     expect(tituloDoTreino(t)).toBe("Treino · Peito e tríceps")
     expect(detalheDoTreino(t)).toBe("24 séries · 55 min")
     expect(detalheDoTreino({ ...t, duracao_min: null })).toBe("24 séries")
-    expect(tituloDoTreino({ ...t, grupos: "" })).toBe("Treino")
+    expect(tituloDoTreino({ ...t, nome: "" })).toBe("Treino")
   })
 })
