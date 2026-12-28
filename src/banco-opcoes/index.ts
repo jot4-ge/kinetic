@@ -61,8 +61,8 @@ export type { EntradaDoBanco, TipoDeRefeicao } from "./banco-refeicoes"
 export { MOLDES_PADRAO } from "./moldes"
 export type { Molde, OpcaoDoSlot, SlotDoMolde } from "./moldes"
 export { resolverMoldes } from "./resolver-moldes"
-export { criarMolde } from "./criar-molde"
-export type { RotinaInformada, RefeicoesPorDia, IdDeSlotGerado } from "./criar-molde"
+export { criarMolde, restricoesDaRotina } from "./criar-molde"
+export type { RotinaInformada, SuplementosInformados, RefeicoesPorDia, IdDeSlotGerado } from "./criar-molde"
 
 // Moldes padrão já resolvidos.
 export { PERFIS_REFEICAO_PADRAO, REFEICOES_CEDO } from "./refeicoes"
@@ -72,4 +72,4 @@ export { SESSOES_SEMANA } from "./treinos"
 export type { SessaoTreinoTemplate } from "./treinos"
 
 // Default checklist items — product-approved set for new Planos.
-export { CHECKLIST_PADRAO } from "./checklist"
+export { CHECKLIST_PADRAO, checklistPara } from "./checklist"

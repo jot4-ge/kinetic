@@ -20,8 +20,9 @@
 //   - O "monte seu prato" do almoço e do jantar virou um conjunto pequeno de
 //     refeições completas, para não explodir as combinações.
 //   - kcal = 4P + 4C + 9G em toda Opção, a mesma conta da meta (calcularMacros).
-//   - `restricoes` lista o que a Opção CONTÉM (ver RestricaoAlimentar). É só dado:
-//     o Motor ainda não filtra por isso.
+//   - `restricoes` lista o que a Opção CONTÉM (ver RestricaoAlimentar).
+//     resolverMoldes tira as Opções que a pessoa evita (ADR-0029): ingrediente
+//     sem marcador é bug. Na dúvida, marca (macarrão e pães industriais: ovo).
 //   - Os ids são estáveis: os Registros de Aderência apontam para eles.
 
 import type { OpcaoDeRefeicao } from "@/types"

@@ -115,8 +115,8 @@ export interface Exercicio {
 // ─── Diet structure (embedded inside Plano) ────────────────────────────────────
 
 // O que uma Opção de Refeição CONTÉM e que alguém pode precisar evitar
-// (sem lactose, sem glúten, vegetariano, sem suplemento...). É dado do Banco:
-// o Motor ainda não filtra por isso (RF23, v2). "oleaginosas" inclui amendoim;
+// (sem lactose, sem glúten, vegetariano, sem suplemento...). resolverMoldes
+// tira as Opções que a pessoa evita (ADR-0029). "oleaginosas" inclui amendoim;
 // "carne" inclui frango e qualquer carne; "lactose" inclui whey concentrado.
 export const RESTRICOES_ALIMENTARES = [
   "lactose", "gluten", "oleaginosas", "ovo", "carne", "suplemento",
