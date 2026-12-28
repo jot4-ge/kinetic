@@ -67,12 +67,16 @@ Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e
 _Evitar_: template, modelo de dia, grade
 
 **Rotina informada**:
-O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, se quer Refeição Livre e em que dia, o que evita (restrições) e se usa whey e creatina (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
+O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, se quer Refeição Livre, em que dia e em qual refeição, o que evita (restrições) e se usa whey e creatina (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
 _Evitar_: confundir com a Rotina de treino, que é do Usuário, persistida e fora do Motor
 
 **Refeição**:
 Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (ex: Café da manhã às 07:00 no perfil CEDO; Café da manhã às 08:30 no perfil TERCA). Contém uma ou mais Opções de Refeição, cada uma com macros precisos. O Motor de Geração seleciona exatamente uma Opção por slot ao montar o Plano.
 _Evitar_: refeição livre (ambíguo com Refeição Livre), meal
+
+**Refeição Livre**:
+Refeição em que a pessoa come o que quiser. É uma Opção do Banco sem ingredientes, com kcal e macros **estimados** (900 kcal), nunca escalada. Com Rotina informada, vem desligada; ligada, ocupa o almoço ou o jantar de um dia da semana, e o Motor de Geração ajusta as outras Refeições do dia. O filtro de restrições não vale para ela, e avisos próprios dizem quando as calorias do dia não cabem na meta ou quando a proteína estimada fica abaixo dela (ADR-0029). Nos Moldes padrão, é só uma das Opções do almoço do fim de semana.
+_Evitar_: dia do lixo, refeição lixo
 
 **Opção de Refeição**:
 Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção tem valores canônicos de kcal, proteína, carboidrato e gordura (kcal = 4P + 4C + 9G) e, no Banco, a lista de **restrições** que contém (lactose, glúten, oleaginosas, ovo, carne, suplemento). Quando a Rotina informada traz restrições, as Opções que as contêm não concorrem; isso ajuda a evitar, não é garantia para alérgicos (ADR-0029). Os **gramas da descrição são do alimento pronto, como é comido** (arroz cozido, carne grelhada), nunca cru, e os macros seguem a mesma base (ADR-0028, adendo).

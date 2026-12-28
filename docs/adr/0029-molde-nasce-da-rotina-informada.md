@@ -1,10 +1,10 @@
 # O Molde nasce da rotina informada
 
-> Status: proposta. Estende o [ADR-0028](0028-moldes-separados-do-banco.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0011](0011-parametros-operacionais-motor-geracao.md) (fator de porção) e o [ADR-0027](0027-motor-desempata-por-macros.md) (critério de escolha).
+> Status: aceita (28/12/2026), com as pendências listadas no fim. Estende o [ADR-0028](0028-moldes-separados-do-banco.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0011](0011-parametros-operacionais-motor-geracao.md) (fator de porção) e o [ADR-0027](0027-motor-desempata-por-macros.md) (critério de escolha).
 
 Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, o Motor precisa montar o Molde a partir do que a pessoa informa, filtrar o que ela evita e ter uma regra para menores de idade.
 
-**Decisões.** A coluna PR diz onde cada uma é implementada; o 3a, o 3b e o 3c estão implementados.
+**Decisões.** A coluna PR diz onde cada uma é implementada; do 3a ao 3d, tudo está implementado.
 
 | # | Decisão | PR |
 |---|---|---|
@@ -13,7 +13,7 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 | 3 | De 3 a 6 refeições por dia. O pré-treino só existe em dia de treino, **conta entre as refeições** (substitui um lanche) e não existe com 3. | 3a |
 | 4 | O app propõe os horários a partir de acordar, dormir e treino; o usuário pode editar. | 3a |
 | 5 | Todas as Opções do Banco do tipo do slot concorrem, na ordem do Banco. **Sem teto e sem truncar por ordem.** | 3a |
-| 6 | Refeição Livre desligada por padrão. Ligada, o almoço do dia escolhido é **só** a Refeição Livre, e o aviso do dia diz quando a soma foge da meta. | 3a (molde), 3b (aviso) |
+| 6 | Refeição Livre desligada por padrão. Ligada, a pessoa escolhe **o dia da semana e a refeição (almoço ou jantar; padrão almoço)**, e esse slot é **só** a Refeição Livre. O aviso do dia diz quando a soma foge da meta. Um dia por semana, ou nenhum. | 3a (molde), 3d (escolha e aviso) |
 | 7 | Mudar os dias de treino não muda o cardápio: o Plano fica congelado e o app oferece um Plano novo. | fase 5 |
 | 8 | Suplementos só para quem disser que usa. Sem whey, as Opções marcadas `suplemento` saem. **Sem creatina, o item "Tomar creatina e vitaminas" sai inteiro do checklist.** | 3b |
 | 9 | A restrição filtra o Banco em `resolverMoldes` e **nunca é relaxada**. Slot sem Opção sai do Perfil de Dia. O texto não pode parecer garantia para alérgicos. | 3b |
@@ -44,9 +44,10 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 | `restricoes-ativas` | sempre que há restrição: o filtro ajuda, não é garantia; conferir rótulos; em caso de alergia, um profissional |
 | `refeicao-sem-opcao` | a restrição deixou uma Refeição sem Opção e ela saiu do dia |
 | `proteina-vegetariano` | vegetariano com proteína abaixo de 95% da meta (`PISO_PROTEINA_PCT`) em algum dia |
+| `proteina-refeicao-livre` | proteína estimada do dia da Refeição Livre abaixo de 95% da meta (3d) |
 | `meta-nao-cabe` | kcal fora de ±3% da meta (`TOLERANCIA_META`) em algum dia, para cima ou para baixo |
 
-- O dia da Refeição Livre fica fora dos dois últimos: os macros dela são um marcador. O aviso desse dia (decisão 6) fica para o PR da Refeição Livre. O aviso de pouca variedade (decisão 10) não foi feito.
+- O dia da Refeição Livre fica fora dos avisos dos outros dias e tem os próprios, de kcal e de proteína (3d). O aviso de pouca variedade (decisão 10) não foi feito.
 
 **Remedição de 3 a 6 refeições** com a ordem real do Banco: 2.400 perfis fictícios, sem restrição, um dia com treino e um sem (com 3 refeições os dois são iguais). % dos dias:
 
@@ -58,6 +59,26 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 | 6 | 0 | 3,4 | 1,5 | Cutting (11,2%) |
 
 Com 3 refeições falta comida para metas altas; com 6, sobra para metas baixas.
+
+**Refeição Livre pela rotina** (3d):
+
+- `RotinaInformada.refeicoes_livres` é uma **lista** de `{ dia, refeicao }`, com no máximo `MAX_REFEICOES_LIVRES` (1) item. Liberar mais dias é mudar esse número. Ausente ou vazia = desligada. Dia ou refeição desconhecidos são erro.
+- Ela é **fixa**: a única Opção do slot, com a estimativa do Banco (900 kcal), nunca escalada. O Motor ajusta as outras Refeições do dia. O filtro de restrições não vale para ela, e o aviso `restricoes-ativas` diz isso.
+- Se o dia fica fora de ±3%, sai um `meta-nao-cabe` só dele (`refeicao_livre: true`), que cita o dia, a refeição e a estimativa.
+- Se a proteína do dia (as outras Refeições mais a estimativa dela) fica abaixo de 95% da meta, sai um `proteina-refeicao-livre`, informativo, para qualquer pessoa. O texto diz que os valores são estimados.
+- Almoço ou jantar dá os mesmos números: os dois são do tipo `principal` e concorrem com as mesmas Opções.
+- **Sem Rotina informada nada muda**: a Refeição Livre continua como uma das Opções do almoço do fim de semana.
+
+Medido no fim de semana do Molde gerado, com 3 a 5 refeições (2.400 perfis adultos fictícios; sábado com treino e domingo sem, juntos). % dos dias, desligada → ligada:
+
+| Objetivo | Kcal fora de ±3% (= aviso) | Proteína < 95% (= aviso) | Gordura abaixo do piso |
+|---|---|---|---|
+| Cutting | 0,8 → 23,2 | 11,9 → 58,8 | 40,4 → 39,6 |
+| Manutenção | 1,1 → 8,7 | 0,1 → 23,8 | 25,7 → 15,5 |
+| Bulk | 4,2 → 10,2 | 0,0 → 6,6 | 27,5 → 6,5 |
+| Recomposição | 1,1 → 8,7 | 2,4 → 35,6 | 24,1 → 16,6 |
+
+O aviso de kcal sai quase sempre para metas abaixo de 1.500 kcal com qualquer número de refeições, abaixo de 1.750 com 5 e abaixo de 2.000 com 6; e, para cima, em metas acima de 3.500 kcal com 3 refeições e de 4.000 com 4. **No Cutting, a Refeição Livre deixa a proteína do dia abaixo de 95% em mais da metade dos casos**, e o aviso informa. A estimativa fixa pesa muito em meta baixa: 900 kcal são cerca de 56% de uma meta de 1.600. Avaliar uma estimativa proporcional à meta na fase 5.
 
 **Limites de segurança** (3c), todos **provisórios até a revisão de nutricionista** e em `src/motor-geracao/limites.ts`:
 
@@ -76,7 +97,7 @@ Com 3 refeições falta comida para metas altas; com 6, sobra para metas baixas.
 - o texto de restrição e a marcação dos ingredientes;
 - o vegetariano abaixo da meta de proteína;
 - o fator de atividade depender dos dias de treino;
-- a Refeição Livre como marcador de 900 kcal.
+- a Refeição Livre como marcador de 900 kcal, e a proteína do dia dela no Cutting.
 
 **Consequências.**
 
@@ -86,3 +107,8 @@ Com 3 refeições falta comida para metas altas; com 6, sobra para metas baixas.
 - Até a fase 4, os dias de treino informados só filtram as sessões fixas por dia da semana (`SESSOES_SEMANA`): o onboarding não deve perguntar os dias antes disso.
 
 **Rejeitamos** uma regra genérica que reproduzisse os Moldes padrão (eles se contradizem: há treino sem pré-treino e pré-treino sem treino), um teto de Opções por ordem, relaxar restrição para preencher slot e gravar avisos no Plano.
+
+**Pendências na aceitação** (28/12/2026):
+
+- **PR 3e, desempenho:** com 6 refeições a geração leva de 1,2 a 3 s com a CPU limitada em 6x, e o pior caso com restrição chega a 512 mil combinações. Critério: abaixo de 1 s com CPU 6x, senão Web Worker. Antes do onboarding (fase 5).
+- **Tudo o que está em "Depende de nutricionista"**, que bloqueia o uso por terceiros.
