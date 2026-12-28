@@ -33,7 +33,7 @@ describe("gerarPlano com Rotina informada (ADR-0029)", () => {
     })
   })
 
-  it("as sessões de treino saem dos dias da rotina; metas e checklist não mudam", () => {
+  it("as sessões de treino saem da divisão pela rotina; metas e checklist não mudam", () => {
     const padrao = gerarPlano(ATLETA)
     const plano = gerarPlano({ ...ATLETA, rotina: ROTINA })
     expect(plano.sessoes_treino.map(s => s.dia_da_semana)).toEqual(["Segunda", "Quarta"])
