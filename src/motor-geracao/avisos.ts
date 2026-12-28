@@ -1,14 +1,17 @@
 // Avisos da geração (ADR-0029): o que a pessoa precisa saber sobre o Plano que
-// acabou de ser gerado com a Rotina informada. Função pura, calculada do
-// resultado. Nunca são gravados no Plano.
+// acabou de ser gerado. Funções puras, calculadas do resultado. Nunca são
+// gravados no Plano.
 
-import type { DiaDaSemana, PerfilDeRefeicao } from "@/types"
+import type { DiaDaSemana, ObjetivoDePlano, PerfilDeRefeicao } from "@/types"
 import type { Molde, RotinaInformada } from "@/banco-opcoes"
 import { desvioDoDia } from "./escala-porcao"
 import { PISO_PROTEINA_PCT } from "./escolha-macros"
+import { MAIORIDADE } from "./limites"
 import type { ConteudoDoPlano } from "./montar-plano"
 
 export type AvisoDaGeracao =
+  // Menor de 18 anos pediu Cutting e recebeu Manutenção.
+  | { readonly tipo: "objetivo-ajustado"; readonly texto: string }
   // Sempre que há restrição: o filtro ajuda, não garante.
   | { readonly tipo: "restricoes-ativas"; readonly texto: string }
   // A restrição deixou uma ou mais Refeições sem Opção, e elas saíram do dia.
@@ -35,6 +38,22 @@ const diasDe = (perfis: readonly { readonly dias: readonly DiaDaSemana[] }[]) =>
 
 const proteinaDo = (perfil: PerfilDeRefeicao) =>
   perfil.refeicoes.reduce((soma, r) => soma + r.opcoes[0].macros.proteina_g, 0)
+
+// Ajustes de segurança na meta: saem com ou sem Rotina informada.
+export function avisosDaMeta({ pedido, efetivo }: {
+  readonly pedido: ObjetivoDePlano
+  readonly efetivo: ObjetivoDePlano
+}): readonly AvisoDaGeracao[] {
+  const avisos: AvisoDaGeracao[] = []
+  if (efetivo !== pedido) {
+    avisos.push({
+      tipo: "objetivo-ajustado",
+      texto: `O app não gera Cutting para menores de ${MAIORIDADE} anos. Seu plano usa o objetivo Manutenção, ` +
+        "sem déficit de calorias. Para outro objetivo, procure acompanhamento profissional.",
+    })
+  }
+  return avisos
+}
 
 export function calcularAvisos({ rotina, moldes, plano }: {
   readonly rotina: RotinaInformada
