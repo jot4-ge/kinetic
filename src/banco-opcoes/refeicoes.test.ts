@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { PERFIS_REFEICAO_PADRAO } from "./refeicoes"
+import { BANCO_REFEICOES } from "./banco-refeicoes"
 import { RESTRICOES_ALIMENTARES, opcaoDeRefeicaoSchema, perfilDeRefeicaoSchema } from "@/types"
 import type { OpcaoDeRefeicao, RestricaoAlimentar } from "@/types"
 import { gerarPlano } from "@/motor-geracao"
@@ -42,9 +43,12 @@ describe("Banco de Opções — refeições", () => {
   })
 })
 
+// O Banco inteiro, mais os textos trocados nos Moldes padrão.
+const todas: readonly OpcaoDeRefeicao[] = [...BANCO_REFEICOES.map(e => e.opcao), ...opcoes]
+
 describe("Banco de Opções — restricoes", () => {
   it("toda opção declara restricoes, sem repetição e só com valores conhecidos", () => {
-    for (const o of opcoes) {
+    for (const o of todas) {
       expect(o.restricoes, o.id).toBeDefined()
       const r = o.restricoes ?? []
       expect(new Set(r).size, o.id).toBe(r.length)
@@ -55,7 +59,7 @@ describe("Banco de Opções — restricoes", () => {
   // Ingrediente na descrição ⇒ restrição marcada.
   const REGRAS: readonly (readonly [RegExp, readonly RestricaoAlimentar[]])[] = [
     [/whey/, ["suplemento", "lactose"]],
-    [/\bovos?\b/, ["ovo"]],
+    [/\bovos?\b|omelete|\bclaras?\b/, ["ovo"]],
     [/p[ãa]o|p[ãa]es|aveia|macarr/, ["gluten"]],
     [/frango|carne|patinho/, ["carne"]],
     [/leite|iogurte|queijo|muçarela/, ["lactose"]],
@@ -63,7 +67,7 @@ describe("Banco de Opções — restricoes", () => {
   ]
 
   it("os ingredientes da descricao estão refletidos em restricoes", () => {
-    for (const o of opcoes) {
+    for (const o of todas) {
       const texto = o.descricao.toLowerCase()
       for (const [padrao, exigidas] of REGRAS) {
         if (!padrao.test(texto)) continue
@@ -72,10 +76,32 @@ describe("Banco de Opções — restricoes", () => {
     }
   })
 
+  // Ingredientes que PODEM conter ovo, conforme a marca: marcados como se tivessem.
+  const PODEM_CONTER_OVO: readonly (readonly [string, RegExp])[] = [
+    ["macarrão", /macarr[ãa]o/],
+    ["pão de hambúrguer", /p[ãa]o (de )?hamb[úu]rguer/],
+    ["pão de forma", /p[ãa]o de forma/],
+  ]
+
+  it("o que pode conter ovo está marcado como ovo", () => {
+    for (const [ingrediente, padrao] of PODEM_CONTER_OVO) {
+      const comEle = todas.filter(o => padrao.test(o.descricao.toLowerCase()))
+      expect(comEle.length, ingrediente).toBeGreaterThan(0)
+      for (const o of comEle) expect(o.restricoes, `${o.id}: ${ingrediente}`).toContain("ovo")
+    }
+  })
+
+  // Sem marcador, a Opção passa por qualquer filtro: a lista muda só de propósito.
+  it("só estas opções não têm marcador nenhum", () => {
+    expect(BANCO_REFEICOES.filter(e => e.opcao.restricoes?.length === 0).map(e => e.opcao.id)).toEqual([
+      "cuscuz-banana-mel", "tapioca-banana-mel", "arroz-feijao-lentilha", "refeicao-livre",
+    ])
+  })
+
   it("exemplos marcados à mão", () => {
     const de = (id: string) => opcoes.find(o => o.id === id)?.restricoes
     expect(de("arroz-feijao-frango")).toEqual(["carne"])
-    expect(de("sanduiche-pasta-amendoim")).toEqual(["gluten", "oleaginosas", "lactose"])
+    expect(de("sanduiche-pasta-amendoim")).toEqual(["gluten", "oleaginosas", "lactose", "ovo"])
     expect(de("pao-com-ovos")).toEqual(["gluten", "ovo"])
     expect(de("refeicao-livre")).toEqual([])
   })

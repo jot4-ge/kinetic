@@ -1,0 +1,111 @@
+// Avisos da geração (ADR-0029): o que a pessoa precisa saber sobre o Plano que
+// acabou de ser gerado com a Rotina informada. Função pura, calculada do
+// resultado. Nunca são gravados no Plano.
+
+import type { DiaDaSemana, PerfilDeRefeicao } from "@/types"
+import type { Molde, RotinaInformada } from "@/banco-opcoes"
+import { desvioDoDia } from "./escala-porcao"
+import { PISO_PROTEINA_PCT } from "./escolha-macros"
+import type { ConteudoDoPlano } from "./montar-plano"
+
+export type AvisoDaGeracao =
+  // Sempre que há restrição: o filtro ajuda, não garante.
+  | { readonly tipo: "restricoes-ativas"; readonly texto: string }
+  // A restrição deixou uma ou mais Refeições sem Opção, e elas saíram do dia.
+  | { readonly tipo: "refeicao-sem-opcao"; readonly dias: readonly DiaDaSemana[]; readonly refeicoes: readonly string[]; readonly texto: string }
+  // Vegetariano com proteína abaixo do piso do Motor (95% da meta).
+  | { readonly tipo: "proteina-vegetariano"; readonly dias: readonly DiaDaSemana[]; readonly texto: string }
+  // Kcal fora de ±3% da meta mesmo com a porção no limite.
+  | { readonly tipo: "meta-nao-cabe"; readonly sentido: "abaixo" | "acima"; readonly dias: readonly DiaDaSemana[]; readonly texto: string }
+
+const NOME_DO_DIA: Readonly<Record<DiaDaSemana, string>> = {
+  Segunda: "segunda", Terca: "terça", Quarta: "quarta", Quinta: "quinta",
+  Sexta: "sexta", Sabado: "sábado", Domingo: "domingo",
+}
+const SEMANA = Object.keys(NOME_DO_DIA) as DiaDaSemana[]
+
+const listar = (nomes: readonly string[]) =>
+  nomes.length < 2 ? nomes.join("") : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`
+
+const quando = (dias: readonly DiaDaSemana[]) =>
+  dias.length === 7 ? "todos os dias" : listar(dias.map(d => NOME_DO_DIA[d]))
+
+const diasDe = (perfis: readonly { readonly dias: readonly DiaDaSemana[] }[]) =>
+  SEMANA.filter(d => perfis.some(p => p.dias.includes(d)))
+
+const proteinaDo = (perfil: PerfilDeRefeicao) =>
+  perfil.refeicoes.reduce((soma, r) => soma + r.opcoes[0].macros.proteina_g, 0)
+
+export function calcularAvisos({ rotina, moldes, plano }: {
+  readonly rotina: RotinaInformada
+  readonly moldes: readonly Molde[]
+  readonly plano: ConteudoDoPlano
+}): readonly AvisoDaGeracao[] {
+  const avisos: AvisoDaGeracao[] = []
+  const perfis = plano.perfis_refeicao
+
+  if (rotina.restricoes?.length) {
+    const livre = rotina.refeicao_livre ? " A Refeição Livre não passa por esse filtro." : ""
+    avisos.push({
+      tipo: "restricoes-ativas",
+      texto: "O cardápio evita as opções marcadas com o que você pediu para evitar. Isso ajuda, mas não é " +
+        "garantia: pode haver traços, e os ingredientes mudam de marca para marca. Confira os rótulos. " +
+        `Em caso de alergia, consulte um profissional de saúde antes de seguir o cardápio.${livre}`,
+    })
+  }
+
+  // O Perfil de Dia tem a posição do Molde de que saiu.
+  const semOpcao = moldes.flatMap((molde, i) => {
+    const nomes = molde.slots.filter(s => !perfis[i].refeicoes.some(r => r.id === s.id)).map(s => s.nome)
+    return nomes.length > 0 ? [{ dias: molde.dias, nomes }] : []
+  })
+  if (semOpcao.length > 0) {
+    const dias = diasDe(semOpcao)
+    const refeicoes = [...new Set(semOpcao.flatMap(s => s.nomes))]
+    avisos.push({
+      tipo: "refeicao-sem-opcao", dias, refeicoes,
+      texto: `Ainda não temos opção para ${listar(refeicoes)} com o que você pediu para evitar. ` +
+        `O cardápio ficou sem ${refeicoes.length > 1 ? "essas refeições" : "essa refeição"} (${quando(dias)}).`,
+    })
+  }
+
+  // O dia da Refeição Livre fica fora: os macros dela são só um marcador.
+  const medidos = perfis.filter(p => !(rotina.refeicao_livre && p.dias.includes(rotina.refeicao_livre)))
+
+  if (rotina.restricoes?.includes("carne")) {
+    const meta = plano.meta_proteina_diaria_g
+    const baixos = medidos.filter(p => 100 * proteinaDo(p) < PISO_PROTEINA_PCT * meta)
+    if (baixos.length > 0) {
+      const dias = diasDe(baixos)
+      avisos.push({
+        tipo: "proteina-vegetariano", dias,
+        texto: `O cardápio vegetariano fica até ${meta - Math.min(...baixos.map(proteinaDo))} g abaixo da ` +
+          `sua meta de proteína, que é de ${meta} g (${quando(dias)}). ` +
+          "Ainda temos poucas opções vegetarianas com mais proteína.",
+      })
+    }
+  }
+
+  const n = rotina.refeicoes_por_dia
+  for (const sentido of ["abaixo", "acima"] as const) {
+    const fora = medidos.flatMap(p => {
+      const d = desvioDoDia(p.refeicoes, plano.meta_calorica_diaria)
+      return d.fora_da_tolerancia && d.desvio_kcal < 0 === (sentido === "abaixo")
+        ? [{ dias: p.dias, kcal: Math.abs(d.desvio_kcal) }]
+        : []
+    })
+    if (fora.length === 0) continue
+    const dias = diasDe(fora)
+    const kcal = Math.round(Math.max(...fora.map(f => f.kcal)) / 10) * 10
+    let dica = ""
+    if (sentido === "abaixo" && n < 6) dica = " Aumentar o número de refeições pode ajudar."
+    if (sentido === "acima" && n > 3) dica = " Diminuir o número de refeições pode ajudar."
+    avisos.push({
+      tipo: "meta-nao-cabe", sentido, dias,
+      texto: `Sua meta de calorias não cabe em ${n} refeições: o cardápio fica até ${kcal} kcal ` +
+        `${sentido} dela (${quando(dias)}).${dica}`,
+    })
+  }
+
+  return avisos
+}

@@ -4,7 +4,7 @@
 
 Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, o Motor precisa montar o Molde a partir do que a pessoa informa, filtrar o que ela evita e ter uma regra para menores de idade.
 
-**Decisões.** A coluna PR diz onde cada uma é implementada; só o 3a está implementado.
+**Decisões.** A coluna PR diz onde cada uma é implementada; o 3a e o 3b estão implementados.
 
 | # | Decisão | PR |
 |---|---|---|
@@ -31,6 +31,34 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 - Sem horário de treino informado, o pré-treino fica onde estaria o lanche.
 - O onboarding da fase 5 valida essas entradas antes de chamar o Motor, com mensagens amigáveis; o erro do Motor é só a defesa.
 
+**Regras das restrições, dos suplementos e dos avisos** (3b):
+
+- `RotinaInformada` ganha `restricoes` (lactose, glúten, oleaginosas, ovo e "carne" para vegetariano) e `suplementos` (`whey` e `creatina`). **Ausente = não informado: nada muda.** "Não usa whey" tira as Opções marcadas `suplemento`. Restrição que não existe no enum é erro, não é ignorada.
+- `resolverMoldes` recebe o que evitar e tira as Opções marcadas. Um teste de propriedade confere os cardápios gerados pelo marcador e, à parte, pelos ingredientes da descrição.
+- As seis Opções novas têm `so_com_restricao` no Banco. **Suplemento desligado ("não usa whey") conta como restrição ativa para elas**, mesmo sem nenhuma outra: sem elas, o pré-treino teria uma Opção só, e a proteína abaixo de 95% da meta no Cutting com 5 refeições iria de 7% para 20% dos casos.
+- **Na dúvida, o marcador entra.** `macarronada-carne`, `hamburguer-caseiro` e `sanduiche-pasta-amendoim` passam a ter "ovo", porque o macarrão, o pão de hambúrguer e o pão de forma podem levar ovo conforme a marca. As três estão nos Moldes padrão, então **os Planos novos da rotina padrão passam a gravar "ovo" em `restricoes` dessas três Opções**; escolhas, porções, macros e textos não mudam, nem os Planos existentes. `perfis-padrao.golden.json` foi refeito só por isso, com o diff aprovado pelo dono do projeto; `cardapios.golden.json` não mudou.
+- `gerarPlanoComAvisos` devolve `{ plano, avisos }`; `gerarPlano` continua devolvendo só o Plano. Sem rotina não há avisos.
+
+| Aviso | Quando sai |
+|---|---|
+| `restricoes-ativas` | sempre que há restrição: o filtro ajuda, não é garantia; conferir rótulos; em caso de alergia, um profissional |
+| `refeicao-sem-opcao` | a restrição deixou uma Refeição sem Opção e ela saiu do dia |
+| `proteina-vegetariano` | vegetariano com proteína abaixo de 95% da meta (`PISO_PROTEINA_PCT`) em algum dia |
+| `meta-nao-cabe` | kcal fora de ±3% da meta (`TOLERANCIA_META`) em algum dia, para cima ou para baixo |
+
+- O dia da Refeição Livre fica fora dos dois últimos: os macros dela são um marcador. O aviso desse dia (decisão 6) fica para o PR da Refeição Livre. O aviso de pouca variedade (decisão 10) não foi feito.
+
+**Remedição de 3 a 6 refeições** com a ordem real do Banco: 2.400 perfis fictícios, sem restrição, um dia com treino e um sem (com 3 refeições os dois são iguais). % dos dias:
+
+| Refeições | Kcal abaixo de −3% | Kcal acima de +3% | Proteína < 95% | Onde a meta não cabe |
+|---|---|---|---|---|
+| 3 | 4,6 | 0 | 5,4 | Bulk (11,7%) |
+| 4 | 0,3 | 0,1 | 3,5 | Bulk (1,1%) |
+| 5 | 0 | 0,6 | 2,0 | Cutting (2,4%) |
+| 6 | 0 | 3,4 | 1,5 | Cutting (11,2%) |
+
+Com 3 refeições falta comida para metas altas; com 6, sobra para metas baixas.
+
 **Depende de nutricionista**, antes de o app ser usado por terceiros:
 
 - a regra para menores, inclusive Bulk, proteína por g/kg e o uso de Mifflin-St Jeor nessa idade;
@@ -45,7 +73,7 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 
 - O schema do Plano e o IndexedDB não mudam. A rotina, as restrições e os suplementos **não são persistidos**: guardar isso no Usuário fica para a fase 5, com ADR próprio.
 - A ordem das Opções no Banco passa a ser o último desempate também nos Moldes gerados (ADR-0027).
-- Com 6 refeições há até 226.800 combinações por Perfil de Dia. Um teste falha acima de 250.000 por Molde, para o crescimento do Banco não passar despercebido. Medido no Chromium com a CPU limitada em 6x (sem celular real): gerar o Plano leva cerca de 0,1 s com 5 refeições, 1,2 a 1,5 s com 6 e 3 s no pior caso (6 refeições e sete horários de treino diferentes).
+- Com 6 refeições há até 226.800 combinações por Perfil de Dia. Um teste falha acima de 250.000 por Molde, para o crescimento do Banco não passar despercebido. **Com restrição, as seis Opções novas levam o teto a 512.000** (sem oleaginosas, com whey) e a 433.664 (sem whey): outro teste guarda esse teto, e o critério do PR 3e inclui o pior deles: abaixo de 1 s com CPU 6x, senão Web Worker. Medido no Chromium com a CPU limitada em 6x (sem celular real): gerar o Plano leva cerca de 0,1 s com 5 refeições, 1,2 a 1,5 s com 6 e 3 s no pior caso (6 refeições e sete horários de treino diferentes).
 - Até a fase 4, os dias de treino informados só filtram as sessões fixas por dia da semana (`SESSOES_SEMANA`): o onboarding não deve perguntar os dias antes disso.
 
 **Rejeitamos** uma regra genérica que reproduzisse os Moldes padrão (eles se contradizem: há treino sem pré-treino e pré-treino sem treino), um teto de Opções por ordem, relaxar restrição para preencher slot e gravar avisos no Plano.

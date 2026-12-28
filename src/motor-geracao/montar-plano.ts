@@ -1,10 +1,12 @@
 import type {
+  ChecklistItemTemplate,
   Macros,
   ObjetivoDePlano,
   DiaDaSemana,
   PlanoAtivo,
+  RestricaoAlimentar,
 } from "@/types"
-import { MOLDES_PADRAO, CHECKLIST_PADRAO, resolverMoldes } from "@/banco-opcoes"
+import { BANCO_REFEICOES, MOLDES_PADRAO, CHECKLIST_PADRAO, resolverMoldes } from "@/banco-opcoes"
 import type { Molde } from "@/banco-opcoes"
 import { montarPerfisRefeicao } from "./selecao-refeicoes"
 import { montarSessoesTreino }  from "./selecao-treino"
@@ -24,6 +26,9 @@ export interface EntradaMontagem {
   readonly dias_treino?: readonly DiaDaSemana[]
   // Quantas refeições, quando e com que Opções (ADR-0028). Ausente = MOLDES_PADRAO.
   readonly moldes?:      readonly Molde[]
+  // O que o cardápio não pode conter (ADR-0029). Ausente = nada a evitar.
+  readonly evitar?:      readonly RestricaoAlimentar[]
+  readonly checklist?:   readonly ChecklistItemTemplate[] // ausente = CHECKLIST_PADRAO
 }
 
 // Default training schedule — 5 gym days. Sexta has no gym template in
@@ -48,6 +53,8 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     peso_kg,
     dias_treino = DIAS_TREINO_PADRAO,
     moldes      = MOLDES_PADRAO,
+    evitar      = [],
+    checklist   = CHECKLIST_PADRAO,
   } = entrada
 
   // Uma meta só: a arredondada, que o Plano guarda e o Motor persegue.
@@ -60,10 +67,10 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     meta_carboidrato_diaria_g:  macros.carboidrato_g,
     meta_gordura_diaria_g:      macros.gordura_g,
     meta_agua_diaria_ml:        metaAgua(peso_kg),
-    perfis_refeicao:            montarPerfisRefeicao(resolverMoldes(moldes), {
+    perfis_refeicao:            montarPerfisRefeicao(resolverMoldes(moldes, BANCO_REFEICOES, evitar), {
       kcal_meta: meta_calorica_diaria, macros, objetivo,
     }),
     sessoes_treino:             montarSessoesTreino(dias_treino),
-    checklist_template:         CHECKLIST_PADRAO,
+    checklist_template:         checklist,
   }
 }

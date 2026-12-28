@@ -2,9 +2,11 @@
 //
 // Sem rotina, os Moldes padrão (o app atual). Com rotina, um Molde genérico:
 // 3 a 6 refeições, pré-treino só em dia de treino, horários propostos e todas as
-// Opções do Banco do tipo de cada slot, na ordem do Banco (ADR-0027).
+// Opções do Banco do tipo de cada slot, na ordem do Banco (ADR-0027). O que a
+// pessoa evita sai depois, em resolverMoldes.
 
-import type { DiaDaSemana } from "@/types"
+import { RESTRICOES_ALIMENTARES } from "@/types"
+import type { DiaDaSemana, RestricaoAlimentar } from "@/types"
 import { BANCO_REFEICOES } from "./banco-refeicoes"
 import type { TipoDeRefeicao } from "./banco-refeicoes"
 import { MOLDES_PADRAO } from "./moldes"
@@ -27,6 +29,24 @@ export interface RotinaInformada {
   // Edições sobre os horários propostos; valem para todos os dias com o slot.
   readonly horarios?: Readonly<Partial<Record<IdDeSlotGerado, string>>>
   readonly refeicao_livre?: DiaDaSemana // ausente = desligada
+  // O que a pessoa evita; "carne" = vegetariano. O whey tem campo próprio.
+  readonly restricoes?: readonly Exclude<RestricaoAlimentar, "suplemento">[]
+  readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
+}
+
+export interface SuplementosInformados {
+  readonly whey: boolean     // false = saem as Opções com whey
+  readonly creatina: boolean // false = sai o item de suplementação do checklist
+}
+
+// As restrições que o cardápio tem de respeitar. Valor desconhecido é erro:
+// ignorá-lo deixaria passar o que a pessoa pediu para evitar.
+export function restricoesDaRotina(rotina?: RotinaInformada): readonly RestricaoAlimentar[] {
+  const evitar: readonly RestricaoAlimentar[] = rotina?.restricoes ?? []
+  for (const r of evitar) {
+    if (!RESTRICOES_ALIMENTARES.includes(r)) throw new Error(`Rotina: restrição desconhecida, "${r}".`)
+  }
+  return rotina?.suplementos?.whey === false ? [...evitar, "suplemento"] : evitar
 }
 
 const DIAS: readonly DiaDaSemana[] = [
@@ -118,8 +138,10 @@ function comPreTreino(dia: readonly Horario[], treino: number | undefined): read
   return dia.map(h => (h === sai ? { id: "pre-treino", minutos: pre } : h))
 }
 
-function opcoesDoTipo(tipo: TipoDeRefeicao): readonly string[] {
-  return BANCO_REFEICOES.filter(e => e.tipos.includes(tipo)).map(e => e.opcao.id)
+function opcoesDoTipo(tipo: TipoDeRefeicao, comRestricao: boolean): readonly string[] {
+  return BANCO_REFEICOES
+    .filter(e => e.tipos.includes(tipo) && (comRestricao || !e.so_com_restricao))
+    .map(e => e.opcao.id)
 }
 
 export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
@@ -134,6 +156,7 @@ export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
     throw new Error("Rotina: são necessárias ao menos 12 horas entre acordar e dormir.")
   }
 
+  const comRestricao = restricoesDaRotina(rotina).length > 0
   const semTreino = propor(n, acordar, dormir)
 
   const slotsDe = (dia: DiaDaSemana): readonly SlotDoMolde[] => {
@@ -162,7 +185,7 @@ export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
         // Ligada, a Refeição Livre é a única Opção do almoço do dia escolhido.
         opcoes: id === "almoco" && dia === rotina.refeicao_livre
           ? ["refeicao-livre"]
-          : opcoesDoTipo(TIPOS[id]),
+          : opcoesDoTipo(TIPOS[id], comRestricao),
       }))
   }
 

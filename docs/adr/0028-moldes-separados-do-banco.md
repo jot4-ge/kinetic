@@ -65,4 +65,14 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 | Carne, bovina, patinho, sem gordura, grelhado | TACO 377 | 219 | 35,9 | 0 | 7,3 | sim |
 | Pasta, cooked, enriched, without added salt (macarrão cozido) | USDA FDC 169737 (a TACO só tem "Macarrão, trigo, cru", nº 40) | 158 (660 kJ) | 5,8 | 30,9 | 0,93 | sim, mas não é a TACO |
 
+Linhas acrescentadas no PR 3b da fase do Motor, conferidas no mesmo PDF:
+
+| Alimento | Fonte | kcal | P | C | G | Verificada |
+|---|---|---|---|---|---|---|
+| Lentilha, cozida | TACO 577 | 93 | 6,3 | 16,3 | 0,5 | sim |
+| Ovo, de galinha, clara, cozida/10minutos | TACO 486 | 59 | 13,4 | 0,0 | 0,1 | sim (4 claras = 130 g: premissa, não verificada) |
+| Amendoim, torrado, salgado | TACO 558 | 606 | 22,5 | 18,7 | 54,0 | parcial: usada para a pasta de amendoim, que não tem linha na TACO |
+
+Só com restrição ativa ([ADR-0029](0029-molde-nasce-da-rotina-informada.md)): `banana-pasta-amendoim`, `cuscuz-ovos`, `tapioca-frango`, `arroz-feijao-queijo`, `omelete-claras-queijo` e `arroz-feijao-lentilha`.
+
 Opções: `omelete-queijo`, `omelete-simples`, `ovos-cozidos-abacate`, `frango-abacate`, `iogurte-castanha-banana` (Cutting: gordura e proteína em lanche e ceia); `cuscuz-banana-mel`, `tapioca-banana-mel`, `macarronada-carne`, `prato-gigante-carne` (Bulk: carboidrato alto e proteína baixa). Cada uma entra **no fim** da lista de cada slot e é escolhida só por mérito de macros (ADR-0027). **Nenhuma entra no Molde do fim de semana:** lá, a Refeição Livre (40 g de gordura estimados) carregava a gordura do dia e, com as Opções novas, o Motor deixa de precisar dela (no Bulk, a Refeição Livre no almoço cai de 74% para 32% dos cardápios) e a gordura abaixo do piso sobe de 30,7% para 44–67%. O fim de semana fica para a fase do Motor, junto da decisão "Refeição Livre não é padrão" (decisão 3 de `docs/ideias.md`). O Cutting do fim de semana (proteína abaixo de 95% em 29,8% dos casos) é limite do Molde, que tem 4 combinações. O sábado do Bulk continua 9% abaixo da meta na tela Semana. Os gramas de cada ingrediente estão na descrição da Opção; os macros são gramas × a linha da tabela acima, arredondados em cada macro, com kcal = 4P + 4C + 9G. A revisão por nutricionista continua pendente.

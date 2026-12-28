@@ -20,8 +20,9 @@
 //   - O "monte seu prato" do almoço e do jantar virou um conjunto pequeno de
 //     refeições completas, para não explodir as combinações.
 //   - kcal = 4P + 4C + 9G em toda Opção, a mesma conta da meta (calcularMacros).
-//   - `restricoes` lista o que a Opção CONTÉM (ver RestricaoAlimentar). É só dado:
-//     o Motor ainda não filtra por isso.
+//   - `restricoes` lista o que a Opção CONTÉM (ver RestricaoAlimentar).
+//     resolverMoldes tira as Opções que a pessoa evita (ADR-0029): ingrediente
+//     sem marcador é bug. Na dúvida, marca (macarrão e pães industriais: ovo).
 //   - Os ids são estáveis: os Registros de Aderência apontam para eles.
 
 import type { OpcaoDeRefeicao } from "@/types"
@@ -30,8 +31,10 @@ export type TipoDeRefeicao = "cafe" | "lanche" | "principal" | "pre-treino" | "c
 
 export interface EntradaDoBanco {
   // Tipos de Refeição a que a Opção serve. Vazio = só entra quando um Molde a
-  // cita pelo id. O Motor ainda não escolhe por tipo.
+  // cita pelo id.
   readonly tipos: readonly TipoDeRefeicao[]
+  // true = só concorre quando a Rotina informada traz alguma restrição (ADR-0029).
+  readonly so_com_restricao?: true
   readonly opcao: OpcaoDeRefeicao
 }
 
@@ -134,7 +137,7 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       id: "sanduiche-pasta-amendoim",
       descricao: "Pão de forma integral (2 fatias, 50g) · 20g pasta de amendoim · 1 banana · 200ml leite integral",
       macros: { kcal: 495, proteina_g: 17, carboidrato_g: 64, gordura_g: 19 },
-      restricoes: ["gluten", "oleaginosas", "lactose"],
+      restricoes: ["gluten", "oleaginosas", "lactose", "ovo"],
     },
   },
   {
@@ -216,7 +219,7 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       id: "hamburguer-caseiro",
       descricao: "Pão hambúrguer (50g) · Patinho grelhado (150g) · 20g queijo · Alface/tomate · 1 fruta",
       macros: { kcal: 618, proteina_g: 64, carboidrato_g: 50, gordura_g: 18 },
-      restricoes: ["gluten", "lactose", "carne"],
+      restricoes: ["gluten", "lactose", "carne", "ovo"],
     },
   },
   {
@@ -234,7 +237,7 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       id: "macarronada-carne",
       descricao: "Macarrão cozido (250g) · carne bovina grelhada (100g) · molho de tomate (80g) · 1 colher de chá de azeite (5ml)",
       macros: { kcal: 675, proteina_g: 52, carboidrato_g: 83, gordura_g: 15 },
-      restricoes: ["gluten", "carne"],
+      restricoes: ["gluten", "carne", "ovo"],
     },
   },
   {
@@ -300,6 +303,68 @@ export const BANCO_REFEICOES: readonly EntradaDoBanco[] = [
       descricao: "Vitamina: 250ml leite integral · 1 banana · 20g aveia · 15g pasta de amendoim",
       macros: { kcal: 442, proteina_g: 16, carboidrato_g: 54, gordura_g: 18 },
       restricoes: ["lactose", "gluten", "oleaginosas"],
+    },
+  },
+  // ─── Só com restrição ativa (ADR-0029) ──────────────────────────────────────
+  // Fora da rotina sem restrições, para não mudar cardápio nenhum.
+  {
+    tipos: ["lanche", "pre-treino", "ceia"],
+    so_com_restricao: true,
+    opcao: {
+      id: "banana-pasta-amendoim",
+      descricao: "2 bananas (200g) · 20g pasta de amendoim",
+      macros: { kcal: 351, proteina_g: 7, carboidrato_g: 56, gordura_g: 11 },
+      restricoes: ["oleaginosas"],
+    },
+  },
+  {
+    tipos: ["cafe", "pre-treino"],
+    so_com_restricao: true,
+    opcao: {
+      id: "cuscuz-ovos",
+      descricao: "Cuscuz de milho (200g) · 2 ovos mexidos (100g)",
+      macros: { kcal: 375, proteina_g: 18, carboidrato_g: 51, gordura_g: 11 },
+      restricoes: ["ovo"],
+    },
+  },
+  {
+    tipos: ["cafe", "lanche", "pre-treino"],
+    so_com_restricao: true,
+    opcao: {
+      id: "tapioca-frango",
+      descricao: "Tapioca (50g de goma seca) · Frango grelhado desfiado (80g) · tomate (50g) · 1 colher de chá de azeite (5ml)",
+      macros: { kcal: 347, proteina_g: 26, carboidrato_g: 45, gordura_g: 7 },
+      restricoes: ["carne"],
+    },
+  },
+  {
+    tipos: ["principal"],
+    so_com_restricao: true,
+    opcao: {
+      id: "arroz-feijao-queijo",
+      descricao: "Arroz branco (150g) · Feijão (150g) · Queijo minas frescal (100g) · Salada à vontade",
+      macros: { kcal: 565, proteina_g: 28, carboidrato_g: 66, gordura_g: 21 },
+      restricoes: ["lactose"],
+    },
+  },
+  {
+    tipos: ["cafe", "lanche", "ceia"],
+    so_com_restricao: true,
+    opcao: {
+      id: "omelete-claras-queijo",
+      descricao: "Omelete: 2 ovos (100g) + 4 claras (130g) · 30g queijo minas frescal · tomate (100g)",
+      macros: { kcal: 312, proteina_g: 37, carboidrato_g: 5, gordura_g: 16 },
+      restricoes: ["ovo", "lactose"],
+    },
+  },
+  {
+    tipos: ["principal"],
+    so_com_restricao: true,
+    opcao: {
+      id: "arroz-feijao-lentilha",
+      descricao: "Arroz branco (150g) · Feijão (100g) · Lentilha cozida (200g) · Salada com 1 colher de sopa de azeite (10ml)",
+      macros: { kcal: 535, proteina_g: 21, carboidrato_g: 88, gordura_g: 11 },
+      restricoes: [],
     },
   },
   // ─── Só por citação (tipos vazio) ───────────────────────────────────────────
