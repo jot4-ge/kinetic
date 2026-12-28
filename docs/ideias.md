@@ -325,10 +325,14 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
   frango), mantidas nos Moldes para não mudar resultado.
 - **3.** Motor: molde pela rotina, filtro de restrições, falha explícita quando
   uma refeição fica sem opção e regra de menores de 18 anos.
-- **4.** Divisão de treino por número de dias (pode andar junto com 2 e 3).
+- **4.** Divisão de treino por número de dias (ADR-0030), em cinco PRs: 4a (ADR,
+  referência congelada e classificação dos exercícios), 4b (divisão por dias), 4c
+  (tempo, experiência, menores e avisos), sincronização do Banco de exercícios e
+  4d (curadoria e casa com halteres).
 - **5.** Onboarding novo: perguntas, consentimento e campos opcionais. Depende
   de 3 e 4.
-- **6.** Revisão de nutricionista, que bloqueia o uso por terceiros.
+- **6.** Revisão de nutricionista e de profissional de educação física. As duas
+  bloqueiam o uso por terceiros.
 - **7.** Login e nuvem (ADR-0017). Depende de 5 e 6.
 
 ---
@@ -342,6 +346,23 @@ por qualquer pessoa além do autor (v2), um nutricionista precisa revisar: os
 valores das Opções, o piso de gordura, a proteína por g/kg em pesos extremos
 (ex.: 231 g/dia para 105 kg em Cutting), as restrições marcadas e qualquer uso
 por menores, que não recebem plano com déficit sem essa revisão.
+
+---
+
+## Revisão de profissional de educação física antes de uso por terceiros
+
+A classificação dos exercícios (local e nível), os tempos por treino, os limites
+para menores e iniciantes e a própria divisão por número de dias são escolha de
+produto, sem revisão profissional. A lista completa está no ADR-0030 ("Depende de
+profissional de educação física"), e a revisão faz parte da fase 6.
+
+---
+
+## Treino em casa sem equipamento
+
+O Banco só tem flexão e abdômen para quem treina sem equipamento: faltam cerca de
+14 exercícios, e costas é o ponto mais difícil. Fica fora da fase 4, que abre só
+academia e, no PR 4d, casa com halteres e banco (ADR-0030).
 
 ---
 
