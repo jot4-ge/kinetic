@@ -119,7 +119,7 @@ function comPreTreino(dia: readonly Horario[], treino: number | undefined): read
 }
 
 function opcoesDoTipo(tipo: TipoDeRefeicao): readonly string[] {
-  return BANCO_REFEICOES.filter(e => e.tipos.includes(tipo)).map(e => e.opcao.id)
+  return BANCO_REFEICOES.filter(e => e.tipos.includes(tipo) && !e.so_com_restricao).map(e => e.opcao.id)
 }
 
 export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {

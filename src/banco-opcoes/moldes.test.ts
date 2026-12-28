@@ -46,9 +46,14 @@ describe("MOLDES_PADRAO", () => {
     }
   })
 
-  it("toda Opção do Banco é usada por algum Molde", () => {
+  // As marcadas so_com_restricao ficam fora da rotina padrão, para ela não mudar (ADR-0029).
+  it("toda Opção do Banco é usada por algum Molde, menos as que só entram com restrição", () => {
     const citadas = new Set(MOLDES_PADRAO.flatMap(m => m.slots.flatMap(s => s.opcoes.map(idDe))))
-    expect(BANCO_REFEICOES.map(e => e.opcao.id).filter(id => !citadas.has(id))).toEqual([])
+    expect(BANCO_REFEICOES.filter(e => !citadas.has(e.opcao.id))).toEqual(BANCO_REFEICOES.filter(e => e.so_com_restricao))
+    expect(BANCO_REFEICOES.filter(e => e.so_com_restricao).map(e => e.opcao.id)).toEqual([
+      "banana-pasta-amendoim", "cuscuz-ovos", "tapioca-frango", "arroz-feijao-queijo",
+      "omelete-claras-queijo", "arroz-feijao-lentilha",
+    ])
   })
 
   it("ids de slot são únicos no Molde, e o mesmo id tem o mesmo nome em todos", () => {

@@ -147,9 +147,11 @@ describe("criarMolde com rotina — invariantes", () => {
     }
   })
 
-  it("leva todas as Opções do tipo, na ordem do Banco, sem teto", () => {
+  it("leva todas as Opções do tipo, na ordem do Banco, sem teto; as de restrição ficam fora", () => {
     for (const slot of criarMolde(ROTINA)[0].slots) {
-      expect(slot.opcoes).toEqual(BANCO_REFEICOES.filter(e => e.tipos.includes(slot.tipo)).map(e => e.opcao.id))
+      expect(slot.opcoes).toEqual(
+        BANCO_REFEICOES.filter(e => e.tipos.includes(slot.tipo) && !e.so_com_restricao).map(e => e.opcao.id),
+      )
     }
   })
 

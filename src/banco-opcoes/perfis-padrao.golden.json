@@ -187,7 +187,8 @@
       "restricoes": [
        "gluten",
        "lactose",
-       "carne"
+       "carne",
+       "ovo"
       ]
      },
      {
@@ -283,7 +284,8 @@
       "restricoes": [
        "gluten",
        "lactose",
-       "carne"
+       "carne",
+       "ovo"
       ]
      }
     ]
@@ -479,7 +481,8 @@
       "restricoes": [
        "gluten",
        "oleaginosas",
-       "lactose"
+       "lactose",
+       "ovo"
       ]
      },
      {
@@ -593,7 +596,8 @@
       },
       "restricoes": [
        "gluten",
-       "carne"
+       "carne",
+       "ovo"
       ]
      },
      {
@@ -817,7 +821,8 @@
       "restricoes": [
        "gluten",
        "oleaginosas",
-       "lactose"
+       "lactose",
+       "ovo"
       ]
      },
      {
@@ -964,7 +969,8 @@
       },
       "restricoes": [
        "gluten",
-       "carne"
+       "carne",
+       "ovo"
       ]
      },
      {
