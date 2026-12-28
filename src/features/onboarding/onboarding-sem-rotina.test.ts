@@ -19,13 +19,13 @@ describe("geração sem Rotina informada", () => {
       { nome: "Atleta", peso_kg: 76, altura_cm: 178, idade: 28, sexo: "M", fator_atividade: "ModeramenteAtivo", objetivo: "Manutencao" },
       { gerarId: () => "plano-1", agora: () => new Date(2026, 0, 5) },
     )
-    const [entrada] = vi.mocked(motor.gerarPlano).mock.calls[0]
+    const [entrada] = vi.mocked(motor.gerarPlanoComAvisos).mock.calls[0]
     for (const campo of ["rotina", "moldes", "dias_treino"]) expect(entrada).not.toHaveProperty(campo)
   })
 
-  it("só o onboarding atual chama gerarPlano no app", () => {
+  it("fora do Motor, só o onboarding atual gera Planos", () => {
     const quemChama = Object.entries(FONTES)
-      .filter(([, texto]) => /(?<!function )\bgerarPlano\(/.test(texto))
+      .filter(([arquivo, texto]) => !arquivo.startsWith("/src/motor-geracao/") && /\bgerarPlano(ComAvisos)?\(/.test(texto))
       .map(([arquivo]) => arquivo)
     expect(quemChama).toEqual(["/src/features/onboarding/onboarding-core.ts"])
   })

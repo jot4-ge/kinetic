@@ -22,8 +22,8 @@ import type {
 //                    dados atuais, submissão confirma o arquivamento (ADR-0002)
 //                    antes de gerar.
 export type ModoFormulario = "inicial" | "regeneracao"
-import type { EntradaCalculo } from "@/motor-geracao"
-import { gerarPlano } from "@/motor-geracao"
+import type { AvisoDaGeracao, EntradaCalculo } from "@/motor-geracao"
+import { gerarPlanoComAvisos, IDADE_MINIMA } from "@/motor-geracao"
 import { formatarISODate } from "@/utils/data"
 
 // ─── Identidade na Camada 1 (ADR-0014, ADR-0019) ─────────────────────────────
@@ -43,7 +43,7 @@ const EMAIL_PLACEHOLDER = "usuario@exemplo.invalid"
 
 export const FAIXA_PESO_KG   = { min: 30, max: 300 } as const
 export const FAIXA_ALTURA_CM = { min: 100, max: 250 } as const
-export const FAIXA_IDADE     = { min: 14, max: 100 } as const
+export const FAIXA_IDADE     = { min: IDADE_MINIMA, max: 100 } as const
 export const NOME_TAMANHO_MAXIMO = 80
 
 // ─── Formulário ───────────────────────────────────────────────────────────────
@@ -199,13 +199,14 @@ export interface DepsConstrucao {
 export function construirUsuarioEPlano(
   entrada: EntradaCalculo & { nome: string },
   deps: DepsConstrucao,
-): { usuario: Usuario; plano: PlanoAtivo } {
+): { usuario: Usuario; plano: PlanoAtivo; avisos: readonly AvisoDaGeracao[] } {
   const criado_em = deps.agora().toISOString() as ISOTimestamp
   const inicio = formatarISODate(deps.agora())
   const planoId = deps.gerarId() as PlanoId
 
-  // dias_treino omitido → gerarPlano usa o cronograma padrão.
-  const conteudo = gerarPlano(entrada)
+  // dias_treino omitido → o Motor usa o cronograma padrão. Os avisos vão para a
+  // tela e não são gravados (ADR-0029).
+  const { plano: conteudo, avisos } = gerarPlanoComAvisos(entrada)
 
   const plano: PlanoAtivo = {
     ...conteudo,
@@ -225,10 +226,11 @@ export function construirUsuarioEPlano(
     idade: entrada.idade,
     sexo: entrada.sexo,
     fator_atividade: entrada.fator_atividade,
+    // O que a pessoa pediu; o Plano grava o efetivo (menor de 18, ADR-0029).
     objetivo: entrada.objetivo,
     plano_ativo_id: planoId,
     criado_em,
   }
 
-  return { usuario, plano }
+  return { usuario, plano, avisos }
 }

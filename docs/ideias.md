@@ -119,9 +119,9 @@ Pré-requisitos de fases futuras:
 
 - **Restrições alimentares (RF23)**: o Motor filtra pela Rotina informada
   (ADR-0029, PR 3b). Falta o onboarding perguntar (fase 5).
-- **Menores de 18 anos**: o onboarding aceita a partir de 14 anos e o Motor não
-  bloqueia Cutting; criar a regra (sem déficit, só manutenção ou crescimento) e
-  revisar com nutricionista antes de abrir para terceiros.
+- **Menores de 18 anos**: feito no PR 3c (ADR-0029): Cutting vira Manutenção, com
+  aviso, e abaixo de 14 anos o Motor recusa. **Bulk para menores não mudou** e está
+  pendente de nutricionista, assim como a regra toda.
 - **Descrição e porção**: a descrição em gramas não acompanha o fator (afeta
   cerca de 92% dos casos); avaliar ingredientes estruturados (campo opcional) no
   Banco.
@@ -148,10 +148,28 @@ fictícia de 9.600 Perfis de dia. Nenhum se resolve só com opções novas.
 - **Piso de kcal do Motor para Cutting.** Metas de Cutting abaixo de 1.500 kcal
   são 9,8% da grade (abaixo de 1.200, 0,7%) e causam todos os casos de Cutting
   que ficam fora de ±3% depois da curadoria: o menor alcance de um Perfil de dia
-  é 0,7 × a soma das menores Opções. O Motor não tem piso de kcal. Decidir o
-  piso (aviso ou bloqueio) junto da **regra para menores de 18 anos** e da
-  **revisão de nutricionista** (seção "Revisão de nutricionista antes de uso por
-  terceiros"), não no Banco.
+  é 0,7 × a soma das menores Opções. **Feito no PR 3c, com valor provisório**
+  (ADR-0029): mínimo de 1.200 kcal (feminino) e 1.500 kcal (masculino), com aviso.
+  O piso resolve pouco desses casos: ver a medição em "Pendente de nutricionista:
+  piso de kcal e menores de 18 anos".
+
+## Pendente de nutricionista: piso de kcal e menores de 18 anos
+
+Valores e regras provisórios do PR 3c (`src/motor-geracao/limites.ts`):
+
+- **Valor do piso** (1.200 e 1.500 kcal), a fonte e se menores usam o mesmo.
+- **Piso acima do gasto estimado** em pessoas pequenas e pouco ativas: o Plano de
+  Cutting sai sem déficit. Decidir se o objetivo efetivo deveria virar Manutenção.
+- **Regra de menores**: Manutenção no lugar de Cutting, com a proteína por g/kg e a
+  Mifflin-St Jeor de adulto.
+- **Bulk para menores**: sem mudança até a revisão.
+- **O que o piso não resolve** (2.400 perfis adultos fictícios, Moldes padrão): os
+  Perfis de Dia de Cutting fora de ±3% vão só de 89 para 87 em 2.400; o maior desvio
+  dos que subiram para o piso cai de 41% para 29%. É limite do Molde, não da meta.
+
+**Para o onboarding da fase 5:** no Cutting com meta baixa, **sugerir 3 a 4
+refeições**. Dos Perfis de Dia no piso, com 3 ou 4 refeições nenhum fica fora de
+±3%; com 5, ficam 8 de 38; com 6, todos os 38.
 
 ## Fim de semana fora da curadoria do Banco
 
@@ -285,7 +303,8 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
   (`perfis-padrao.golden.json` e `cardapios.golden.json`).
 - **2.** Curadoria do Banco: cerca de 10 opções novas para as restrições (RF23),
   mais as pendências do ADR-0027. É a **única fase que pode refazer as
-  referências congeladas**, com o diff aprovado pelo dono do projeto. Unificar
+  referências congeladas**, com o diff aprovado pelo dono do projeto (exceções
+  aprovadas: o marcador "ovo" no PR 3b e o piso de kcal no PR 3c). Unificar
   também as duas descrições mais curtas do fim de semana (mingau e arroz com
   frango), mantidas nos Moldes para não mudar resultado.
 - **3.** Motor: molde pela rotina, filtro de restrições, falha explícita quando

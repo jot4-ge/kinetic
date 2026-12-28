@@ -62,7 +62,7 @@ describe("avisos da geração (ADR-0029)", () => {
     expect(abaixo).toMatchObject({ tipo: "meta-nao-cabe", sentido: "abaixo" })
     expect(abaixo.texto).toMatch(/não cabe em 3 refeições: .* kcal abaixo dela \(todos os dias\)\. Aumentar/)
 
-    const [acima] = avisos(META_BAIXA, { refeicoes_por_dia: 6 })
+    const acima = avisos(META_BAIXA, { refeicoes_por_dia: 6 }).find(a => a.tipo === "meta-nao-cabe")!
     expect(acima).toMatchObject({ tipo: "meta-nao-cabe", sentido: "acima" })
     expect(acima.texto).toMatch(/não cabe em 6 refeições: .* kcal acima dela .* Diminuir/)
   })

@@ -4,7 +4,7 @@
 
 Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, o Motor precisa montar o Molde a partir do que a pessoa informa, filtrar o que ela evita e ter uma regra para menores de idade.
 
-**Decisões.** A coluna PR diz onde cada uma é implementada; o 3a e o 3b estão implementados.
+**Decisões.** A coluna PR diz onde cada uma é implementada; o 3a, o 3b e o 3c estão implementados.
 
 | # | Decisão | PR |
 |---|---|---|
@@ -37,7 +37,7 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 - `resolverMoldes` recebe o que evitar e tira as Opções marcadas. Um teste de propriedade confere os cardápios gerados pelo marcador e, à parte, pelos ingredientes da descrição.
 - As seis Opções novas têm `so_com_restricao` no Banco. **Suplemento desligado ("não usa whey") conta como restrição ativa para elas**, mesmo sem nenhuma outra: sem elas, o pré-treino teria uma Opção só, e a proteína abaixo de 95% da meta no Cutting com 5 refeições iria de 7% para 20% dos casos.
 - **Na dúvida, o marcador entra.** `macarronada-carne`, `hamburguer-caseiro` e `sanduiche-pasta-amendoim` passam a ter "ovo", porque o macarrão, o pão de hambúrguer e o pão de forma podem levar ovo conforme a marca. As três estão nos Moldes padrão, então **os Planos novos da rotina padrão passam a gravar "ovo" em `restricoes` dessas três Opções**; escolhas, porções, macros e textos não mudam, nem os Planos existentes. `perfis-padrao.golden.json` foi refeito só por isso, com o diff aprovado pelo dono do projeto; `cardapios.golden.json` não mudou.
-- `gerarPlanoComAvisos` devolve `{ plano, avisos }`; `gerarPlano` continua devolvendo só o Plano. Sem rotina não há avisos.
+- `gerarPlanoComAvisos` devolve `{ plano, avisos }`; `gerarPlano` continua devolvendo só o Plano. Sem rotina, só saem os da meta (3c).
 
 | Aviso | Quando sai |
 |---|---|
@@ -59,10 +59,19 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 
 Com 3 refeições falta comida para metas altas; com 6, sobra para metas baixas.
 
+**Limites de segurança** (3c), todos **provisórios até a revisão de nutricionista** e em `src/motor-geracao/limites.ts`:
+
+- **Menor de 18 anos em Cutting é gerado como Manutenção.** O Plano inteiro (meta, macros e cardápio) é o de Manutenção e grava o objetivo efetivo. O Usuário continua guardando o objetivo pedido, que já era um campo dele: não foi preciso marcar "ajustado" no Plano.
+- **Bulk, Manutenção e Recomposição para menores não mudam.**
+- **Idade abaixo de 14 anos é erro no Motor** (`IDADE_MINIMA`, a mesma constante do onboarding).
+- **Piso de kcal para qualquer pessoa e objetivo** (`PISO_KCAL`): **1.200 kcal para o sexo feminino e 1.500 kcal para o masculino**. A meta calculada abaixo dele sobe para ele, os macros são calculados sobre a meta efetiva, e é ela que o Plano grava. A comparação usa a meta arredondada. `cardapios.golden.json` foi refeito só nas 2 linhas (de 300) com meta abaixo do piso, com o diff aprovado pelo dono do projeto.
+- Os avisos `objetivo-ajustado` e `meta-no-piso` saem com ou sem Rotina informada. O onboarding os mostra **antes de gravar**, numa etapa em que dá para voltar.
+- O piso pode ficar acima do gasto estimado de pessoas pequenas e pouco ativas. Aí o Plano sai acima da manutenção, mesmo com o objetivo Cutting, e o aviso fala em "uma meta menor" em vez de "um déficit maior".
+
 **Depende de nutricionista**, antes de o app ser usado por terceiros:
 
-- a regra para menores, inclusive Bulk, proteína por g/kg e o uso de Mifflin-St Jeor nessa idade;
-- o piso de kcal para qualquer usuário: valor, fonte e se é aviso ou bloqueio (sem piso até lá);
+- a regra para menores (Manutenção no lugar de Cutting), Bulk para menores, proteína por g/kg e o uso de Mifflin-St Jeor nessa idade;
+- o piso de kcal para qualquer usuário: valor por sexo (hoje 1.200 e 1.500, provisórios), fonte, se vale o mesmo para menores e o que fazer quando ele passa do gasto estimado;
 - os macros das Opções novas e das atuais;
 - o texto de restrição e a marcação dos ingredientes;
 - o vegetariano abaixo da meta de proteína;

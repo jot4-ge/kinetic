@@ -243,4 +243,14 @@ describe("construirUsuarioEPlano", () => {
     expect(plano.meta_calorica_diaria).toBeGreaterThan(0)
     expect(plano.meta_agua_diaria_ml).toBe(35 * entrada.peso_kg)
   })
+
+  it("menor de 18 em Cutting: o Plano grava Manutenção, o Usuario guarda o pedido, e o aviso não é gravado", () => {
+    expect(construirUsuarioEPlano(entrada, deps).avisos).toEqual([])
+    const { usuario, plano, avisos } = construirUsuarioEPlano({ ...entrada, idade: 16 }, deps)
+    expect(plano.objetivo).toBe("Manutencao")
+    expect(usuario.objetivo).toBe("Cutting")
+    expect(avisos.map(a => a.tipo)).toEqual(["objetivo-ajustado"])
+    expect(JSON.stringify({ usuario, plano })).not.toContain(avisos[0].texto)
+    expect(() => parsePlano(plano)).not.toThrow()
+  })
 })

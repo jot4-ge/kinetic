@@ -20,16 +20,19 @@ export { montarSessoesTreino }                from "./selecao-treino"
 export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
 
-export { calcularAvisos }                     from "./avisos"
+export { IDADE_MINIMA, MAIORIDADE, PISO_KCAL } from "./limites"
+export { avisosDaMeta, calcularAvisos }       from "./avisos"
 export type { AvisoDaGeracao }                from "./avisos"
 
 // ─── Tipos intermediários ─────────────────────────────────────────────────────
 import type { Macros, ObjetivoDePlano, FatorAtividade, DiaDaSemana } from "@/types"
 
 export interface ResultadoNutricional {
+  readonly objetivo:  ObjetivoDePlano // o efetivo, que o Plano grava (ADR-0029)
   readonly tmb_kcal:  number
   readonly tdee_kcal: number
-  readonly kcal_meta: number
+  readonly kcal_meta: number          // a efetiva, nunca abaixo do piso
+  readonly no_piso:   boolean         // a meta calculada subiu para o piso
   readonly macros:    Macros
 }
 
@@ -48,18 +51,22 @@ import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
-import { calcularAvisos }                from "./avisos"
+import { aplicarPisoKcal, objetivoEfetivo, validarIdade } from "./limites"
+import { avisosDaMeta, calcularAvisos }  from "./avisos"
 import type { AvisoDaGeracao }           from "./avisos"
 import { checklistPara, criarMolde, restricoesDaRotina } from "@/banco-opcoes"
 import type { Molde, RotinaInformada }   from "@/banco-opcoes"
 
 // Etapa 1: biometria + objetivo → resultado nutricional completo
 export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional {
+  validarIdade(entrada.idade)
+  const objetivo  = objetivoEfetivo(entrada.objetivo, entrada.idade)
   const tmb_kcal  = calcularTMB(entrada)
   const tdee_kcal = calcularTDEE(tmb_kcal, entrada.fator_atividade)
-  const kcal_meta = calcularKcalMeta(tdee_kcal, entrada.objetivo)
-  const macros    = calcularMacros({ kcal_meta, peso_kg: entrada.peso_kg, objetivo: entrada.objetivo })
-  return { tmb_kcal, tdee_kcal, kcal_meta, macros }
+  const calculada = calcularKcalMeta(tdee_kcal, objetivo)
+  const kcal_meta = aplicarPisoKcal(calculada, entrada.sexo)
+  const macros    = calcularMacros({ kcal_meta, peso_kg: entrada.peso_kg, objetivo })
+  return { objetivo, tmb_kcal, tdee_kcal, kcal_meta, no_piso: kcal_meta !== calculada, macros }
 }
 
 // Full pipeline (Etapa 1 + Etapa 2): entrada do Usuário → ConteudoDoPlano pronto
@@ -73,7 +80,7 @@ export interface EntradaGerarPlano extends EntradaCalculo {
 }
 
 // O Plano e, à parte, o que a pessoa precisa saber sobre ele. Os avisos nunca são
-// gravados no Plano (ADR-0029); sem rotina, não há avisos.
+// gravados no Plano (ADR-0029); sem rotina, só saem os da meta.
 export interface PlanoComAvisos {
   readonly plano:  ConteudoDoPlano
   readonly avisos: readonly AvisoDaGeracao[]
@@ -93,12 +100,13 @@ export function gerarPlanoComAvisos(entrada: EntradaGerarPlano): PlanoComAvisos 
   const plano = montarConteudoDoPlano({
     kcal_meta:   nutricao.kcal_meta,
     macros:      nutricao.macros,
-    objetivo:    entrada.objetivo,
+    objetivo:    nutricao.objetivo,
     peso_kg:     entrada.peso_kg,
     dias_treino: rotina ? rotina.dias_treino : entrada.dias_treino,
     moldes,
     evitar:      restricoesDaRotina(rotina),
     checklist:   checklistPara(rotina?.suplementos),
   })
-  return { plano, avisos: rotina ? calcularAvisos({ rotina, moldes, plano }) : [] }
+  const daMeta = avisosDaMeta({ pedido: entrada.objetivo, nutricao })
+  return { plano, avisos: rotina ? [...daMeta, ...calcularAvisos({ rotina, moldes, plano })] : daMeta }
 }

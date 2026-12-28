@@ -1,14 +1,20 @@
 // Avisos da geração (ADR-0029): o que a pessoa precisa saber sobre o Plano que
-// acabou de ser gerado com a Rotina informada. Função pura, calculada do
-// resultado. Nunca são gravados no Plano.
+// acabou de ser gerado. Funções puras, calculadas do resultado. Nunca são
+// gravados no Plano.
 
-import type { DiaDaSemana, PerfilDeRefeicao } from "@/types"
+import type { DiaDaSemana, ObjetivoDePlano, PerfilDeRefeicao } from "@/types"
 import type { Molde, RotinaInformada } from "@/banco-opcoes"
 import { desvioDoDia } from "./escala-porcao"
 import { PISO_PROTEINA_PCT } from "./escolha-macros"
+import { MAIORIDADE } from "./limites"
 import type { ConteudoDoPlano } from "./montar-plano"
+import type { ResultadoNutricional } from "./index"
 
 export type AvisoDaGeracao =
+  // Menor de 18 anos pediu Cutting e recebeu Manutenção.
+  | { readonly tipo: "objetivo-ajustado"; readonly texto: string }
+  // A meta calculada ficou abaixo do piso do app e subiu para ele.
+  | { readonly tipo: "meta-no-piso"; readonly texto: string }
   // Sempre que há restrição: o filtro ajuda, não garante.
   | { readonly tipo: "restricoes-ativas"; readonly texto: string }
   // A restrição deixou uma ou mais Refeições sem Opção, e elas saíram do dia.
@@ -35,6 +41,31 @@ const diasDe = (perfis: readonly { readonly dias: readonly DiaDaSemana[] }[]) =>
 
 const proteinaDo = (perfil: PerfilDeRefeicao) =>
   perfil.refeicoes.reduce((soma, r) => soma + r.opcoes[0].macros.proteina_g, 0)
+
+// Ajustes de segurança na meta: saem com ou sem Rotina informada.
+export function avisosDaMeta({ pedido, nutricao }: {
+  readonly pedido: ObjetivoDePlano
+  readonly nutricao: ResultadoNutricional
+}): readonly AvisoDaGeracao[] {
+  const avisos: AvisoDaGeracao[] = []
+  if (nutricao.objetivo !== pedido) {
+    avisos.push({
+      tipo: "objetivo-ajustado",
+      texto: `O app não gera Cutting para menores de ${MAIORIDADE} anos. Seu plano usa o objetivo Manutenção, ` +
+        "sem déficit de calorias. Para outro objetivo, procure acompanhamento profissional.",
+    })
+  }
+  if (nutricao.no_piso) {
+    // O piso pode ficar acima do gasto estimado: aí não resta déficit nenhum.
+    const mais = nutricao.kcal_meta < nutricao.tdee_kcal ? "um déficit maior" : "uma meta menor"
+    avisos.push({
+      tipo: "meta-no-piso",
+      texto: `Sua meta foi ajustada ao mínimo do app (${nutricao.kcal_meta.toLocaleString("pt-BR")} kcal); ` +
+        `para ${mais}, procure acompanhamento profissional.`,
+    })
+  }
+  return avisos
+}
 
 export function calcularAvisos({ rotina, moldes, plano }: {
   readonly rotina: RotinaInformada
