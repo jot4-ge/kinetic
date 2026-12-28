@@ -67,10 +67,69 @@ describe("avisos da geração (ADR-0029)", () => {
     expect(acima.texto).toMatch(/não cabe em 6 refeições: .* kcal acima dela .* Diminuir/)
   })
 
-  it("só os dias fora da meta são citados, e o da Refeição Livre não conta", () => {
-    const [aviso] = avisos(META_ALTA, { refeicoes_por_dia: 3, refeicoes_livres: [{ dia: "Sabado" }] })
+  it("só os dias fora da meta são citados, e o da Refeição Livre vai em aviso próprio", () => {
+    const [aviso, livre] = avisos(META_ALTA, { refeicoes_por_dia: 3, refeicoes_livres: [{ dia: "Sabado" }] })
     expect(aviso).toMatchObject({ dias: ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Domingo"] })
     expect(aviso.texto).toContain("(segunda, terça, quarta, quinta, sexta e domingo)")
+    expect(livre).toMatchObject({ tipo: "meta-nao-cabe", sentido: "abaixo", dias: ["Sabado"], refeicao_livre: true })
+    expect(livre.texto).toMatch(/fica cerca de \d+ kcal abaixo dela\. Aumentar o número de refeições pode ajudar\.$/)
+  })
+
+  describe("dia da Refeição Livre", () => {
+    const CUTTING: EntradaCalculo = { ...ATLETA, peso_kg: 65, altura_cm: 165, sexo: "F", fator_atividade: "LevementeAtivo", objetivo: "Cutting" }
+
+    it("a meta cabe nos outros dias e não nesse: só ele é citado, com a refeição e a estimativa", () => {
+      expect(avisos(CUTTING, {})).toEqual([])
+      const doSabado = avisos(CUTTING, { refeicoes_livres: [{ dia: "Sabado" }] })
+      expect(doSabado.map(a => a.texto)).toEqual([
+        "Sua meta de calorias não cabe no sábado com a Refeição Livre no almoço, que o app estima em 900 kcal: " +
+        "o cardápio fica cerca de 210 kcal acima dela. Diminuir o número de refeições pode ajudar.",
+        "O app estima os valores da Refeição Livre de sábado: a proteína desse dia pode ficar abaixo da sua meta " +
+        "(cerca de 118 g de 143 g).",
+      ])
+      const [daSexta] = avisos(CUTTING, { refeicoes_livres: [{ dia: "Sexta", refeicao: "jantar" }] })
+      expect(daSexta.texto).toContain("não cabe na sexta com a Refeição Livre no jantar, que o app estima em 900 kcal")
+    })
+
+    it("com 3 refeições, não sugere diminuir", () => {
+      const baixa: EntradaCalculo = { ...CUTTING, peso_kg: 55, altura_cm: 160 }
+      const [aviso] = avisos(baixa, { refeicoes_por_dia: 3, refeicoes_livres: [{ dia: "Sabado" }] })
+      expect(aviso.texto).toMatch(/acima dela\.$/)
+    })
+
+    it("quando a meta cabe, não há aviso", () => {
+      expect(avisos(ATLETA, { refeicoes_livres: [{ dia: "Sabado" }] })).toEqual([])
+      expect(avisos(ATLETA, { refeicoes_livres: [{ dia: "Domingo", refeicao: "jantar" }] })).toEqual([])
+    })
+
+    it("proteína: avisa exatamente abaixo de 95% da meta, com a soma do dia, uma vez só", () => {
+      const vistos = new Set<boolean>()
+      for (const peso_kg of [55, 65, 80, 105]) for (const objetivo of ["Cutting", "Bulk"] as const) {
+        const { plano, avisos: lista } = gerarPlanoComAvisos({
+          ...ATLETA, peso_kg, objetivo, rotina: { ...ROTINA, refeicoes_livres: [{ dia: "Quarta", refeicao: "jantar" }] },
+        })
+        const proteina = plano.perfis_refeicao.find(p => p.dias.includes("Quarta"))!.refeicoes
+          .reduce((s, r) => s + r.opcoes[0].macros.proteina_g, 0)
+        const meta = plano.meta_proteina_diaria_g
+        const abaixo = 100 * proteina < 95 * meta
+        vistos.add(abaixo)
+        const daProteina = lista.filter(a => a.tipo === "proteina-refeicao-livre")
+        expect(daProteina).toHaveLength(abaixo ? 1 : 0)
+        if (abaixo) {
+          expect(daProteina[0]).toMatchObject({ dias: ["Quarta"] })
+          expect(daProteina[0].texto).toContain(`Refeição Livre de quarta: `)
+          expect(daProteina[0].texto).toContain(`(cerca de ${proteina} g de ${meta} g)`)
+        }
+      }
+      expect(vistos.size).toBe(2)
+    })
+
+    it("vegetariano: esse dia sai do aviso da semana e vai no próprio", () => {
+      const lista = avisos({ ...META_ALTA, objetivo: "Cutting" }, { restricoes: ["carne"], refeicoes_livres: [{ dia: "Sabado" }] })
+      expect(lista.find(a => a.tipo === "proteina-vegetariano"))
+        .toMatchObject({ dias: ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Domingo"] })
+      expect(lista.find(a => a.tipo === "proteina-refeicao-livre")).toMatchObject({ dias: ["Sabado"] })
+    })
   })
 })
 

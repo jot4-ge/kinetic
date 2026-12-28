@@ -21,14 +21,22 @@ export type AvisoDaGeracao =
   | { readonly tipo: "refeicao-sem-opcao"; readonly dias: readonly DiaDaSemana[]; readonly refeicoes: readonly string[]; readonly texto: string }
   // Vegetariano com proteína abaixo do piso do Motor (95% da meta).
   | { readonly tipo: "proteina-vegetariano"; readonly dias: readonly DiaDaSemana[]; readonly texto: string }
-  // Kcal fora de ±3% da meta mesmo com a porção no limite.
-  | { readonly tipo: "meta-nao-cabe"; readonly sentido: "abaixo" | "acima"; readonly dias: readonly DiaDaSemana[]; readonly texto: string }
+  // Informativo: proteína estimada do dia da Refeição Livre abaixo do mesmo piso.
+  | { readonly tipo: "proteina-refeicao-livre"; readonly dias: readonly DiaDaSemana[]; readonly texto: string }
+  // Kcal fora de ±3% da meta mesmo com a porção no limite. O dia da Refeição
+  // Livre tem aviso próprio, com `refeicao_livre`.
+  | {
+      readonly tipo: "meta-nao-cabe"; readonly sentido: "abaixo" | "acima"; readonly dias: readonly DiaDaSemana[]
+      readonly refeicao_livre?: true; readonly texto: string
+    }
 
 const NOME_DO_DIA: Readonly<Record<DiaDaSemana, string>> = {
   Segunda: "segunda", Terca: "terça", Quarta: "quarta", Quinta: "quinta",
   Sexta: "sexta", Sabado: "sábado", Domingo: "domingo",
 }
 const SEMANA = Object.keys(NOME_DO_DIA) as DiaDaSemana[]
+
+const noDia = (dia: DiaDaSemana) => `${dia === "Sabado" || dia === "Domingo" ? "no" : "na"} ${NOME_DO_DIA[dia]}`
 
 const listar = (nomes: readonly string[]) =>
   nomes.length < 2 ? nomes.join("") : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`
@@ -100,7 +108,8 @@ export function calcularAvisos({ rotina, moldes, plano }: {
     })
   }
 
-  // O dia da Refeição Livre fica fora: os macros dela são só um marcador.
+  // O dia da Refeição Livre tem avisos próprios, no fim: os macros dela são uma
+  // estimativa, e o texto precisa dizer isso.
   const diaLivre = (p: PerfilDeRefeicao) => rotina.refeicoes_livres?.some(l => p.dias.includes(l.dia)) ?? false
   const medidos = perfis.filter(p => !diaLivre(p))
 
@@ -119,6 +128,11 @@ export function calcularAvisos({ rotina, moldes, plano }: {
   }
 
   const n = rotina.refeicoes_por_dia
+  const dicaPara = (sentido: "abaixo" | "acima") => {
+    if (sentido === "abaixo") return n < 6 ? " Aumentar o número de refeições pode ajudar." : ""
+    return n > 3 ? " Diminuir o número de refeições pode ajudar." : ""
+  }
+  const em10 = (kcal: number) => Math.round(kcal / 10) * 10
   for (const sentido of ["abaixo", "acima"] as const) {
     const fora = medidos.flatMap(p => {
       const d = desvioDoDia(p.refeicoes, plano.meta_calorica_diaria)
@@ -128,15 +142,36 @@ export function calcularAvisos({ rotina, moldes, plano }: {
     })
     if (fora.length === 0) continue
     const dias = diasDe(fora)
-    const kcal = Math.round(Math.max(...fora.map(f => f.kcal)) / 10) * 10
-    let dica = ""
-    if (sentido === "abaixo" && n < 6) dica = " Aumentar o número de refeições pode ajudar."
-    if (sentido === "acima" && n > 3) dica = " Diminuir o número de refeições pode ajudar."
+    const kcal = em10(Math.max(...fora.map(f => f.kcal)))
     avisos.push({
       tipo: "meta-nao-cabe", sentido, dias,
       texto: `Sua meta de calorias não cabe em ${n} refeições: o cardápio fica até ${kcal} kcal ` +
-        `${sentido} dela (${quando(dias)}).${dica}`,
+        `${sentido} dela (${quando(dias)}).${dicaPara(sentido)}`,
     })
+  }
+
+  for (const { dia, refeicao = "almoco" } of rotina.refeicoes_livres ?? []) {
+    const perfil = perfis.find(p => p.dias.includes(dia))!
+    const d = desvioDoDia(perfil.refeicoes, plano.meta_calorica_diaria)
+    if (d.fora_da_tolerancia) {
+      const sentido = d.desvio_kcal < 0 ? "abaixo" : "acima"
+      const estimada = perfil.refeicoes.find(r => r.id === refeicao)!.opcoes[0].macros.kcal
+      avisos.push({
+        tipo: "meta-nao-cabe", sentido, dias: [dia], refeicao_livre: true,
+        texto: `Sua meta de calorias não cabe ${noDia(dia)} com a Refeição Livre no ` +
+          `${refeicao === "jantar" ? "jantar" : "almoço"}, que o app estima em ${estimada} kcal: o cardápio fica ` +
+          `cerca de ${em10(Math.abs(d.desvio_kcal))} kcal ${sentido} dela.${dicaPara(sentido)}`,
+      })
+    }
+
+    const proteina = proteinaDo(perfil)
+    if (100 * proteina < PISO_PROTEINA_PCT * plano.meta_proteina_diaria_g) {
+      avisos.push({
+        tipo: "proteina-refeicao-livre", dias: [dia],
+        texto: `O app estima os valores da Refeição Livre de ${NOME_DO_DIA[dia]}: a proteína desse dia pode ficar ` +
+          `abaixo da sua meta (cerca de ${proteina} g de ${plano.meta_proteina_diaria_g} g).`,
+      })
+    }
   }
 
   return avisos
