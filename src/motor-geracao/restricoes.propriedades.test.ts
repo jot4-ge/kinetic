@@ -57,9 +57,8 @@ describe("nenhum cardápio contém o que a pessoa evita", () => {
     }))
   }, 30_000)
 
-  // Com 6 refeições a geração é cara (PR 3e): os conjuntos de duas ou mais restrições.
-  it("6 refeições", () => {
-    CONJUNTOS.filter(c => c.length >= 2).forEach((restricoes, i) => {
+  it("6 refeições, 32 conjuntos", () => {
+    CONJUNTOS.forEach((restricoes, i) => {
       expect(violacoes(ATLETAS[i % ATLETAS.length], restricoes, i % 2 === 0, 6), `${restricoes}`).toEqual([])
     })
   }, 30_000)

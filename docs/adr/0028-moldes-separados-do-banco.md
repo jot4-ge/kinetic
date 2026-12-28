@@ -37,7 +37,7 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 
 **Pendências na aceitação** (28/12/2026):
 
-- **PR 3e, desempenho:** 6 refeições e o pior caso de 512 mil combinações (ADR-0029).
+- **PR 3e, desempenho: resolvida em 28/12/2026** (números no ADR-0029).
 - **Revisão de nutricionista:** os macros das Opções, os marcadores de restrição e os valores não verificados listados em `docs/ideias.md`.
 
 ## Adendo (dez/2026, curadoria do Banco): gramas do alimento pronto

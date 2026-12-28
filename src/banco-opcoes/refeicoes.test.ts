@@ -46,6 +46,13 @@ describe("Banco de Opções — refeições", () => {
 // O Banco inteiro, mais os textos trocados nos Moldes padrão.
 const todas: readonly OpcaoDeRefeicao[] = [...BANCO_REFEICOES.map(e => e.opcao), ...opcoes]
 
+// O Motor soma o dia em duas metades (ADR-0029): só com inteiros o resultado é exato.
+it("Banco de Opções — todo macro é um inteiro, zero ou mais", () => {
+  for (const o of todas) {
+    for (const v of Object.values(o.macros)) expect(Number.isInteger(v) && v >= 0, o.id).toBe(true)
+  }
+})
+
 describe("Banco de Opções — restricoes", () => {
   it("toda opção declara restricoes, sem repetição e só com valores conhecidos", () => {
     for (const o of todas) {

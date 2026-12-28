@@ -75,8 +75,8 @@ describe("filtro de restrições (ADR-0029)", () => {
     expect(() => criarMolde(rotina)).toThrow("soja")
   })
 
-  // Teto do que existe hoje (6 refeições, sem oleaginosas). O desempenho é do PR 3e;
-  // até lá, o Banco não pode crescer sem isto ser visto.
+  // Teto do que foi medido (6 refeições, sem oleaginosas): com ele, o pior Plano fica
+  // abaixo de 1 s com CPU 6x (ADR-0029). Se o Banco crescer além disto, meça de novo.
   it("com restrição, nenhum Perfil de Dia passa de 512.000 combinações", () => {
     const maior = Math.max(...ROTINAS.flatMap(r => resolver(r).map(p =>
       p.refeicoes.reduce((total, x) => total * x.opcoes.length, 1))))

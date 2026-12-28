@@ -572,18 +572,13 @@ Resolvida: voltou a encerrar em 23/12.
 
 ## Desempenho do Motor com 6 refeições
 
-O Motor enumera todas as combinações de cada Perfil de Dia. Nos Moldes gerados
-pela rotina (ADR-0029), medido no Chromium com a CPU limitada em 6x (sem celular
-real), gerar o Plano com 6 refeições leva **1,2 a 1,5 s**, e **3 s** no pior caso
-(sete horários de treino diferentes).
+Resolvida no PR 3e: o pior caso (6 refeições, sem oleaginosas, um dia de descanso e
+seis horários de treino) foi de **8,5 s para 0,59 s** no Chromium com a CPU limitada
+em 6x, sem truncar Opções e com os mesmos cardápios. Números no ADR-0029.
 
-- **Quando:** PR 3e, antes do onboarding (fase 5).
-- **Como:** reaproveitar o cálculo entre dias com as mesmas Opções, **sem truncar
-  Opções por ordem**.
-- **Critério:** pior caso abaixo de 1 s com CPU 6x; se não chegar, gerar num Web
-  Worker.
-
-**Com restrição é mais pesado:** as Opções que só entram com restrição levam o pior
-Perfil de Dia de 226.800 para 512.000 combinações (6 refeições, sem oleaginosas) e
-433.664 (sem whey). O critério inclui esse pior caso: **abaixo de 1 s com CPU 6x;
-se não chegar, Web Worker**.
+- **Pendência: medir num celular real.** A CPU 6x do Chromium é uma aproximação. Fazer
+  quando o onboarding (fase 5) permitir gerar pelo app um Plano com rotina: 6 refeições
+  sem oleaginosas, com horários de treino diferentes. Critério: abaixo de 1 s.
+- **Se o Banco crescer:** o custo acompanha o número de combinações. O teste do teto
+  de 512.000 por Perfil de Dia avisa; aí é medir de novo e, se passar de 1 s, gerar
+  num Web Worker.

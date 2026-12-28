@@ -169,7 +169,7 @@ describe("criarMolde com rotina — invariantes", () => {
     }
   })
 
-  // O Motor enumera todas as combinações (ADR-0029): o Banco não pode crescer sem isto ser visto.
+  // O Motor visita todas as combinações (ADR-0029): o Banco não pode crescer sem isto ser visto.
   it("nenhum Molde passa de 250.000 combinações", () => {
     for (const molde of criarMolde({ ...ROTINA, refeicoes_por_dia: 6 })) {
       expect(molde.slots.reduce((total, s) => total * s.opcoes.length, 1)).toBeLessThanOrEqual(250_000)
