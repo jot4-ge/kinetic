@@ -17,3 +17,13 @@ export function validarIdade(idade: number): void {
 export function objetivoEfetivo(objetivo: ObjetivoDePlano, idade: number): ObjetivoDePlano {
   return objetivo === "Cutting" && idade < MAIORIDADE ? "Manutencao" : objetivo
 }
+
+// Meta calórica mínima para qualquer pessoa e objetivo. Para trocar o valor, basta
+// mudar aqui; os Planos já gerados não mudam (ADR-0003).
+export const PISO_KCAL: Readonly<Record<"M" | "F", number>> = { F: 1200, M: 1500 }
+
+// Compara a meta já arredondada, que é a que o Plano grava: 1.499,6 é 1.500, não
+// está abaixo do piso.
+export function aplicarPisoKcal(kcal_meta: number, sexo: "M" | "F"): number {
+  return Math.round(kcal_meta) < PISO_KCAL[sexo] ? PISO_KCAL[sexo] : kcal_meta
+}

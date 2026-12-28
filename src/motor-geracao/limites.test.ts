@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { calcularNutricao, gerarPlano, gerarPlanoComAvisos } from "./index"
+import { PISO_KCAL, calcularNutricao, gerarPlano, gerarPlanoComAvisos } from "./index"
 import type { EntradaCalculo } from "./index"
 import type { ObjetivoDePlano } from "@/types"
 
@@ -47,5 +47,67 @@ describe("menores de 18 anos (ADR-0029)", () => {
       expect(() => gerarPlano({ ...ATLETA, idade })).toThrow("Idade abaixo do mínimo")
     }
     expect(() => gerarPlano({ ...ATLETA, idade: 14 })).not.toThrow()
+  })
+})
+
+describe("piso de kcal (ADR-0029)", () => {
+  // Gasto estimado de 1.427 kcal; o Cutting daria 1.170.
+  const PEQUENA: EntradaCalculo = {
+    peso_kg: 55, altura_cm: 160, idade: 40, sexo: "F", fator_atividade: "Sedentario", objetivo: "Cutting",
+  }
+  // Gasto estimado de 1.434 kcal, abaixo do piso.
+  const PEQUENO: EntradaCalculo = { ...PEQUENA, idade: 72, sexo: "M", peso_kg: 55, altura_cm: 160 }
+
+  it("valores provisórios, por sexo", () => expect(PISO_KCAL).toEqual({ F: 1200, M: 1500 }))
+
+  it("meta abaixo do piso sobe para ele, os macros acompanham e o Plano só guarda a efetiva", () => {
+    const { plano, avisos } = gerarPlanoComAvisos(PEQUENA)
+    expect(plano).toMatchObject({ objetivo: "Cutting", meta_calorica_diaria: 1200 })
+    const { macros } = calcularNutricao(PEQUENA)
+    expect(Math.abs(macros.kcal - 1200)).toBeLessThanOrEqual(10)
+    expect(plano.meta_carboidrato_diaria_g).toBe(macros.carboidrato_g)
+    expect(avisos.map(a => a.texto)).toEqual([
+      "Sua meta foi ajustada ao mínimo do app (1.200 kcal); para um déficit maior, procure acompanhamento profissional.",
+    ])
+    expect(Object.keys(plano).sort()).toEqual(Object.keys(gerarPlano(ATLETA)).sort())
+  })
+
+  it("quando o piso não deixa déficit, o aviso não fala em déficit maior", () => {
+    for (const objetivo of ["Cutting", "Manutencao", "Recomposicao"] as ObjetivoDePlano[]) {
+      const { plano, avisos } = gerarPlanoComAvisos({ ...PEQUENO, objetivo })
+      expect(plano).toMatchObject({ objetivo, meta_calorica_diaria: 1500 })
+      expect(avisos.map(a => a.texto)).toEqual([
+        "Sua meta foi ajustada ao mínimo do app (1.500 kcal); para uma meta menor, procure acompanhamento profissional.",
+      ])
+    }
+  })
+
+  it("menor em Cutting com manutenção abaixo do piso: os dois ajustes e os dois avisos", () => {
+    const menor: EntradaCalculo = { ...PEQUENO, idade: 14, peso_kg: 40, altura_cm: 140 }
+    expect(gerarPlano(menor)).toMatchObject({ objetivo: "Manutencao", meta_calorica_diaria: 1500 })
+    expect(tipos(menor)).toEqual(["objetivo-ajustado", "meta-no-piso"])
+  })
+
+  it("na grade, nenhuma meta fica abaixo do piso, e acima dele nada muda", () => {
+    let subiram = 0
+    for (const peso_kg of [40, 55, 70, 90]) for (const altura_cm of [145, 160, 180]) for (const idade of [14, 17, 18, 40, 70])
+      for (const sexo of ["F", "M"] as const) for (const fator_atividade of ["Sedentario", "ModeramenteAtivo"] as const)
+        for (const objetivo of ["Cutting", "Manutencao", "Bulk", "Recomposicao"] as ObjetivoDePlano[]) {
+          const n = calcularNutricao({ peso_kg, altura_cm, idade, sexo, fator_atividade, objetivo })
+          const ajuste = { Cutting: 0.82, Manutencao: 1, Bulk: 1.12, Recomposicao: 1 }[n.objetivo]
+          const calculada = n.tdee_kcal * ajuste
+          expect(n.no_piso).toBe(Math.round(calculada) < PISO_KCAL[sexo])
+          if (n.no_piso) { subiram++; expect(n.kcal_meta).toBe(PISO_KCAL[sexo]) }
+          else expect(n.kcal_meta).toBeCloseTo(calculada, 6)
+        }
+    expect(subiram).toBeGreaterThan(0)
+  })
+
+  it("meta que arredonda para o piso não conta como abaixo dele", () => {
+    // Homem, 1.499,6 kcal de gasto: o Plano já grava 1.500.
+    const e: EntradaCalculo = { ...PEQUENO, objetivo: "Manutencao", idade: 30, altura_cm: 160, peso_kg: (1499.6 / 1.2 - 5 - 1000 + 150) / 10 }
+    const n = calcularNutricao(e)
+    expect(n.kcal_meta).toBeCloseTo(1499.6, 6)
+    expect(n.no_piso).toBe(false)
   })
 })
