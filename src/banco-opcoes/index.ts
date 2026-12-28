@@ -73,5 +73,12 @@ export { PERFIS_REFEICAO_PADRAO, REFEICOES_CEDO } from "./refeicoes"
 export { SESSOES_SEMANA } from "./treinos"
 export type { SessaoTreinoTemplate } from "./treinos"
 
+// Divisão de treino pela rotina (ADR-0030): as sessões por número de dias e a
+// classificação que diz que exercício serve em cada vaga.
+export { VAGAS_DA_SESSAO, sessoesDaSemana } from "./divisoes"
+export type { IdDeSessao } from "./divisoes"
+export { CLASSIFICACAO_EXERCICIOS } from "./classificacao-exercicios"
+export type { LocalDeTreino, NivelDeExperiencia, PadraoDeMovimento } from "./classificacao-exercicios"
+
 // Default checklist items — product-approved set for new Planos.
 export { CHECKLIST_PADRAO, checklistPara } from "./checklist"
