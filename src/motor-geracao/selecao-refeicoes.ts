@@ -1,5 +1,5 @@
-import type { PerfilDeRefeicao, DiaDaSemana } from "@/types"
-import { montarRefeicoes } from "./escala-porcao"
+import type { PerfilDeRefeicao, DiaDaSemana, OpcaoDeRefeicao } from "@/types"
+import { aplicarEscolha, escolherOpcoes } from "./escala-porcao"
 import type { AlvoDoDia } from "./escolha-macros"
 
 // Seleção de Opções + fator de porção por Perfil de Dia: ver escala-porcao.ts
@@ -15,15 +15,22 @@ export function resolverPerfilDia(
   return perfis.find(p => (p.dias as readonly string[]).includes(dia))
 }
 
-// Builds perfis_refeicao for the Plano by running montarRefeicoes on each
-// profile template. Every profile is solved against the same daily target, with
-// its own portion factor (ADR-0011: one factor per Perfil de Dia).
+// Monta os perfis_refeicao do Plano. Todos têm a mesma meta do dia, cada um com o
+// seu fator de porção (ADR-0011). Perfis com as mesmas Opções, na mesma ordem (dias
+// que só mudam de horário), têm a mesma escolha: ela é calculada uma vez. A ordem
+// entra na chave porque é o último desempate (ADR-0027).
 export function montarPerfisRefeicao(
   perfis_template: readonly PerfilDeRefeicao[],
   alvo: AlvoDoDia,
 ): readonly PerfilDeRefeicao[] {
-  return perfis_template.map(perfil => ({
-    dias:      perfil.dias,
-    refeicoes: montarRefeicoes(perfil.refeicoes, alvo),
-  }))
+  const escolhas = new Map<string, readonly OpcaoDeRefeicao[] | null>()
+  return perfis_template.map(({ dias, refeicoes }) => {
+    const chave = JSON.stringify(refeicoes.map(r => r.opcoes))
+    let escolha = escolhas.get(chave)
+    if (escolha === undefined) {
+      escolha = escolherOpcoes(refeicoes, alvo)
+      escolhas.set(chave, escolha)
+    }
+    return { dias, refeicoes: aplicarEscolha(refeicoes, escolha) }
+  })
 }

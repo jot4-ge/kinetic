@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import { montarPerfisRefeicao, resolverPerfilDia } from "./selecao-refeicoes"
-import { PERFIS_REFEICAO_PADRAO } from "@/banco-opcoes"
+import { montarRefeicoes } from "./escala-porcao"
+import * as escala from "./escala-porcao"
+import { criarMolde, PERFIS_REFEICAO_PADRAO, resolverMoldes } from "@/banco-opcoes"
 import type { Refeicao, PerfilDeRefeicao } from "@/types"
 import type { AlvoDoDia } from "./escolha-macros"
 
@@ -122,5 +124,39 @@ describe("montarPerfisRefeicao", () => {
     const r1 = montarPerfisRefeicao(PERFIS_REFEICAO_PADRAO, ALVO)
     const r2 = montarPerfisRefeicao(PERFIS_REFEICAO_PADRAO, ALVO)
     expect(JSON.stringify(r1)).toBe(JSON.stringify(r2))
+  })
+})
+
+describe("montarPerfisRefeicao — reaproveita a escolha entre dias (ADR-0029)", () => {
+  // Quatro dias com o pré-treino na mesma posição, um com ele de manhã e dois sem treino.
+  const PERFIS = resolverMoldes(criarMolde({
+    dias_treino: ["Segunda", "Terca", "Quarta", "Quinta", "Sexta"],
+    refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00",
+    horario_treino: { Segunda: "15:00", Terca: "16:00", Quarta: "17:00", Quinta: "18:00", Sexta: "10:00" },
+  }))
+
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it("cada perfil sai igual ao calculado sozinho, com os horários dele", () => {
+    expect(montarPerfisRefeicao(PERFIS, ALVO)).toEqual(
+      PERFIS.map(p => ({ dias: p.dias, refeicoes: montarRefeicoes(p.refeicoes, ALVO) })),
+    )
+  })
+
+  it("mesmas Opções na mesma ordem: uma escolha só; outra ordem é outra escolha", () => {
+    const escolher = vi.spyOn(escala, "escolherOpcoes")
+    montarPerfisRefeicao(PERFIS, ALVO)
+    const ordens = new Set(PERFIS.map(p => JSON.stringify(p.refeicoes.map(r => r.opcoes.map(o => o.id)))))
+    expect(PERFIS.length).toBeGreaterThan(ordens.size)
+    expect(escolher).toHaveBeenCalledTimes(ordens.size)
+  })
+
+  it("Opção com o mesmo id e outros macros não é reaproveitada", () => {
+    const [a] = PERFIS_FIXTURE
+    const b = { ...a, refeicoes: a.refeicoes.map(r => ({
+      ...r, opcoes: r.opcoes.map(o => ({ ...o, macros: { ...o.macros, proteina_g: 99 } })),
+    })) }
+    const [pa, pb] = montarPerfisRefeicao([a, b], ALVO)
+    expect(pa.refeicoes[0].opcoes[0].macros.proteina_g).not.toBe(pb.refeicoes[0].opcoes[0].macros.proteina_g)
   })
 })

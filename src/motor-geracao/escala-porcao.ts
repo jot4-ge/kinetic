@@ -94,17 +94,30 @@ function combinacoes(template: readonly Refeicao[], kcal_meta: number): readonly
 }
 
 // Escolhe a combinação e o fator pelo critério do ADR-0027 (faixa de kcal,
-// depois macros) e devolve as Refeições com UMA Opção cada, já escalada.
+// depois macros): uma Opção por Refeição, já escalada. Só depende das Opções e da
+// ordem delas, nunca de id, nome ou horário da Refeição. Null = Refeição sem Opção.
+export function escolherOpcoes(
+  template: readonly Refeicao[],
+  alvo: AlvoDoDia,
+): readonly OpcaoDeRefeicao[] | null {
+  const escolha = escolherCombinacao(combinacoes(template, alvo.kcal_meta), alvo)
+  return escolha && escolha.escolhidas.map(o => escalarOpcao(o, escolha.fator))
+}
+
+// As Refeições com UMA Opção cada. Sem escolha possível, o template como veio.
+export function aplicarEscolha(
+  template: readonly Refeicao[],
+  escolha: readonly OpcaoDeRefeicao[] | null,
+): readonly Refeicao[] {
+  if (!escolha) return template
+  return template.map((refeicao, i) => ({ ...refeicao, opcoes: [escolha[i]] }))
+}
+
 export function montarRefeicoes(
   template: readonly Refeicao[],
   alvo: AlvoDoDia,
 ): readonly Refeicao[] {
-  const escolha = escolherCombinacao(combinacoes(template, alvo.kcal_meta), alvo)
-  if (!escolha) return template
-  return template.map((refeicao, i) => ({
-    ...refeicao,
-    opcoes: [escalarOpcao(escolha.escolhidas[i], escolha.fator)],
-  }))
+  return aplicarEscolha(template, escolherOpcoes(template, alvo))
 }
 
 // ─── Desvio do Perfil de Dia contra a meta ────────────────────────────────────
