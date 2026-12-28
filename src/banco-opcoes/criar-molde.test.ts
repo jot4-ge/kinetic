@@ -103,11 +103,25 @@ describe("criarMolde com rotina — Refeição Livre", () => {
     expect(citadas).not.toContain("refeicao-livre")
   })
 
-  it("ligada, é a única Opção do almoço do dia escolhido, e só dele", () => {
-    const moldes = criarMolde({ ...ROTINA, refeicao_livre: "Sabado" })
-    expect(doDia(moldes, "Sabado").dias).toEqual(["Sabado"])
-    expect(doDia(moldes, "Sabado").slots.find(s => s.id === "almoco")!.opcoes).toEqual(["refeicao-livre"])
-    expect(doDia(moldes, "Domingo").slots.find(s => s.id === "almoco")!.opcoes).not.toContain("refeicao-livre")
+  it("lista vazia é o mesmo que desligada", () => {
+    expect(criarMolde({ ...ROTINA, refeicoes_livres: [] })).toEqual(criarMolde(ROTINA))
+  })
+
+  it("sem dizer a refeição, é o almoço", () => {
+    expect(criarMolde({ ...ROTINA, refeicoes_livres: [{ dia: "Sabado" }] }))
+      .toEqual(criarMolde({ ...ROTINA, refeicoes_livres: [{ dia: "Sabado", refeicao: "almoco" }] }))
+  })
+
+  it.each(["almoco", "jantar"] as const)("ligada no %s: única Opção desse slot, em qualquer dia, e nada mais muda", refeicao => {
+    for (const n of [3, 6] as const) for (const dia of SEMANA) {
+      const base = { ...ROTINA, refeicoes_por_dia: n }
+      const moldes = criarMolde({ ...base, refeicoes_livres: [{ dia, refeicao }] })
+      expect(doDia(moldes, dia).dias).toEqual([dia])
+      for (const d of SEMANA) {
+        expect(doDia(moldes, d).slots).toEqual(doDia(criarMolde(base), d).slots.map(s =>
+          d === dia && s.id === refeicao ? { ...s, opcoes: ["refeicao-livre"] } : s))
+      }
+    }
   })
 })
 
@@ -121,7 +135,7 @@ describe("criarMolde com rotina — invariantes", () => {
         acordar: hora(h),
         dormir: hora(h + vigilia),
         horario_treino: { Segunda: hora(h + t), Sabado: hora(h + t) },
-        refeicao_livre: "Domingo" as const,
+        refeicoes_livres: [{ dia: "Domingo" as const }],
       }))
     })))
 
@@ -172,6 +186,9 @@ describe("criarMolde com rotina — entrada inválida", () => {
     ["refeições fora de 3 a 6", { refeicoes_por_dia: 7 as RefeicoesPorDia }, "de 3 a 6"],
     ["horário mal formado", { acordar: "7h" }, "HH:MM"],
     ["menos de 12 horas acordado", { dormir: "18:00" }, "12 horas"],
+    ["duas Refeições Livres", { refeicoes_livres: [{ dia: "Sabado" }, { dia: "Domingo" }] }, "no máximo 1"],
+    ["dia da Refeição Livre desconhecido", { refeicoes_livres: [{ dia: "Feriado" as DiaDaSemana }] }, "Feriado"],
+    ["Refeição Livre fora do almoço e do jantar", { refeicoes_livres: [{ dia: "Sabado", refeicao: "ceia" as "jantar" }] }, "ceia"],
     ["treino durante o sono", { horario_treino: { Segunda: "03:00" } }, "fora do horário"],
   ])("%s", (_, troca, mensagem) => {
     expect(() => criarMolde({ ...ROTINA, ...troca })).toThrow(mensagem)

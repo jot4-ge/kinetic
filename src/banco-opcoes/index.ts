@@ -61,8 +61,10 @@ export type { EntradaDoBanco, TipoDeRefeicao } from "./banco-refeicoes"
 export { MOLDES_PADRAO } from "./moldes"
 export type { Molde, OpcaoDoSlot, SlotDoMolde } from "./moldes"
 export { resolverMoldes } from "./resolver-moldes"
-export { criarMolde, restricoesDaRotina } from "./criar-molde"
-export type { RotinaInformada, SuplementosInformados, RefeicoesPorDia, IdDeSlotGerado } from "./criar-molde"
+export { MAX_REFEICOES_LIVRES, criarMolde, restricoesDaRotina } from "./criar-molde"
+export type {
+  RotinaInformada, RefeicaoLivreInformada, SuplementosInformados, RefeicoesPorDia, IdDeSlotGerado,
+} from "./criar-molde"
 
 // Moldes padrão já resolvidos.
 export { PERFIS_REFEICAO_PADRAO, REFEICOES_CEDO } from "./refeicoes"

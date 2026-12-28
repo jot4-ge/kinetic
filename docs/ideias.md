@@ -195,6 +195,21 @@ ainda fica 9% abaixo da meta na tela Semana.
   para carregar a gordura. Alternativas: Opções de fim de semana com gordura (as de
   ovo e abacate) junto das de carboidrato, ou decidir o que a Refeição Livre
   representa no Motor (hoje ela só entra pela kcal).
+- **Situação depois do PR 3d:** resolvido **só no Molde gerado pela rotina**, onde a
+  Refeição Livre é desligada por padrão. Com 3 a 5 refeições, o Bulk do fim de semana
+  cai para 4,2% fora de ±3%, e o Cutting, para 11,9% com proteína abaixo de 95%. **Na
+  rotina padrão (sem rotina informada) o problema continua e não será corrigido**: a
+  Refeição Livre segue como Opção do fim de semana, com os números acima, até o
+  onboarding da fase 5 enviar sempre a rotina.
+
+**Para o onboarding da fase 5 (Refeição Livre):** perguntar se liga, o dia e a
+refeição (almoço ou jantar). No Cutting ela pesa: o dia fica fora de ±3% em 23,2% dos
+casos (sempre, com meta abaixo de 1.500 kcal), e a proteína, abaixo de 95% em 58,8%.
+O Motor avisa as duas coisas; avaliar avisar já na própria pergunta.
+
+**Estimativa proporcional da Refeição Livre (avaliar na fase 5):** a estimativa fixa de
+900 kcal pesa muito para metas baixas (cerca de 56% de uma meta de 1.600 kcal), e as
+outras refeições não têm como compensar. Avaliar uma estimativa proporcional à meta.
 
 ## Para o nutricionista: valores das Opções que não foram verificados
 
@@ -283,7 +298,8 @@ Decisões aprovadas:
    edita.
 2. **Número de refeições:** de 3 a 6 por dia, padrão 4 ou 5, com aviso quando a
    meta não couber.
-3. **Refeição Livre:** desligada por padrão; o usuário liga e escolhe o dia.
+3. **Refeição Livre:** desligada por padrão; o usuário liga e escolhe o dia e a
+   refeição (almoço ou jantar).
 4. **Mudança nos dias de treino:** o cardápio fica congelado no Plano e o app
    oferece gerar um novo.
 5. **Fator de atividade:** hoje não depende dos dias de treino. A decisão de

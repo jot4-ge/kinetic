@@ -1,6 +1,6 @@
 # Moldes de refeição separados do Banco de Opções
 
-> Status: proposta. Revisa o [ADR-0012](0012-refeicoes-por-perfil-de-dia.md) (de onde vêm os Perfis de Dia; o formato gravado no Plano não muda) e responde à questão dos Perfis de Dia que o [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) deixou aberta. Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0011](0011-parametros-operacionais-motor-geracao.md) (fator de porção) e o [ADR-0027](0027-motor-desempata-por-macros.md) (critério de escolha).
+> Status: aceita (28/12/2026), com as pendências listadas antes do adendo. Revisa o [ADR-0012](0012-refeicoes-por-perfil-de-dia.md) (de onde vêm os Perfis de Dia; o formato gravado no Plano não muda) e responde à questão dos Perfis de Dia que o [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) deixou aberta. Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0011](0011-parametros-operacionais-motor-geracao.md) (fator de porção) e o [ADR-0027](0027-motor-desempata-por-macros.md) (critério de escolha).
 
 Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de uma pessoa: aulas à tarde, jiu-jítsu às 17h, Refeição Livre no fim de semana. Estavam escritos num bloco só, que misturava **quantas refeições e quando** com **o que comer**, e presos ao dia da semana. Por isso não acompanham os dias de treino (no Plano padrão, terça tem treino sem pré-treino; sexta e domingo têm pré-treino sem treino) e a mesma Opção aparecia repetida em vários lugares: 43 entradas para 23 Opções.
 
@@ -19,7 +19,7 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 
 1. O app propõe os horários e o Usuário edita.
 2. De 3 a 6 refeições por dia, com aviso quando a meta não couber.
-3. Refeição Livre não é padrão: o Usuário liga e escolhe o dia.
+3. Refeição Livre não é padrão: o Usuário liga e escolhe o dia e a refeição (ADR-0029).
 4. Mudar os dias de treino não muda o cardápio, que fica congelado no Plano; o app oferece um Plano novo.
 5. O fator de atividade fica como está até a fase do Motor, com revisão de nutricionista.
 6. Suplementos (whey, creatina) só para quem disser que usa. A creatina do checklist não é tratada nesta fase.
@@ -34,6 +34,11 @@ Os quatro Perfis de Dia (CEDO, TERCA, SEXTA, FIM_DE_SEMANA) vieram da rotina de 
 - O Banco ainda não cobre as restrições alimentares (RF23): isso é a curadoria da fase 2.
 
 **Rejeitamos** fazer o Motor consultar os slots diretamente (mexe no algoritmo de escolha sem ganho agora), apenas mover os cardápios de arquivo (textos e macros continuariam repetidos) e calcular o Perfil de Dia na leitura, a partir da Rotina de treino (ela é mutável e sem histórico, então mudar um dia de treino mudaria o cardápio e a aderência de dias passados).
+
+**Pendências na aceitação** (28/12/2026):
+
+- **PR 3e, desempenho:** 6 refeições e o pior caso de 512 mil combinações (ADR-0029).
+- **Revisão de nutricionista:** os macros das Opções, os marcadores de restrição e os valores não verificados listados em `docs/ideias.md`.
 
 ## Adendo (dez/2026, curadoria do Banco): gramas do alimento pronto
 

@@ -17,6 +17,16 @@ export type RefeicoesPorDia = 3 | 4 | 5 | 6
 export type IdDeSlotGerado =
   | "cafe-da-manha" | "lanche-manha" | "almoco" | "lanche" | "pre-treino" | "jantar" | "ceia"
 
+// A Refeição Livre ocupa o almoço ou o jantar de um dia da semana.
+export interface RefeicaoLivreInformada {
+  readonly dia: DiaDaSemana
+  readonly refeicao?: "almoco" | "jantar" // ausente = almoço
+}
+
+// Hoje, um dia por semana. A Rotina já recebe uma lista: liberar mais dias é
+// mudar este número (ADR-0029).
+export const MAX_REFEICOES_LIVRES = 1
+
 // O que a pessoa informa. Não é persistido, e não é a Rotina de treino do
 // Usuario (ADR-0021). Horários são "HH:MM".
 export interface RotinaInformada {
@@ -28,7 +38,7 @@ export interface RotinaInformada {
   readonly horario_treino?: Readonly<Partial<Record<DiaDaSemana, string>>>
   // Edições sobre os horários propostos; valem para todos os dias com o slot.
   readonly horarios?: Readonly<Partial<Record<IdDeSlotGerado, string>>>
-  readonly refeicao_livre?: DiaDaSemana // ausente = desligada
+  readonly refeicoes_livres?: readonly RefeicaoLivreInformada[] // ausente ou vazia = desligada
   // O que a pessoa evita; "carne" = vegetariano. O whey tem campo próprio.
   readonly restricoes?: readonly Exclude<RestricaoAlimentar, "suplemento">[]
   readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
@@ -47,6 +57,22 @@ export function restricoesDaRotina(rotina?: RotinaInformada): readonly Restricao
     if (!RESTRICOES_ALIMENTARES.includes(r)) throw new Error(`Rotina: restrição desconhecida, "${r}".`)
   }
   return rotina?.suplementos?.whey === false ? [...evitar, "suplemento"] : evitar
+}
+
+// O slot da Refeição Livre em cada dia. Valor desconhecido é erro: ignorá-lo
+// geraria um Plano sem o que a pessoa pediu.
+function slotsLivres(rotina: RotinaInformada): ReadonlyMap<DiaDaSemana, IdDeSlotGerado> {
+  const livres = rotina.refeicoes_livres ?? []
+  if (livres.length > MAX_REFEICOES_LIVRES) {
+    throw new Error(`Rotina: no máximo ${MAX_REFEICOES_LIVRES} Refeição Livre por semana, vieram ${livres.length}.`)
+  }
+  return new Map(livres.map(({ dia, refeicao = "almoco" }) => {
+    if (!DIAS.includes(dia)) throw new Error(`Rotina: dia da Refeição Livre desconhecido, "${dia}".`)
+    if (refeicao !== "almoco" && refeicao !== "jantar") {
+      throw new Error(`Rotina: a Refeição Livre é no almoço ou no jantar, veio "${String(refeicao)}".`)
+    }
+    return [dia, refeicao]
+  }))
 }
 
 const DIAS: readonly DiaDaSemana[] = [
@@ -157,6 +183,7 @@ export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
   }
 
   const comRestricao = restricoesDaRotina(rotina).length > 0
+  const livres = slotsLivres(rotina)
   const semTreino = propor(n, acordar, dormir)
 
   const slotsDe = (dia: DiaDaSemana): readonly SlotDoMolde[] => {
@@ -182,8 +209,8 @@ export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
         tipo: TIPOS[id],
         nome: NOMES[id],
         horario: formatar(minutos),
-        // Ligada, a Refeição Livre é a única Opção do almoço do dia escolhido.
-        opcoes: id === "almoco" && dia === rotina.refeicao_livre
+        // Fixa: é a única Opção do slot, e o Motor ajusta as outras Refeições do dia.
+        opcoes: livres.get(dia) === id
           ? ["refeicao-livre"]
           : opcoesDoTipo(TIPOS[id], comRestricao),
       }))
