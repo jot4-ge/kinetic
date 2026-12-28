@@ -15,6 +15,8 @@ export type AvisoDaGeracao =
   | { readonly tipo: "objetivo-ajustado"; readonly texto: string }
   // A meta calculada ficou abaixo do piso do app e subiu para ele.
   | { readonly tipo: "meta-no-piso"; readonly texto: string }
+  // Todos os dias da semana com treino (ADR-0030).
+  | { readonly tipo: "treino-sem-descanso"; readonly texto: string }
   // Sempre que há restrição: o filtro ajuda, não garante.
   | { readonly tipo: "restricoes-ativas"; readonly texto: string }
   // A restrição deixou uma ou mais Refeições sem Opção, e elas saíram do dia.
@@ -82,6 +84,14 @@ export function calcularAvisos({ rotina, moldes, plano }: {
 }): readonly AvisoDaGeracao[] {
   const avisos: AvisoDaGeracao[] = []
   const perfis = plano.perfis_refeicao
+
+  if (rotina.dias_treino.length === 7) {
+    avisos.push({
+      tipo: "treino-sem-descanso",
+      texto: "Você escolheu treinar todos os dias: a semana fica sem dia de descanso, e um dos treinos é mais " +
+        "curto, só de abdômen. Se preferir um dia livre, escolha menos dias.",
+    })
+  }
 
   if (rotina.restricoes?.length) {
     const livre = rotina.refeicoes_livres?.length ? " A Refeição Livre não passa por esse filtro." : ""
