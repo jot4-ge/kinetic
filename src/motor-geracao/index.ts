@@ -45,7 +45,7 @@ import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
-import { criarMolde }                    from "@/banco-opcoes"
+import { checklistPara, criarMolde, restricoesDaRotina } from "@/banco-opcoes"
 import type { Molde, RotinaInformada }   from "@/banco-opcoes"
 
 // Etapa 1: biometria + objetivo → resultado nutricional completo
@@ -80,5 +80,7 @@ export function gerarPlano(entrada: EntradaGerarPlano): ConteudoDoPlano {
     peso_kg:     entrada.peso_kg,
     dias_treino: rotina ? rotina.dias_treino : entrada.dias_treino,
     moldes:      entrada.moldes ?? criarMolde(rotina),
+    evitar:      restricoesDaRotina(rotina),
+    checklist:   checklistPara(rotina?.suplementos),
   })
 }
