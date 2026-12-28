@@ -76,7 +76,7 @@ export function calcularAvisos({ rotina, moldes, plano }: {
   const perfis = plano.perfis_refeicao
 
   if (rotina.restricoes?.length) {
-    const livre = rotina.refeicao_livre ? " A Refeição Livre não passa por esse filtro." : ""
+    const livre = rotina.refeicoes_livres?.length ? " A Refeição Livre não passa por esse filtro." : ""
     avisos.push({
       tipo: "restricoes-ativas",
       texto: "O cardápio evita as opções marcadas com o que você pediu para evitar. Isso ajuda, mas não é " +
@@ -101,7 +101,8 @@ export function calcularAvisos({ rotina, moldes, plano }: {
   }
 
   // O dia da Refeição Livre fica fora: os macros dela são só um marcador.
-  const medidos = perfis.filter(p => !(rotina.refeicao_livre && p.dias.includes(rotina.refeicao_livre)))
+  const diaLivre = (p: PerfilDeRefeicao) => rotina.refeicoes_livres?.some(l => p.dias.includes(l.dia)) ?? false
+  const medidos = perfis.filter(p => !diaLivre(p))
 
   if (rotina.restricoes?.includes("carne")) {
     const meta = plano.meta_proteina_diaria_g

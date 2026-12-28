@@ -38,7 +38,7 @@ describe("avisos da geração (ADR-0029)", () => {
     expect(aviso.tipo).toBe("restricoes-ativas")
     expect(aviso.texto).toMatch(/não é garantia.*rótulos.*alergia, consulte um profissional/)
     expect(aviso.texto).not.toContain("Refeição Livre")
-    expect(avisos(ATLETA, { restricoes: ["gluten"], refeicao_livre: "Sabado" })[0].texto).toContain("Refeição Livre não passa")
+    expect(avisos(ATLETA, { restricoes: ["gluten"], refeicoes_livres: [{ dia: "Sabado" }] })[0].texto).toContain("Refeição Livre não passa")
   })
 
   it("restrição que deixa uma Refeição sem Opção", () => {
@@ -68,7 +68,7 @@ describe("avisos da geração (ADR-0029)", () => {
   })
 
   it("só os dias fora da meta são citados, e o da Refeição Livre não conta", () => {
-    const [aviso] = avisos(META_ALTA, { refeicoes_por_dia: 3, refeicao_livre: "Sabado" })
+    const [aviso] = avisos(META_ALTA, { refeicoes_por_dia: 3, refeicoes_livres: [{ dia: "Sabado" }] })
     expect(aviso).toMatchObject({ dias: ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Domingo"] })
     expect(aviso.texto).toContain("(segunda, terça, quarta, quinta, sexta e domingo)")
   })
