@@ -2,7 +2,7 @@
 //
 // Celular, de cima para baixo: Hero (compacto ao rolar, sem avatar: o Perfil é
 // destino da navegação), identidade (Medalha, nome, jornada, métricas), Plano
-// atual (era, macros, sugestão de novo Plano, "Gerar novo plano"), Rotina de
+// atual (era, macros, convite para um Plano novo, "Gerar novo plano"), Rotina de
 // treino (dias tocáveis abrem o horário do dia), Sua rotina (só para quem tem
 // Rotina informada, ADR-0032), Aparência (Sistema, Claro, Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
 // sobem para o Hero e o conteúdo vai para duas colunas.
@@ -397,7 +397,11 @@ export function PerfilTela({
   const numeroEra = plano
     ? (numerarEras(ordenarPlanosRecentesPrimeiro(planos), () => 0).find((e) => e.plano.id === plano.id)?.numero ?? null)
     : null
-  const sugestao = plano ? textoSugestaoNovoPlano(pesoRecente ? [pesoRecente] : [], usuario.peso_kg) : null
+  // Um convite só, com o que houver: peso longe da base e rotina diferente da do Plano.
+  const peso = plano ? textoSugestaoNovoPlano(pesoRecente ? [pesoRecente] : [], usuario.peso_kg) : null
+  const convite = [peso, diferenca].filter(Boolean).join(" ") || null
+  // Um Plano arquivado também guarda as restrições de quando foi gerado.
+  const comRotina = [usuario, ...planos].some((dono) => dono.rotina_informada)
   const irParaOnboarding = () => navigate("/onboarding")
   // O Motor recusa treino fora do período acordado: a tela diz antes o que ajustar.
   const gerarNovoPlano = () => {
@@ -441,7 +445,7 @@ export function PerfilTela({
           {plano && inicio ? (
             <>
               <Identidade usuario={usuario} plano={plano} inicio={inicio} hoje={hoje} pesoRecente={pesoRecente} />
-              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={sugestao} onGerar={gerarNovoPlano} />
+              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={convite} onGerar={gerarNovoPlano} />
               <Rotina plano={plano} rotina={usuario.rotina_treino} onEditar={setDiaHorario} />
               {rotinaDesejada ? <SuaRotina rotina={rotinaDesejada} onEditar={() => setEditandoRotina(true)} /> : null}
             </>
@@ -451,7 +455,7 @@ export function PerfilTela({
         </div>
         <div className="perfil-tela__coluna">
           <Aparencia />
-          <SeusDados onImportado={onImportado} />
+          <SeusDados comRotina={comRotina} onImportado={onImportado} />
           <SegundoNivel planos={planos} inicio={inicio} hoje={hoje} />
           <Rodape />
         </div>

@@ -71,6 +71,7 @@ test("menos de 12 horas acordado: o painel avisa no campo e não grava", async (
 // ─── Pergunta ao salvar e geração com a rotina ───────────────────────────────
 
 const editar = (page: Page) => suaRotina(page).getByRole("button", { name: "Editar rotina" }).click()
+const convite = (page: Page) => cartao(page, "Plano atual").locator(".perfil-tela__sugestao")
 const irPara = (page: Page, nome: string) => page.getByRole("navigation").getByRole("link", { name: nome }).first().click()
 
 async function mudarDiasETempo(page: Page) {
@@ -136,7 +137,8 @@ test("gerar: resumo, confirmação e Plano novo com a rotina; o anterior vai par
   await irPara(page, "Perfil")
   await expect(cartao(page, "Plano atual")).toContainText("Era 4")
   await expect(cartao(page, "Rotina de treino").getByRole("button")).toHaveCount(4)
-  // Plano e rotina iguais outra vez: salvar de novo não pergunta.
+  // Plano e rotina iguais outra vez: sem convite, e salvar de novo não pergunta.
+  await expect(convite(page)).toHaveCount(0)
   await editar(page)
   await salvar(page)
   await expect(painel(page)).toHaveCount(0)
@@ -186,4 +188,45 @@ test("sem rotina informada: o formulário de Plano não ganha resumo", async ({ 
   await page.getByRole("button", { name: "Gerar novo plano" }).click()
   await expect(page.getByRole("heading", { name: "Novo plano" })).toBeVisible()
   await expect(page.getByText("Sua rotina")).toHaveCount(0)
+})
+
+// ─── Convite no cartão "Plano atual" e aviso do backup ───────────────────────
+
+const ROTINA_MUDOU = "Sua rotina mudou: dias de treino e tempo. O plano atual é da rotina anterior."
+
+test("manter mostra o convite; desfazer a mudança o tira", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  await expect(convite(page)).toHaveCount(0)
+  await mudarDiasETempo(page)
+  await painel(page).getByRole("button", { name: "Manter o atual" }).click()
+  await expect(convite(page)).toContainText(ROTINA_MUDOU)
+
+  await editar(page)
+  await marcar(page, "Dias de treino", "Terça-feira")
+  await marcar(page, "Tempo por treino", "60 min")
+  await salvar(page)
+  await expect(painel(page)).toHaveCount(0)
+  await expect(convite(page)).toHaveCount(0)
+})
+
+for (const [nome, busca, texto] of [
+  ["restrições", "rotina=restricoes", "O plano atual não considera as restrições que você mudou."],
+  ["Plano sem rotina", "rotina=sem-instantaneo", "O plano atual foi feito sem a sua rotina."],
+  ["peso e rotina juntos, num convite só", "rotina=dias-e-tempo&pesos=serie&objetivo=cutting",
+    `Seu peso está 5,5% abaixo da base do Plano atual. ${ROTINA_MUDOU}`],
+  ["só peso, com a rotina igual", "rotina=igual&pesos=serie&objetivo=cutting", "Seu peso está 5,5% abaixo da base do Plano atual."],
+] as const) {
+  test(`convite: ${nome}`, async ({ page }) => {
+    await abrir(page, busca)
+    await expect(convite(page)).toHaveCount(1)
+    await expect(convite(page).locator("span").last()).toHaveText(texto)
+  })
+}
+
+test("aviso do backup: cita as restrições só para quem tem rotina informada", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  await expect(cartao(page, "Seus dados")).toContainText(
+    "O arquivo inclui seus dados, com peso e restrições alimentares. Guarde num lugar seguro.")
+  await abrir(page, "pesos=serie")
+  await expect(cartao(page, "Seus dados")).toContainText("O backup é um arquivo com seus planos, registros, pesos e atividades.")
 })
