@@ -28,6 +28,7 @@ Os Moldes padrão são a rotina de uma pessoa (ADR-0028). Para servir a outras, 
 
 - Há ao menos **12 horas** entre acordar e dormir, e o treino cai dentro desse período. Fora disso, `criarMolde` recusa a rotina.
 - O pré-treino é uma hora antes do treino. Se essa hora fica a **menos de 1 hora** do café, do almoço, do jantar ou da ceia, essa refeição faz o papel e não há slot de pré-treino.
+- **O pré-treino nunca cai antes de acordar** (correção de 29/12/2026). Se a hora dele cair antes, o dia fica sem pré-treino e mantém o lanche, como na regra acima. Antes, acordar às 05:30 e treinar às 06:00 dava pré-treino às 05:00. Acontecia com treino até 40 min depois de acordar, com 4 a 6 refeições. Só muda Planos novos com rotina.
 - Sem horário de treino informado, o pré-treino fica onde estaria o lanche.
 - O onboarding da fase 5 valida essas entradas antes de chamar o Motor, com mensagens amigáveis; o erro do Motor é só a defesa.
 
@@ -118,7 +119,7 @@ O aviso de kcal sai quase sempre para metas abaixo de 1.500 kcal com qualquer n�
   | 6 refeições, sem oleaginosas (512 mil) | 2.726 / 3.190 ms | 217 / 280 ms |
   | Pior caso: sem oleaginosas, um dia de descanso e seis horários | 7.623 / 8.485 ms | 459 / 585 ms |
 
-  Não foi preciso Web Worker. O pior Plano visita 1,74 milhão de combinações: 512 mil no dia sem treino e 307 mil em cada uma das quatro posições do pré-treino.
+  Não foi preciso Web Worker. O pior Plano visita 1,74 milhão de combinações: 512 mil no dia sem treino e 307 mil em cada uma das quatro posições do pré-treino. Sem o pré-treino antes de acordar, restam três posições: 1,43 milhão.
 - Até a fase 4, os dias de treino informados só filtram as sessões fixas por dia da semana (`SESSOES_SEMANA`): o onboarding não deve perguntar os dias antes disso.
 
 **Rejeitamos** uma regra genérica que reproduzisse os Moldes padrão (eles se contradizem: há treino sem pré-treino e pré-treino sem treino), um teto de Opções por ordem, relaxar restrição para preencher slot e gravar avisos no Plano.
