@@ -35,6 +35,7 @@ import "@/styles/onboarding.css"
 import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
+import { VoltarDoAparelho } from "./VoltarDoAparelho"
 import {
   comRotinaInformada, montarSemente, semExercicios, type CenarioRotina, type CenarioEras, type CenarioExercicio, type CenarioHoje, type CenarioObjetivo,
   type CenarioPesos, type CenarioPlano, type CenarioSemana, type CenarioUso, type TreinoDaRotina,
@@ -124,6 +125,7 @@ createRoot(document.getElementById("root")!).render(
     <PersistenciaProvider persistencia={persistencia}>
       <MemoryRouter initialEntries={[rota]}>
         <App />
+        <VoltarDoAparelho />
       </MemoryRouter>
     </PersistenciaProvider>
   </StrictMode>,
