@@ -1,6 +1,6 @@
 # O Banco de exercícios é sincronizado a cada abertura do app
 
-> Status: proposta (29/12/2026). As decisões abaixo foram aprovadas pelo dono do projeto; o ADR passa a "aceita" por decisão dele. Vem do plano de PRs do [ADR-0030](0030-divisao-de-treino-nasce-da-rotina.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (o Plano não muda) e o [ADR-0026](0026-backup-exportar-e-importar-json.md) (o backup não leva o Banco).
+> Status: aceita (29/12/2026). Vem do plano de PRs do [ADR-0030](0030-divisao-de-treino-nasce-da-rotina.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (o Plano não muda) e o [ADR-0026](0026-backup-exportar-e-importar-json.md) (o backup não leva o Banco).
 
 O aparelho só recebia a lista de exercícios na primeira abertura. Um exercício novo, ou um nome corrigido, não chegaria a quem já usa o app. O Plano guarda só o id do exercício: nome, séries, repetições e grupos são lidos da store `exercicios` na hora de mostrar, inclusive em dias passados e em Planos arquivados.
 

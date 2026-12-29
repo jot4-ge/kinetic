@@ -172,6 +172,21 @@ Valores e regras provisórios do PR 3c (`src/motor-geracao/limites.ts`):
 refeições**. Dos Perfis de Dia no piso, com 3 ou 4 refeições nenhum fica fora de
 ±3%; com 5, ficam 8 de 38; com 6, todos os 38.
 
+## Pendente de nutricionista: onboarding (fase 5)
+
+- **Sugestão do número de refeições pela meta:** 3 ou 4 abaixo de 1.400 kcal; de 1.400
+  a 1.600, a mesma sugestão só para quem marcar 6; 4 ou mais acima de 3.500.
+- **Nível de atividade:** a explicação de cada nível, e o fato de os dias de treino não
+  entrarem no cálculo.
+- **Refeição Livre:** a estimativa de 900 kcal, mantida, e a alternativa proporcional.
+  Com 35% da meta, os dias livres fora de ±3% caem de 18,4% para 2,2%, mas o app passa a
+  supor uma refeição de cerca de 510 kcal para metas abaixo de 1.600.
+- **Menor de 18 anos que escolhe Cutting e recebe Manutenção:** se o texto basta.
+- **Treinar logo ao acordar**, sem pré-treino.
+
+**Para a revisão jurídica** (brand.md, seção 10): o texto do aviso de dados do
+onboarding e o uso por menores de 18 anos.
+
 ## Fim de semana fora da curadoria do Banco
 
 As Opções novas de Cutting e Bulk **não entram no Molde do fim de semana** (e a
