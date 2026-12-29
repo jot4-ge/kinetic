@@ -242,6 +242,25 @@ describe("sessão sem exercícios", () => {
   })
 })
 
+describe("exercício que o app não conhece", () => {
+  const semana = (exercicios: ReadonlyMap<string, Exercicio>) => planejarDia(d("2026-07-27"), ctx({ exercicios })).treino!
+
+  it("todos: texto próprio, sem '0 séries', e o treino continua contando", () => {
+    const treino = semana(new Map())
+    expect(tituloDoTreino(treino)).toBe("Treino · exercícios indisponíveis")
+    expect(detalheDoTreino(treino)).toBe("")
+    expect(detalheDoTreino({ ...treino, duracao_min: 55 })).toBe("55 min")
+    const registros = [registro("2026-07-27", [], { treino_realizado: true })]
+    expect(resumirSemanaPlanejada(planejarSemana(ctx({ exercicios: new Map(), registros })))).toMatchObject({ treinosFeitos: 1, treinosPlanejados: 3 })
+  })
+
+  it("alguns: a Semana mostra o que conhece", () => {
+    const treino = semana(new Map([...EXERCICIOS].slice(0, 1)))
+    expect(tituloDoTreino(treino)).toBe("Treino · Peito")
+    expect(detalheDoTreino(treino)).toBe("4 séries")
+  })
+})
+
 describe("próximos dias", () => {
   it("os 4 dias seguintes; descanso quando não há nada", () => {
     const proximos = proximosDias(ctx())

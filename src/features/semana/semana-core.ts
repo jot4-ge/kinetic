@@ -57,9 +57,13 @@ export interface TreinoPlanejado {
   readonly falta?: FaltaNoTreino
 }
 
-export type FaltaNoTreino = "sem-exercicios"
+/** sem-exercicios: sessão vazia. indisponiveis: o app não conhece nenhum exercício dela (ADR-0031). */
+export type FaltaNoTreino = "sem-exercicios" | "indisponiveis"
 
-export const TEXTO_DA_FALTA: Record<FaltaNoTreino, string> = { "sem-exercicios": "sem exercícios" }
+export const TEXTO_DA_FALTA: Record<FaltaNoTreino, string> = {
+  "sem-exercicios": "sem exercícios",
+  indisponiveis: "exercícios indisponíveis",
+}
 
 export interface DiaPlanejado {
   readonly data: ISODate
@@ -153,6 +157,7 @@ export function planejarDia(data: ISODate, ctx: ContextoSemana): DiaPlanejado {
           totalSeries: resumo.totalSeries,
           horario: naRotina?.horario ?? null,
           duracao_min: naRotina?.duracao_min ?? null,
+          ...(resumo.exercicios.length === 0 && { falta: "indisponiveis" as const }),
         }
   }
 
@@ -284,14 +289,16 @@ export function itensDoDia(dia: DiaPlanejado, hora: string | null): ItemDoDia[] 
   return ordenarItens(itens, "depois")
 }
 
-// "24 séries · 55 min" (sem duração: "24 séries").
+// "24 séries · 55 min" (sem duração: "24 séries"); sem exercício a mostrar, só a
+// duração, se houver.
 export function detalheDoTreino(treino: TreinoPlanejado): string {
+  if (treino.falta) return treino.duracao_min ? `${treino.duracao_min} min` : ""
   const series = `${treino.totalSeries} ${treino.totalSeries === 1 ? "série" : "séries"}`
   return treino.duracao_min ? `${series} · ${treino.duracao_min} min` : series
 }
 
 // "Treino · Peito e tríceps" (sem letra: decisão D9 da fase 4); sessão vazia,
-// "Treino · sem exercícios".
+// "Treino · sem exercícios"; com todos desconhecidos, "Treino · exercícios indisponíveis".
 export function tituloDoTreino(treino: TreinoPlanejado): string {
   if (treino.falta) return `Treino · ${TEXTO_DA_FALTA[treino.falta]}`
   return treino.nome ? `Treino · ${treino.nome}` : "Treino"

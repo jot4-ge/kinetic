@@ -18,7 +18,8 @@ import {
   alternarStatusRefeicao, definirChecklistItem, definirTreino, incrementarAgua, statusDaRefeicao,
 } from "./hoje-core"
 import {
-  ML_POR_COPO, avisoDeDesvio, consumoDoDia, contarCopos, formatarLitros, kcalRestantes, refeicoesSeguidas, rotuloPorcao,
+  ML_POR_COPO, avisoDeAusentes, avisoDeDesvio, consumoDoDia, contarCopos, formatarLitros, kcalRestantes,
+  refeicoesSeguidas, rotuloPorcao,
   type ResumoTreino,
 } from "./painel-core"
 
@@ -181,6 +182,7 @@ export function CartaoTreino({
   const idLista = useId()
   const escondidos = treino.exercicios.length - EXERCICIOS_VISIVEIS
   const visiveis = todos ? treino.exercicios : treino.exercicios.slice(0, EXERCICIOS_VISIVEIS)
+  const aviso = avisoDeAusentes(treino)
   // Sessão vazia: nada a listar nem a concluir.
   if (treino.semExercicios) {
     return (
@@ -198,23 +200,29 @@ export function CartaoTreino({
       <Etiqueta tom="azul">Treino</Etiqueta>
       <div>
         <h3 className="hoje-tela__treino-nome">{treino.nome || "Treino do dia"}</h3>
-        <span className="ui-dado hoje-tela__suave">
-          {treino.totalSeries} séries · {treino.exercicios.length} exercícios
-        </span>
+        {treino.exercicios.length > 0 ? (
+          <span className="ui-dado hoje-tela__suave">
+            {treino.totalSeries}{treino.totalSeries === 1 ? " série · " : " séries · "}
+            {treino.exercicios.length}{treino.exercicios.length === 1 ? " exercício" : " exercícios"}
+          </span>
+        ) : null}
       </div>
-      <ul id={idLista} className="hoje-tela__exercicios">
-        {visiveis.map((ex) => (
-          <li key={ex.id}>
-            <span>{ex.nome}</span>
-            <span className="ui-dado hoje-tela__suave hoje-tela__prescricao">{ex.prescricao}</span>
-          </li>
-        ))}
-      </ul>
+      {treino.exercicios.length > 0 ? (
+        <ul id={idLista} className="hoje-tela__exercicios">
+          {visiveis.map((ex) => (
+            <li key={ex.id}>
+              <span>{ex.nome}</span>
+              <span className="ui-dado hoje-tela__suave hoje-tela__prescricao">{ex.prescricao}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {escondidos > 0 ? (
         <Botao variante="fantasma" aria-expanded={todos} aria-controls={idLista} onClick={() => setTodos((t) => !t)}>
           {todos ? "Mostrar menos" : `+ ${escondidos} ${escondidos === 1 ? "exercício" : "exercícios"}`}
         </Botao>
       ) : null}
+      {aviso ? <p className="ui-corpo-ui hoje-tela__suave hoje-tela__sem-margem">{aviso}</p> : null}
       <div className="hoje-tela__alternar">
         <BotaoAlternar
           feito={registro.treino_realizado === true}

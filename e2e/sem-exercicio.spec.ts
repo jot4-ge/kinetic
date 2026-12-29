@@ -55,3 +55,25 @@ test("dia sem exercícios no Calendário e no Diário: nunca 'não feito'", asyn
   await abrir(page, "/diario", QUARTA_VAZIA)
   await expect(page.locator('.diario [data-data="2026-07-15"]')).toContainText("Sem exercícios")
 })
+
+for (const rota of ["/hoje", "/dia/2026-07-08"]) {
+  test(`exercício que o app não conhece em ${rota}: aviso no fim, e o botão fica`, async ({ page }) => {
+    await abrir(page, rota, "&exercicio=ausente")
+    await expect(cartaoTreino(page).getByRole("listitem")).toHaveCount(3)
+    await expect(cartaoTreino(page)).toContainText("1 exercício não aparece nesta versão do app. Atualize o app para ver.")
+
+    await abrir(page, rota, "&exercicio=ausente-todos")
+    await expect(cartaoTreino(page).getByRole("heading", { name: "Treino do dia" })).toBeVisible()
+    await expect(cartaoTreino(page)).toContainText("Os exercícios deste treino não aparecem nesta versão do app. Atualize o app para ver.")
+    await expect(cartaoTreino(page)).not.toContainText("séries")
+    await expect(cartaoTreino(page).getByRole("button")).toHaveCount(1)
+    await expect(page.getByText(/^Sem treino/)).toHaveCount(0)
+  })
+}
+
+test("todos os exercícios desconhecidos na Semana: texto próprio, e o treino conta", async ({ page }) => {
+  await abrir(page, "/semana", "&exercicio=ausente-todos")
+  await expect(visivel(page, "Treino · exercícios indisponíveis")).toBeVisible()
+  await expect(page.getByText("0 séries")).toHaveCount(0)
+  await expect(visivel(page, /^\d\/5$/)).toBeVisible()
+})
