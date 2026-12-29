@@ -64,6 +64,33 @@ describe("gerarPlano com Rotina informada (ADR-0029)", () => {
     expect(() => gerarPlano({ ...ATLETA, rotina: ROTINA, dias_treino: ["Segunda"] })).toThrow("rotina")
   })
 
+  it("`treino` ausente é 60 min, intermediário e academia; nada dele é gravado no Plano", () => {
+    const treino = { tempo_min: 60, experiencia: "intermediario", local: "academia" } as const
+    const plano = gerarPlano({ ...ATLETA, rotina: { ...ROTINA, treino } })
+    expect(plano).toEqual(gerarPlano({ ...ATLETA, rotina: ROTINA }))
+    expect(Object.keys(plano).sort()).toEqual(Object.keys(gerarPlano(ATLETA)).sort())
+    expect(JSON.stringify(plano)).not.toMatch(/tempo_min|experiencia|"local"/)
+  })
+
+  it("tempo, experiência e idade chegam à divisão", () => {
+    const treino = { tempo_min: 30, experiencia: "avancado", local: "academia" } as const
+    const rotina = { ...ROTINA, dias_treino: ["Segunda", "Terca", "Quinta", "Sexta"] as const, horario_treino: {}, treino }
+    const usados = (idade: number) => gerarPlano({ ...ATLETA, idade, rotina }).sessoes_treino
+      .flatMap(s => s.slots.map(slot => slot.opcoes[0].exercicio_id as string))
+    expect(usados(28)).toHaveLength(12)
+    expect(usados(18)).toContain("elevacao-lateral-drop")
+    expect(usados(17)).toHaveLength(12)
+    expect(usados(17)).not.toContain("elevacao-lateral-drop")
+  })
+
+  it.each([
+    [{ tempo_min: 50 }, "tempo de treino"], [{ experiencia: "mestre" }, "experiência"], [{ local: "praia" }, "local de treino"],
+    [{ local: undefined }, "local de treino"],
+  ])("valor desconhecido em `treino` é erro: %o", (troca, mensagem) => {
+    const treino = { tempo_min: 60, experiencia: "intermediario", local: "academia", ...troca } as unknown as RotinaInformada["treino"]
+    expect(() => gerarPlano({ ...ATLETA, rotina: { ...ROTINA, treino } })).toThrow(mensagem)
+  })
+
   it("sem rotina, é o preset", () => {
     expect(JSON.stringify(gerarPlano(ATLETA))).toBe(
       JSON.stringify(gerarPlano({ ...ATLETA, moldes: MOLDES_PADRAO })),

@@ -18,8 +18,10 @@ export type PadraoDeMovimento =
 
 // Do mais equipado ao menos. "casa-halteres" = halteres e banco.
 export type LocalDeTreino = "academia" | "casa-halteres" | "casa-sem-equipamento"
+export const LOCAIS_DE_TREINO: readonly LocalDeTreino[] = ["academia", "casa-halteres", "casa-sem-equipamento"]
 
 export type NivelDeExperiencia = "iniciante" | "intermediario" | "avancado"
+export const NIVEIS_DE_EXPERIENCIA: readonly NivelDeExperiencia[] = ["iniciante", "intermediario", "avancado"]
 
 export interface ClassificacaoDeExercicio {
   readonly padrao: PadraoDeMovimento

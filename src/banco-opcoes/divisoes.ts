@@ -21,8 +21,8 @@ export const VAGAS_DA_SESSAO: Readonly<Record<IdDeSessao, readonly PadraoDeMovim
     "ombro-composto", "abdomen", "triceps", "biceps",
   ],
   "corpo-inteiro-b": [
-    "posterior-composto", "costas-vertical", "peito-composto", "quadriceps-isolado",
-    "ombro-isolado", "abdomen", "biceps", "triceps",
+    "posterior-composto", "costas-vertical", "ombro-isolado", "peito-composto",
+    "quadriceps-isolado", "abdomen", "biceps", "triceps",
   ],
   "corpo-inteiro-c": [
     "quadriceps-composto", "peito-composto", "costas-vertical", "posterior-isolado",
@@ -62,6 +62,17 @@ export const VAGAS_DA_SESSAO: Readonly<Record<IdDeSessao, readonly PadraoDeMovim
   ],
   // A sessão curta de quem treina todos os dias.
   "abdomen": ["abdomen", "abdomen", "abdomen", "abdomen"],
+}
+
+// Quando não há nenhum exercício do composto para o nível e o local da pessoa, a vaga
+// aceita o isolado do mesmo grupo principal.
+export const ISOLADO_DO_MESMO_GRUPO: Readonly<Partial<Record<PadraoDeMovimento, PadraoDeMovimento>>> = {
+  "peito-composto": "peito-isolado",
+  "costas-vertical": "costas-isolado",
+  "costas-horizontal": "costas-isolado",
+  "ombro-composto": "ombro-isolado",
+  "quadriceps-composto": "quadriceps-isolado",
+  "posterior-composto": "posterior-isolado",
 }
 
 const PERNAS_A = "inferior-a", PERNAS_B = "inferior-b"

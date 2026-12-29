@@ -22,7 +22,7 @@ export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
 
 export { IDADE_MINIMA, MAIORIDADE, PISO_KCAL } from "./limites"
-export { avisosDaMeta, calcularAvisos }       from "./avisos"
+export { avisosDaMeta, avisosDoTreino, calcularAvisos } from "./avisos"
 export type { AvisoDaGeracao }                from "./avisos"
 
 // ─── Tipos intermediários ─────────────────────────────────────────────────────
@@ -53,10 +53,10 @@ import { calcularMacros }                from "./calculo-macros"
 import { criarDivisao }                  from "./criar-divisao"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
-import { aplicarPisoKcal, objetivoEfetivo, validarIdade } from "./limites"
+import { MAIORIDADE, aplicarPisoKcal, objetivoEfetivo, validarIdade } from "./limites"
 import { avisosDaMeta, calcularAvisos }  from "./avisos"
 import type { AvisoDaGeracao }           from "./avisos"
-import { checklistPara, criarMolde, restricoesDaRotina } from "@/banco-opcoes"
+import { checklistPara, criarMolde, restricoesDaRotina, treinoDaRotina } from "@/banco-opcoes"
 import type { Molde, RotinaInformada }   from "@/banco-opcoes"
 
 // Etapa 1: biometria + objetivo → resultado nutricional completo
@@ -99,17 +99,18 @@ export function gerarPlanoComAvisos(entrada: EntradaGerarPlano): PlanoComAvisos 
   }
   const nutricao = calcularNutricao(entrada)
   const moldes = entrada.moldes ?? criarMolde(rotina)
+  const menor = entrada.idade < MAIORIDADE
   const plano = montarConteudoDoPlano({
     kcal_meta:   nutricao.kcal_meta,
     macros:      nutricao.macros,
     objetivo:    nutricao.objetivo,
     peso_kg:     entrada.peso_kg,
     dias_treino: entrada.dias_treino,
-    sessoes_treino: rotina && criarDivisao(rotina.dias_treino),
+    sessoes_treino: rotina && criarDivisao(rotina.dias_treino, { treino: treinoDaRotina(rotina), menor }),
     moldes,
     evitar:      restricoesDaRotina(rotina),
     checklist:   checklistPara(rotina?.suplementos),
   })
   const daMeta = avisosDaMeta({ pedido: entrada.objetivo, nutricao })
-  return { plano, avisos: rotina ? [...daMeta, ...calcularAvisos({ rotina, moldes, plano })] : daMeta }
+  return { plano, avisos: rotina ? [...daMeta, ...calcularAvisos({ rotina, menor, moldes, plano })] : daMeta }
 }

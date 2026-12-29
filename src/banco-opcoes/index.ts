@@ -61,9 +61,10 @@ export type { EntradaDoBanco, TipoDeRefeicao } from "./banco-refeicoes"
 export { MOLDES_PADRAO } from "./moldes"
 export type { Molde, OpcaoDoSlot, SlotDoMolde } from "./moldes"
 export { resolverMoldes } from "./resolver-moldes"
-export { MAX_REFEICOES_LIVRES, criarMolde, restricoesDaRotina } from "./criar-molde"
+export { MAX_REFEICOES_LIVRES, TEMPOS_DE_TREINO, criarMolde, restricoesDaRotina, treinoDaRotina } from "./criar-molde"
 export type {
   RotinaInformada, RefeicaoLivreInformada, SuplementosInformados, RefeicoesPorDia, IdDeSlotGerado,
+  TempoDeTreino, TreinoInformado,
 } from "./criar-molde"
 
 // Moldes padrão já resolvidos.
@@ -75,9 +76,9 @@ export type { SessaoTreinoTemplate } from "./treinos"
 
 // Divisão de treino pela rotina (ADR-0030): as sessões por número de dias e a
 // classificação que diz que exercício serve em cada vaga.
-export { VAGAS_DA_SESSAO, sessoesDaSemana } from "./divisoes"
+export { ISOLADO_DO_MESMO_GRUPO, VAGAS_DA_SESSAO, sessoesDaSemana } from "./divisoes"
 export type { IdDeSessao } from "./divisoes"
-export { CLASSIFICACAO_EXERCICIOS } from "./classificacao-exercicios"
+export { CLASSIFICACAO_EXERCICIOS, LOCAIS_DE_TREINO, NIVEIS_DE_EXPERIENCIA } from "./classificacao-exercicios"
 export type { LocalDeTreino, NivelDeExperiencia, PadraoDeMovimento } from "./classificacao-exercicios"
 
 // Default checklist items — product-approved set for new Planos.
