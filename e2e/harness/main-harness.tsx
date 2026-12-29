@@ -13,6 +13,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { MemoryRouter } from "react-router-dom"
 import type { CamadaDePersistencia } from "@/persistencia"
+import type { DiaDaSemana } from "@/types"
 import "@/styles/theme.css"
 import "@/ui/tokens.css"
 import "@/ui/tipografia.css"
@@ -57,7 +58,11 @@ const cenarioPlano = (params.get("plano") ?? undefined) as CenarioPlano | undefi
 // Diário, Eras e Calendário); dias=300 para medir o Diário com jornada longa.
 const cenarioEras = (params.get("eras") ?? undefined) as CenarioEras | undefined
 const diasDaJornada = params.get("dias") ? Number(params.get("dias")) : undefined
-const sementeDoCenario = montarSemente(cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada)
+// ?treino=Segunda,Quarta,Sexta — Plano ativo com a divisão de treino pela rotina.
+const diasDeTreino = params.get("treino")?.split(",") as DiaDaSemana[] | undefined
+const sementeDoCenario = montarSemente(
+  cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada, diasDeTreino,
+)
 // ?banco=corrompido — o primeiro Registro fica fora do schema (backup,
 // ADR-0026: exportar avisa e não entrega o arquivo).
 const bancoCorrompido = params.get("banco") === "corrompido"

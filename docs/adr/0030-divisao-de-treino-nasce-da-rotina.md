@@ -12,12 +12,12 @@ As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor
 | 2 | Cada exercício do Banco tem padrão de movimento, local e nível, num arquivo à parte do tipo `Exercicio`, que é gravado no aparelho. | 4a |
 | 3 | Com Rotina informada, a divisão depende do número de dias e de haver dias seguidos (tabela abaixo). | 4b |
 | 4 | **Nenhum dia pedido fica sem sessão**, e nenhum grupo principal cai em dois dias seguidos. Domingo e segunda são seguidos. | 4b |
-| 5 | Sete dias são aceitos, com uma sessão mais curta só de abdômen e um aviso, sem alegação de saúde. | 4b (divisão), 4c (aviso) |
+| 5 | Sete dias são aceitos, com uma sessão mais curta só de abdômen e um aviso, sem alegação de saúde. | 4b |
 | 6 | **O tempo por treino limita só o número de exercícios**, cortando do fim de uma lista em ordem de prioridade. As séries não mudam: são fixas no Banco, e variá-las exigiria mudar o schema. | 4c |
 | 7 | A experiência e o local filtram os exercícios e **nunca são relaxados**. | 4c |
 | 8 | Só o local academia tem cobertura até o PR 4d, que abre casa com halteres. Até lá, **local = casa não relaxa o filtro**: o Motor devolve o treino incompleto, com o aviso de cobertura insuficiente. O onboarding da fase 5 só oferece "casa" depois do 4d. | 4c, 4d |
 | 9 | Menores de 18 anos não recebem exercício de nível avançado nem até a falha. | 4c |
-| 10 | Os avisos são calculados na geração e **nunca gravados no Plano**, no contrato do ADR-0029. | 4c |
+| 10 | Os avisos são calculados na geração e **nunca gravados no Plano**, no contrato do ADR-0029. | 4b (sete dias), 4c (os outros) |
 | 11 | A divisão mora no Plano, em `sessoes_treino`, no formato atual. O schema não muda. | — |
 | 12 | Atividade livre e Jiu-jítsu não contam como dia de treino, e o Motor não os lê. | — |
 
@@ -34,6 +34,14 @@ As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor
 | 5 | Superior, Inferior, Empurrar, Puxar, Pernas |
 | 6 | Empurrar, Puxar, Pernas, duas vezes (A e B) |
 | 7 | A de 6 dias, mais uma sessão só de abdômen |
+
+Com sete dias, a sessão de abdômen é a do segundo dia de treino da semana (terça).
+
+**Como a sessão é montada (4b).** Cada sessão tem uma lista de vagas em ordem de prioridade, e cada vaga pede um padrão de movimento (`divisoes.ts`). A vaga fica com o exercício menos usado na semana e, no empate, com o primeiro na ordem do Banco, sem repetir na mesma sessão. Vaga sem exercício que sirva fica de fora: nada é improvisado. Até o 4c, vale 60 min (6 exercícios), academia e nível intermediário. Dia repetido ou desconhecido na rotina é erro, e rotina sem dias dá um Plano sem sessões.
+
+**Ids das sessões.** As novas têm id próprio, com o dia e a sessão (`sessao-terca-puxar-a`). Os antigos (`sessao-terca`) continuam valendo: as telas procuram a sessão pelo dia da semana, não pelo id. O schema do Plano não mudou.
+
+**Treino e cardápio.** Saem da mesma lista de dias. Nenhum dia sem treino recebe pré-treino. Nem todo dia de treino o recebe: com 3 refeições, ou com o treino perto demais de outra refeição, ele não existe (ADR-0029).
 
 Os ombros ficam todos em Empurrar, inclusive o posterior: em Puxar, o mesmo grupo cairia em dias seguidos.
 
@@ -58,8 +66,8 @@ Glúteo só aparece como grupo secundário, em três exercícios. Na academia, c
 **PRs:**
 
 - **4a:** este ADR, a referência congelada e a classificação dos exercícios. Nada muda no que o Motor gera.
-- **4b:** a divisão por número de dias, só com Rotina informada.
-- **4c:** tempo, experiência, regra de menores e avisos; e a pergunta aberta abaixo, se aprovada.
+- **4b:** a divisão por número de dias, só com Rotina informada, e o aviso de sete dias. Nada muda no app até o onboarding da fase 5 enviar a rotina.
+- **4c:** tempo, experiência, regra de menores e os outros avisos; e a pergunta aberta abaixo, se aprovada.
 - **Sincronização do Banco de exercícios**, em PR próprio antes do 4d. O aparelho só recebe a lista de exercícios na primeira abertura do app: um exercício novo não chegaria a quem já usa e sumiria da sessão sem aviso. A sincronização só adiciona ou atualiza por id, nunca apaga nem altera dados do usuário. Se precisar subir `DB_VERSION`, para e volta para decisão.
 - **4d:** curadoria e casa com halteres.
 

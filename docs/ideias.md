@@ -287,7 +287,7 @@ Pendências encontradas na auditoria:
   ao dia da semana (`SESSOES_SEMANA`) e o Motor só filtra: Segunda, Quarta e
   Sexta dá duas sessões, ambas de peito e tríceps; Sexta e Domingo não dá
   nenhuma, sem aviso. Hoje não aparece porque o onboarding não envia os dias e
-  vale o cronograma padrão.
+  vale o cronograma padrão. Resolvida no Motor para quem envia a rotina (PR 4b).
 - **Suplementos aparecem para todos.** Todas as opções de pré-treino têm whey, e
   o checklist padrão traz "Tomar creatina e vitaminas", sem perguntar se a
   pessoa usa.
@@ -355,6 +355,29 @@ A classificação dos exercícios (local e nível), os tempos por treino, os lim
 para menores e iniciantes e a própria divisão por número de dias são escolha de
 produto, sem revisão profissional. A lista completa está no ADR-0030 ("Depende de
 profissional de educação física"), e a revisão faz parte da fase 6.
+
+---
+
+## Divisão de treino: o que ficou em aberto no PR 4b (ADR-0030)
+
+- **Bíceps, tríceps e panturrilha sem exercício próprio (PRs 4c e 4d).** Com 6
+  exercícios por sessão, 28 das 127 combinações de dias ficam assim, todas de
+  corpo inteiro: 1 dia (7) e 2 dias separados (14) sem os três; 3 dias separados
+  (7) sem bíceps e tríceps. As vagas existem, mas são as últimas da lista e ficam
+  de fora em 60 min. Rever no 4c, com o tempo por treino, e no 4d, com a
+  curadoria.
+- **Exercícios de perna repetidos (PR 4d).** Com 4 dias ou mais, stiff romeno,
+  cadeira extensora, mesa flexora e panturrilha em pé aparecem duas vezes na
+  semana: a academia tem poucos exercícios de perna para o nível intermediário.
+- **"Definir horário" na Semana do celular.** Em "Próximos dias", o nome do treino
+  divide a linha com "definir horário" e quebra: um dia de pernas (4 grupos)
+  ocupa 5 linhas. Ideia: passar "definir horário" para baixo do nome. É mudança
+  de design, então precisa de aprovação e capturas; antes da fase 5.
+- **Regra do rótulo "Corpo inteiro" (decidida).** Em Hoje, na Semana e na página
+  de um dia, a sessão se chama "Corpo inteiro" só quando tem peito, costas e
+  pernas (quadríceps ou isquiotibiais). As outras listam os grupos, por mais que
+  sejam: o sábado do treino padrão tem cinco, sem peito, e continua listando. O
+  Calendário e o Diário sempre mostram os grupos.
 
 ---
 

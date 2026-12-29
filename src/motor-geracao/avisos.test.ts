@@ -33,6 +33,16 @@ describe("avisos da geração (ADR-0029)", () => {
     for (const { texto } of lista) expect(JSON.stringify(plano)).not.toContain(texto)
   })
 
+  it("treino nos sete dias avisa que não há descanso; com seis, não", () => {
+    const SEMANA = ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado", "Domingo"] as const
+    expect(avisos(ATLETA, { dias_treino: SEMANA })).toEqual([{
+      tipo: "treino-sem-descanso",
+      texto: "Você escolheu treinar todos os dias: a semana fica sem dia de descanso, e um dos treinos é mais " +
+        "curto, só de abdômen. Se preferir um dia livre, escolha menos dias.",
+    }])
+    expect(avisos(ATLETA, { dias_treino: SEMANA.slice(1) })).toEqual([])
+  })
+
   it("com restrição, sempre diz que o filtro não é garantia", () => {
     const [aviso] = avisos(ATLETA, { restricoes: ["gluten"] })
     expect(aviso.tipo).toBe("restricoes-ativas")

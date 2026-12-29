@@ -5,7 +5,7 @@
 // ⚠ PROVISÓRIA: padrão, local e nível são escolha de produto e precisam da revisão
 // de um profissional de educação física antes do uso por terceiros.
 //
-// Ainda não é lida por ninguém: a divisão que a usa vem no PR 4b.
+// Quem a lê é a divisão de treino pela rotina (criarDivisao, no Motor).
 
 // Quem disputa a mesma vaga numa sessão. "posterior" = posterior de coxa.
 export type PadraoDeMovimento =

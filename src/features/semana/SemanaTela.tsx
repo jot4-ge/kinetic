@@ -193,7 +193,7 @@ function CartaoDia({
           <span className="semana-tela__bloco semana-tela__bloco--treino" aria-hidden="true">
             <span className="semana-tela__bloco-titulo">Treino</span>
             <span className="ui-dado semana-tela__suave">
-              {[dia.treino.grupos, dia.treino.horario].filter(Boolean).join(" · ")}
+              {[dia.treino.nome, dia.treino.horario].filter(Boolean).join(" · ")}
             </span>
           </span>
         ) : dia.plano ? (

@@ -10,11 +10,12 @@
 
 import { construirUsuarioEPlano, ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
+import { gerarPlano } from "@/motor-geracao"
 import type { EntradaCalculo } from "@/motor-geracao"
 import { resolverPerfilDia } from "@/motor-geracao/selecao-refeicoes"
 import { diaDaSemanaDeISO, formatarISODate } from "@/utils/data"
 import type {
-  Usuario, Plano, PlanoAtivo, RegistroDeAderencia, RegistroDePeso,
+  Usuario, Plano, PlanoAtivo, RegistroDeAderencia, RegistroDePeso, DiaDaSemana,
   RegistroDeRefeicao, ISODate, ISOTimestamp, PlanoId, RegistroId, RegistroPesoId,
   AtividadeLivre, AtividadeLivreId, RotinaDeTreino, TipoAtividadeLivre,
 } from "@/types"
@@ -44,6 +45,14 @@ function gerarPlanoAtivo(entrada: EntradaCalculo & { nome: string }, id: string,
     agora: () => new Date(`${inicio}T12:00:00`),
   })
   return plano
+}
+
+// ?treino=Segunda,Quarta,Sexta gera o Plano ATIVO com uma Rotina informada que
+// treina nesses dias (ADR-0030): divisão de treino e cardápio saem dela. Omitido,
+// o Plano é o do app atual, sem rotina.
+function comRotina(plano: PlanoAtivo, entrada: EntradaCalculo, dias_treino: readonly DiaDaSemana[]): PlanoAtivo {
+  const rotina = { dias_treino, refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00" } as const
+  return { ...plano, ...gerarPlano({ ...entrada, rotina }) }
 }
 
 function arquivar(plano: PlanoAtivo, fim: ISODate): Plano {
@@ -400,12 +409,14 @@ export function montarSemente(
   cenarioPlano?: CenarioPlano,
   cenarioEras?: CenarioEras,
   diasDaJornada?: number,
+  diasDeTreino?: readonly DiaDaSemana[],
 ): DadosSemente {
   if (cenarioEras === "2") return montarDuasEras(diasDaJornada ?? 159)
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
   const entradaAtiva = entradaDoObjetivo(cenarioObjetivo)
-  const plano3 = gerarPlanoAtivo(entradaAtiva, "fixture-plano-3", ERA_3_INICIO)
+  const padrao = gerarPlanoAtivo(entradaAtiva, "fixture-plano-3", ERA_3_INICIO)
+  const plano3 = diasDeTreino ? comRotina(padrao, entradaAtiva, diasDeTreino) : padrao
 
   // Era 1 — começo hesitante: muitos dias parciais, faltas frequentes.
   const dias1 = diasCorridos(ERA_1_INICIO, 31, [1, 2, 1, 0, 2, 1, 2], [3, 9, 10, 17, 24, 25, 31, 38, 45, 52])

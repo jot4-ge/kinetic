@@ -185,7 +185,7 @@ export function CartaoTreino({
     <Cartao variante="treino" como="article" className="hoje-tela__treino">
       <Etiqueta tom="azul">Treino</Etiqueta>
       <div>
-        <h3 className="hoje-tela__treino-nome">{treino.grupos || "Treino do dia"}</h3>
+        <h3 className="hoje-tela__treino-nome">{treino.nome || "Treino do dia"}</h3>
         <span className="ui-dado hoje-tela__suave">
           {treino.totalSeries} séries · {treino.exercicios.length} exercícios
         </span>

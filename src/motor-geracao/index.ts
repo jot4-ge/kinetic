@@ -17,6 +17,7 @@ export type { DesvioDoDia } from "./escala-porcao"
 export { FAIXA_KCAL_PCT, PISO_PROTEINA_PCT, PESOS_FALTA } from "./escolha-macros"
 export type { AlvoDoDia } from "./escolha-macros"
 export { montarSessoesTreino }                from "./selecao-treino"
+export { criarDivisao }                       from "./criar-divisao"
 export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
 
@@ -49,6 +50,7 @@ export interface EntradaCalculo {
 import { calcularTMB }                   from "./calculo-tmb"
 import { calcularTDEE, calcularKcalMeta } from "./calculo-calorico"
 import { calcularMacros }                from "./calculo-macros"
+import { criarDivisao }                  from "./criar-divisao"
 import { montarConteudoDoPlano }         from "./montar-plano"
 import type { ConteudoDoPlano }          from "./montar-plano"
 import { aplicarPisoKcal, objetivoEfetivo, validarIdade } from "./limites"
@@ -74,7 +76,7 @@ export function calcularNutricao(entrada: EntradaCalculo): ResultadoNutricional 
 export interface EntradaGerarPlano extends EntradaCalculo {
   readonly dias_treino?: readonly DiaDaSemana[]
   readonly moldes?:      readonly Molde[] // ausente = MOLDES_PADRAO (ADR-0028)
-  // Rotina informada (ADR-0029): dela saem os Moldes e os dias de treino, então
+  // Rotina informada (ADR-0029, ADR-0030): dela saem os Moldes e a divisão de treino, então
   // não vem junto de `moldes` nem de `dias_treino`. Só o app atual gera sem ela.
   readonly rotina?:      RotinaInformada
 }
@@ -102,7 +104,8 @@ export function gerarPlanoComAvisos(entrada: EntradaGerarPlano): PlanoComAvisos 
     macros:      nutricao.macros,
     objetivo:    nutricao.objetivo,
     peso_kg:     entrada.peso_kg,
-    dias_treino: rotina ? rotina.dias_treino : entrada.dias_treino,
+    dias_treino: entrada.dias_treino,
+    sessoes_treino: rotina && criarDivisao(rotina.dias_treino),
     moldes,
     evitar:      restricoesDaRotina(rotina),
     checklist:   checklistPara(rotina?.suplementos),

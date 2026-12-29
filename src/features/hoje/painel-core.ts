@@ -212,7 +212,16 @@ export interface ExercicioDoTreino {
   readonly prescricao: string
 }
 
+// "Corpo inteiro" pede peito, costas e pernas (quadríceps ou isquiotibiais). Só ter
+// muitos grupos não basta: o sábado do treino padrão tem cinco, sem peito.
+function ehCorpoInteiro(grupos: readonly string[]): boolean {
+  const tem = (g: GrupoMuscular) => grupos.includes(GRUPO_LABEL[g])
+  return tem("Peito") && tem("Costas") && (tem("Quadriceps") || tem("Isquiotibiais"))
+}
+
 export interface ResumoTreino {
+  /** O nome da sessão em Hoje e na Semana: os grupos ou, com peito, costas e pernas, "Corpo inteiro". */
+  readonly nome: string
   /** "Costas e bíceps": o grupo principal de cada exercício, na ordem da sessão. */
   readonly grupos: string
   readonly exercicios: readonly ExercicioDoTreino[]
@@ -228,7 +237,9 @@ export function resumirTreino(sessao: SessaoTreino, exercicios: ReadonlyMap<stri
     lista.push({ id: ex.slotId, nome: ex.exercicio.nome, prescricao: `${ex.exercicio.series} × ${formatarRepeticao(ex.exercicio.repeticao)}` })
     totalSeries += ex.exercicio.series
   }
-  return { grupos: listarEmPortugues(gruposDoTreino(sessao, exercicios)), exercicios: lista, totalSeries }
+  const lidos = gruposDoTreino(sessao, exercicios)
+  const grupos = listarEmPortugues(lidos)
+  return { nome: ehCorpoInteiro(lidos) ? "Corpo inteiro" : grupos, grupos, exercicios: lista, totalSeries }
 }
 
 /** Os grupos principais da sessão, em minúsculas, sem repetir, na ordem dos exercícios ("peito", "tríceps"). */
@@ -257,7 +268,7 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 export function subtituloDoDia(treino: ResumoTreino | null, totalRefeicoes: number): string {
   if (treino && treino.exercicios.length > 0) {
     const contagem = plural(treino.exercicios.length, "exercício", "exercícios")
-    return treino.grupos ? `${treino.grupos} · ${contagem}` : contagem
+    return treino.nome ? `${treino.nome} · ${contagem}` : contagem
   }
   return `Sem treino · ${plural(totalRefeicoes, "refeição prevista", "refeições previstas")}`
 }

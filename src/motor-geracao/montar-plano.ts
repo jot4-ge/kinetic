@@ -5,6 +5,7 @@ import type {
   DiaDaSemana,
   PlanoAtivo,
   RestricaoAlimentar,
+  SessaoTreino,
 } from "@/types"
 import { BANCO_REFEICOES, MOLDES_PADRAO, CHECKLIST_PADRAO, resolverMoldes } from "@/banco-opcoes"
 import type { Molde } from "@/banco-opcoes"
@@ -23,7 +24,9 @@ export interface EntradaMontagem {
   readonly macros:     Macros
   readonly objetivo:   ObjetivoDePlano
   readonly peso_kg:    number
-  readonly dias_treino?: readonly DiaDaSemana[]
+  readonly dias_treino?: readonly DiaDaSemana[] // filtra as sessões do preset
+  // As sessões da divisão pela rotina (ADR-0030). Ausentes = o preset.
+  readonly sessoes_treino?: readonly SessaoTreino[]
   // Quantas refeições, quando e com que Opções (ADR-0028). Ausente = MOLDES_PADRAO.
   readonly moldes?:      readonly Molde[]
   // O que o cardápio não pode conter (ADR-0029). Ausente = nada a evitar.
@@ -52,6 +55,7 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     objetivo,
     peso_kg,
     dias_treino = DIAS_TREINO_PADRAO,
+    sessoes_treino = montarSessoesTreino(dias_treino),
     moldes      = MOLDES_PADRAO,
     evitar      = [],
     checklist   = CHECKLIST_PADRAO,
@@ -70,7 +74,7 @@ export function montarConteudoDoPlano(entrada: EntradaMontagem): ConteudoDoPlano
     perfis_refeicao:            montarPerfisRefeicao(resolverMoldes(moldes, BANCO_REFEICOES, evitar), {
       kcal_meta: meta_calorica_diaria, macros, objetivo,
     }),
-    sessoes_treino:             montarSessoesTreino(dias_treino),
+    sessoes_treino,
     checklist_template:         checklist,
   }
 }

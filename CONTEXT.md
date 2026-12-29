@@ -83,7 +83,7 @@ Uma combinação específica de alimentos dentro de uma Refeição. Cada Opção
 _Evitar_: alternativa, variação
 
 **SessaoTreino**:
-A representação no Plano da sessão de musculação de um dia específico da semana. Contém SlotDeExercicio em sequência e a flag legada `tem_jj` (ADR-0024): nada a lê, o Motor a grava sempre `false`, e Planos antigos que a têm `true` ficam como estão. SessaoTreino é o dado estruturado — Treino é o ato de realizá-la.
+A representação no Plano da sessão de musculação de um dia específico da semana. Contém SlotDeExercicio em sequência e a flag legada `tem_jj` (ADR-0024): nada a lê, o Motor a grava sempre `false`, e Planos antigos que a têm `true` ficam como estão. Com Rotina informada, as sessões vêm da **divisão de treino**, que depende do número de dias e de haver dias seguidos (ADR-0030); sem ela, são as cinco do preset. SessaoTreino é o dado estruturado — Treino é o ato de realizá-la.
 _Evitar_: treino do dia, plano de treino diário, workout
 
 **SlotDeExercicio**:
