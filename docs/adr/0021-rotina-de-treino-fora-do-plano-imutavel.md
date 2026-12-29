@@ -20,3 +20,12 @@ A Semana mostra o horário e a duração de cada treino, então a parte da Rotin
 - **O Motor de Geração não lê a Rotina.** As questões abertas acima (fator de atividade congelado ou não, Perfis de Dia derivados da Rotina) só existem quando os dias forem editáveis, e continuam em aberto.
 - **Sem valor padrão.** Quem já tem Plano e não tem Rotina vê o treino sem horário e sem duração. Horário e duração são definidos no painel "Horário do treino", aberto ao tocar no treino na Semana, e valem para todas as semanas daquele dia.
 - **Migração.** O campo é opcional no schema: Usuários gravados antes continuam válidos, nada é reescrito.
+
+## Revisão pelo ADR-0032
+
+O trecho "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo" deixa de valer, porque a divisão de treino passou a morar no Plano (ADR-0030). No lugar dele:
+
+> Mudar dias, tempo, experiência ou local oferece um Plano novo, sem forçar. Quem prefere manter fica com o Plano atual como está. Horário e duração de cada treino continuam mudando à vontade, sem Plano novo.
+
+- **A oferta entra no PR B do [ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md).** Até ela existir, o app não tem tela para mudar dias, tempo, experiência ou local, e nada é oferecido.
+- **Horário de treino:** `rotina_treino` continua sendo a única fonte. Quando há Rotina informada, o horário é juntado a ela na hora de gerar, e só assim o Motor o recebe. Sem Rotina informada, o Motor continua sem ler a Rotina de treino.

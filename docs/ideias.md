@@ -118,7 +118,8 @@ carboidrato e pouco proteína para o Bulk.
 Pré-requisitos de fases futuras:
 
 - **Restrições alimentares (RF23)**: o Motor filtra pela Rotina informada
-  (ADR-0029, PR 3b). Falta o onboarding perguntar (fase 5).
+  (ADR-0029, PR 3b), e o app já sabe guardar a rotina (ADR-0032). Falta o onboarding
+  perguntar (fase 5).
 - **Menores de 18 anos**: feito no PR 3c (ADR-0029): Cutting vira Manutenção, com
   aviso, e abaixo de 14 anos o Motor recusa. **Bulk para menores não mudou** e está
   pendente de nutricionista, assim como a regra toda.
@@ -328,14 +329,30 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
 - **4.** Divisão de treino por número de dias (ADR-0030), em cinco PRs: 4a (ADR,
   referência congelada e classificação dos exercícios), 4b (divisão por dias), 4c
   (tempo, experiência, menores e avisos), sincronização do Banco de exercícios
-  (ADR-0031) e 4d (curadoria e casa com halteres). Depois, em PR próprio com ADR,
-  guardar rotina, restrições e suplementos e oferecer Plano novo quando a rotina
-  muda, antes da 5.
+  (ADR-0031) e 4d (curadoria e casa com halteres). Depois, antes da 5, o ADR-0032 em
+  dois PRs: A (guardar rotina, restrições e suplementos, sem interface) e B
+  (oferecer Plano novo quando a rotina muda).
 - **5.** Onboarding novo: perguntas, consentimento e campos opcionais. Depende
-  de 3 e 4.
+  de 3 e 4. **Precisa de um ponto de entrada para quem já usa o app**, que até lá não
+  tem como informar a rotina (ADR-0032).
 - **6.** Revisão de nutricionista e de profissional de educação física. As duas
   bloqueiam o uso por terceiros.
 - **7.** Login e nuvem (ADR-0017). Depende de 5 e 6.
+
+---
+
+## Rotina informada: o que falta no PR B (ADR-0032)
+
+O PR A guarda a rotina desejada no Usuário e o instantâneo no Plano, mas nenhuma tela
+os usa ainda. Falta:
+
+- comparar as duas rotinas, perguntar ao salvar uma mudança e mostrar o convite no
+  Perfil para quem mantém o Plano;
+- o editor da rotina no Perfil, só para quem já tem uma;
+- enviar a rotina ao gerar pelo formulário, que hoje usa o cronograma padrão;
+- conferir se o treino cai no período acordado antes de gerar, e dizer qual horário
+  ajustar: a Semana aceita qualquer um, e o Motor recusa;
+- citar as restrições alimentares no aviso do backup.
 
 ---
 
@@ -609,6 +626,15 @@ Em 29/12/2026, numa rodada completa do `test:visual`, o caso escuro no PC falhou
 `esperarEstavel`: a rolagem estava em y=3321, e o teste esperava y=3143. Passou em
 5 repetições do arquivo e na rodada completa seguinte. Hipótese, não confirmada: a
 altura da página muda entre medir a posição e rolar. A investigar.
+
+---
+
+## Oscilação das capturas "dia-sem-plano" no desktop
+
+As capturas `semana/dia-sem-plano-light-desktop` e `dia-sem-plano-dark-desktop`
+oscilam alguns pixels entre rodadas, sem mudança de código: ruído conhecido. Em
+29/12/2026 foram 3 pixels, com 1 nível de cor de diferença, e o mesmo código também
+deu capturas idênticas.
 
 ---
 
