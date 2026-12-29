@@ -37,7 +37,9 @@ describe("treino sem rotina — referência congelada", () => {
     }
   })
 
-  it("os exercícios têm os mesmos nomes, grupos, séries e repetições", () => {
-    expect(JSON.stringify(BANCO_EXERCICIOS)).toBe(JSON.stringify(referencia.exercicios))
+  // Exercício novo entra no fim do Banco e não aparece aqui (ADR-0030, PR 4d).
+  it("os 43 exercícios da referência têm os mesmos nomes, grupos, séries e repetições", () => {
+    expect(referencia.exercicios).toHaveLength(43)
+    expect(JSON.stringify(BANCO_EXERCICIOS.slice(0, 43))).toBe(JSON.stringify(referencia.exercicios))
   })
 })

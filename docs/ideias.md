@@ -358,9 +358,30 @@ para menores e iniciantes e a própria divisão por número de dias são escolha
 produto, sem revisão profissional.
 
 **Prioridade, a resolver antes do onboarding (fase 5):** "Panturrilha em pé (carga
-máxima)" é o único exercício de panturrilha do Banco e chega também a menores de 18
-anos. O nome prescreve carga. A curadoria do PR 4d decide entre trocar o nome,
-incluir outro exercício ou tirá-lo dos menores, com a opinião do profissional.
+máxima)" prescreve carga no nome. Com rotina informada, desde o PR 4d só o adulto do
+nível avançado a recebe. O treino sem rotina, o do app hoje, ainda a usa para todos,
+inclusive menores de 18 anos: trocar muda a referência congelada do treino padrão.
+
+**Os 20 exercícios do PR 4d são provisórios** (nome, séries, repetições, nível e
+local). Seis vêm primeiro: `stiff-uma-perna`, `agachamento-bulgaro`,
+`subida-no-banco`, `pullover-chao`, `triceps-frances` e `cadeira-na-parede`. Os
+motivos estão no ADR-0030.
+
+**Prioridade dos grupos pequenos em 30 e 45 min.** Os exercícios do PR 4d puseram
+pernas em casa com halteres, e bíceps, tríceps e abdômen, no fim da lista de cada
+sessão, passaram a ficar de fora mais vezes. O efeito foi aceito; a ordem é para o
+profissional rever. Semanas sem cada grupo, das 127, antes → depois:
+
+| Local e tempo | Bíceps | Tríceps | Abdômen |
+|---|---|---|---|
+| Casa com halteres, 30 min | 63 a 70 → 70 | 70 a 91 → 91 | 7 a 28 → 126 |
+| Casa com halteres, 45 min | 7 a 63 → 70 | 28 a 70 → 70 | 0 → 126 |
+| Casa com halteres, 60 min | 0 → 28 | 0 → 28 | 0 → 0 |
+| Academia, iniciante, 30 e 45 min | não mudou | não mudou | 63 → 126 |
+
+**Nomes a rever.** Sugerem resultado ou ênfase, e ficaram como estão: "Remada curvada
+(cotovelo para fora — foco V-taper)", "Crucifixo inverso (posterior 3D)", "Puxada
+frontal pegada larga (foco dorsais)" e "Pull-over com haltere (alongamento dorsal)".
 
 Os limites para menores de hoje são só dois, provisórios: sem nível avançado e sem
 exercício "até a falha". Dias, tempo, séries e carga não são limitados. A lista completa está no ADR-0030 ("Depende de
@@ -368,27 +389,29 @@ profissional de educação física"), e a revisão faz parte da fase 6.
 
 ---
 
-## Divisão de treino: o que ficou em aberto nos PRs 4b e 4c (ADR-0030)
+## Divisão de treino: o que ficou em aberto nos PRs 4b a 4d (ADR-0030)
 
-- **Bíceps, tríceps e panturrilha sem exercício próprio (PR 4d).** Com 6
+- **Bíceps, tríceps e panturrilha sem exercício próprio em 60 min.** Com 6
   exercícios por sessão, 28 das 127 combinações de dias ficam assim, todas de
   corpo inteiro: 1 dia (7) e 2 dias separados (14) sem os três; 3 dias separados
   (7) sem bíceps e tríceps. As vagas existem, mas são as últimas da lista e ficam
-  de fora em 60 min. Com 75 min, bíceps e tríceps entram; quem treina 1 dia ou 2
-  dias separados segue sem panturrilha. Rever no 4d, com a curadoria.
-- **Pernas do iniciante em 75 min (PR 4d).** A sessão tem 6 exercícios, e não 8:
-  faltam exercícios de quadríceps e de posterior de coxa para esse nível.
-- **Sessão vazia no Hoje e na Semana (PR 4d).** Em casa sem equipamento um dia pode
+  de fora em 60 min. Exercício novo não resolve; trocar a ordem tiraria o abdômen.
+  É escolha para o profissional. Com 75 min, desde o PR 4d só a panturrilha de quem
+  treina 1 dia fica de fora.
+- **Treino de puxar em casa com halteres, 75 min.** Fica com 6 ou 7 exercícios, e não
+  8, em 57 combinações: falta puxada vertical, que pede barra ou polia. Há aviso.
+- **Sessão vazia no Hoje e na Semana (PR 4d, telas).** Em casa sem equipamento um dia pode
   ficar sem exercício. O Hoje mostraria "Dia de treino" com "Treino do dia",
   "0 séries · 0 exercícios" e o subtítulo "Sem treino". As duas telas precisam de um
   texto próprio, a decidir. É pré-requisito para o onboarding oferecer "casa".
-- **Exercício que o app não conhece (PR 4d).** Quando o id do Plano não está na
+- **Exercício que o app não conhece (PR 4d, telas).** Quando o id do Plano não está na
   store de exercícios, ele some da tela sem aviso (`painel-core.ts:258-259`). Pode
   ocorrer com um backup de um app mais novo, até este app ser atualizado
   (ADR-0031). O texto próprio entra no 4d, junto com o da sessão vazia.
-- **Exercícios de perna repetidos (PR 4d).** Com 4 dias ou mais, stiff romeno,
-  cadeira extensora, mesa flexora e panturrilha em pé aparecem duas vezes na
-  semana: a academia tem poucos exercícios de perna para o nível intermediário.
+- **Exercícios de perna repetidos.** Com 4 dias ou mais, o stiff com halteres do
+  iniciante aparece duas vezes na semana, na academia e em casa. Em casa com
+  halteres, a cadeirinha na parede e a flexão de pernas com toalha também se
+  repetem, em qualquer nível, e em 75 min o agachamento com haltere do iniciante.
 - **"Definir horário" na Semana do celular.** Em "Próximos dias", o nome do treino
   divide a linha com "definir horário" e quebra: um dia de pernas (4 grupos)
   ocupa 5 linhas. Ideia: passar "definir horário" para baixo do nome. É mudança
@@ -403,9 +426,10 @@ profissional de educação física"), e a revisão faz parte da fase 6.
 
 ## Treino em casa sem equipamento
 
-O Banco só tem flexão e abdômen para quem treina sem equipamento: faltam cerca de
-14 exercícios, e costas é o ponto mais difícil. Fica fora da fase 4, que abre só
-academia e, no PR 4d, casa com halteres e banco (ADR-0030).
+Para quem treina sem equipamento, o Banco só tem flexão, abdômen e, desde o PR 4d, um
+exercício para cada grupo da perna: faltam cerca de 14, e costas é o ponto mais
+difícil. Fica fora da fase 4, que abre só academia e casa com halteres e banco
+(ADR-0030). O onboarding não oferece este local.
 
 ---
 
@@ -581,6 +605,15 @@ Investigar a intermitência de montagem do harness no test:visual (timeout,
 GPU do Chrome, carga da máquina). Quatro ocorrências na semana de 22/12/2026:
 a página não chega a `data-harness-pronto` em 30 s e o mesmo spec passa
 isolado.
+
+---
+
+## Oscilação do teste visual "diário na troca de era"
+
+Em 29/12/2026, numa rodada completa do `test:visual`, o caso escuro no PC falhou em
+`esperarEstavel`: a rolagem estava em y=3321, e o teste esperava y=3143. Passou em
+5 repetições do arquivo e na rodada completa seguinte. Hipótese, não confirmada: a
+altura da página muda entre medir a posição e rolar. A investigar.
 
 ---
 

@@ -15,7 +15,7 @@ As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor
 | 5 | Sete dias são aceitos, com uma sessão mais curta só de abdômen e um aviso, sem alegação de saúde. | 4b |
 | 6 | **O tempo por treino limita só o número de exercícios**, cortando do fim de uma lista em ordem de prioridade. As séries não mudam: são fixas no Banco, e variá-las exigiria mudar o schema. | 4c |
 | 7 | A experiência e o local filtram os exercícios e **nunca são relaxados**: valem os do nível pedido e os abaixo, nunca acima. | 4c |
-| 8 | Só o local academia tem cobertura até o PR 4d, que abre casa com halteres. Até lá, **local = casa não relaxa o filtro**: o Motor devolve o treino incompleto, com o aviso de cobertura insuficiente. O onboarding da fase 5 só oferece "casa" depois do 4d. | 4c, 4d |
+| 8 | Academia e, desde o PR 4d, casa com halteres têm cobertura. **O local não relaxa o filtro**: onde falta exercício, o Motor devolve o treino incompleto, com o aviso de cobertura insuficiente. Casa sem equipamento fica fora da fase 4, e o onboarding da fase 5 não a oferece. | 4c, 4d |
 | 9 | Menores de 18 anos não recebem exercício de nível avançado nem até a falha. | 4c |
 | 10 | Os avisos são calculados na geração e **nunca gravados no Plano**, no contrato do ADR-0029. | 4b (sete dias), 4c (os outros) |
 | 11 | A divisão mora no Plano, em `sessoes_treino`, no formato atual. O schema não muda. | — |
@@ -43,7 +43,7 @@ Com sete dias, a sessão de abdômen é a do segundo dia de treino da semana (te
 
 - no Corpo inteiro B, os ombros são a terceira vaga: com 30 ou 45 min, só quem treina 1 dia por semana fica sem eles;
 - quando a sessão sairia igual a outra da semana, a próxima vaga da lista entra no lugar do último exercício;
-- quando não há composto para o nível e o local, a vaga aceita o isolado do mesmo grupo. É o caso de ombros e posterior de coxa do iniciante.
+- quando não há composto para o nível e o local, a vaga aceita o isolado do mesmo grupo. É o caso da puxada vertical em casa com halteres.
 
 **Avisos do 4c.** Um para o grupo grande que não coube no tempo, um para o Banco que não tem exercício que baste e um para o menor de 18 anos que pede o nível avançado. O segundo só sai quando uma sessão fica menor do que o tempo permite ou quando falta exercício para um grupo grande; usar um nível abaixo do pedido, sozinho, não gera aviso. Em casa sem equipamento, um dia pode ficar com a sessão vazia: ela continua no Plano, com o aviso.
 
@@ -55,21 +55,52 @@ Os ombros ficam todos em Empurrar, inclusive o posterior: em Puxar, o mesmo grup
 
 **Tempo por treino.** 30 min: 3 exercícios. 45 min: 4. 60 min: 6. 75 min: 8, que é o teto. Vem de uma estimativa de 8,2 min por exercício (3 s por repetição, 90 s de descanso, 1 min de troca) mais 5 min de aquecimento. São suposições do produto.
 
-**Cobertura do Banco.** Exercícios por grupo principal, para iniciante / intermediário / avançado, com a classificação provisória do PR 4a:
+**Cobertura do Banco.** Exercícios por grupo principal, para iniciante / intermediário / avançado, com a classificação provisória dos PRs 4a e 4d:
 
 | Grupo | Academia | Casa com halteres e banco | Casa sem equipamento |
 |---|---|---|---|
-| Peito | 4 / 9 / 9 | 2 / 4 / 4 | 0 / 1 / 1 |
-| Costas | 5 / 7 / 7 | 1 / 2 / 2 | 0 |
-| Ombros | 5 / 6 / 7 | 3 / 4 / 5 | 0 |
-| Bíceps | 4 / 6 / 6 | 2 / 3 / 3 | 0 |
-| Tríceps | 2 / 2 / 2 | 1 / 1 / 1 | 0 |
-| Quadríceps | 2 / 4 / 4 | 0 | 0 |
-| Isquiotibiais | 1 / 2 / 2 | 0 | 0 |
-| Panturrilha | 1 / 1 / 1 | 0 | 0 |
+| Peito | 5 / 10 / 10 | 3 / 5 / 5 | 0 / 1 / 1 |
+| Costas | 8 / 10 / 10 | 4 / 5 / 5 | 0 |
+| Ombros | 6 / 7 / 8 | 4 / 5 / 6 | 0 |
+| Bíceps | 5 / 7 / 7 | 3 / 4 / 4 | 0 |
+| Tríceps | 4 / 4 / 4 | 3 / 3 / 3 | 0 |
+| Quadríceps | 6 / 9 / 9 | 4 / 5 / 5 | 1 / 1 / 1 |
+| Isquiotibiais | 4 / 6 / 6 | 2 / 3 / 3 | 1 / 1 / 1 |
+| Panturrilha | 3 / 3 / 4 | 2 / 2 / 2 | 1 / 1 / 1 |
 | Abdômen | 4 / 5 / 5 | 3 / 4 / 4 | 3 / 4 / 4 |
 
-Glúteo só aparece como grupo secundário, em três exercícios. Na academia, com 60 ou 75 min, peito, costas, ombros, quadríceps e isquiotibiais aparecem nas 127 combinações, em qualquer nível. Em casa não há nenhum exercício de perna.
+Glúteo só aparece como grupo secundário. Na academia e em casa com halteres, com 60 ou 75 min, peito, costas, ombros, quadríceps e isquiotibiais aparecem nas 127 combinações, em qualquer nível.
+
+**Curadoria do PR 4d.** Entraram 20 exercícios novos, nenhum "até a falha". Os 43 originais não mudaram de prescrição ([ADR-0031](0031-sincronizacao-do-banco-de-exercicios.md)), e o treino sem rotina não usa os novos. Em número de combinações de dias, das 127:
+
+| Lacuna | Antes | Depois |
+|---|---|---|
+| Iniciante na academia, 75 min: dia de pernas com 6 exercícios, e não 8 | 99 | 0 |
+| Academia, 4 dias ou mais: exercício de perna repetido, intermediário e avançado | 64 | 0 |
+| O mesmo, iniciante | 64 (até 4 exercícios) | 64 (só o stiff) |
+| Casa com halteres, 60 ou 75 min: grupo grande sem exercício | 127 | 0 |
+| Casa com halteres, até 60 min: treino menor do que o tempo permite | 99 a 120 | 1 do iniciante (45 e 60 min), 0 dos outros |
+| Casa com halteres, 75 min: o mesmo | 127 | 57 (treino de puxar com 6 ou 7 exercícios) |
+| 75 min: semana sem panturrilha | 21 | 7 (quem treina 1 dia) |
+| 60 min: semana sem bíceps, tríceps ou panturrilha | 28 | 28 |
+
+- **Panturrilha:** no Corpo inteiro B, a 8ª vaga passou de tríceps para panturrilha. Na academia e em casa com halteres, só muda o treino de 75 min, e essa troca não fez nenhum grupo faltar em mais semanas. O tríceps segue no Corpo inteiro A.
+- **As 28 combinações de 60 min** vêm da ordem das vagas, não da falta de exercício: bíceps e tríceps são as últimas. Trocar isso tiraria o abdômen dessas semanas, e fica para o profissional.
+- **"Panturrilha em pé (carga máxima)"** passou para o nível avançado: só a classificação mudou. Menores, iniciantes e intermediários recebem "Panturrilha em pé na máquina". O treino sem rotina continua com o exercício antigo.
+- **Casa sem equipamento** pediria mais uns 14 exercícios, e bíceps continuaria sem nenhum. Fica fora da fase 4.
+
+**O que piorou com os exercícios novos (aceito pelo dono do projeto).** Antes, a vaga de perna sem exercício era pulada, e entravam bíceps, tríceps ou abdômen, que estão no fim da lista. Com a perna no lugar, eles saem das sessões curtas. Semanas sem cada grupo, das 127, antes → depois:
+
+| Local e tempo | Bíceps | Tríceps | Abdômen |
+|---|---|---|---|
+| Casa com halteres, 30 min | 63 a 70 → 70 | 70 a 91 → 91 | 7 a 28 → 126 |
+| Casa com halteres, 45 min | 7 a 63 → 70 | 28 a 70 → 70 | 0 → 126 |
+| Casa com halteres, 60 min | 0 → 28 | 0 → 28 | 0 → 0 |
+| Academia, iniciante, 30 e 45 min | não mudou | não mudou | 63 → 126 |
+
+O resultado é igual ao do intermediário na academia, que não mudou. A prioridade dos grupos pequenos em 30 e 45 min fica para o profissional de educação física.
+
+**Pendência de teste, sem relação com a divisão:** o teste visual "diário na troca de era" oscilou uma vez nas verificações do PR 4d (posição da rolagem). A investigar: `docs/ideias.md`.
 
 **PRs:**
 
@@ -77,7 +108,7 @@ Glúteo só aparece como grupo secundário, em três exercícios. Na academia, c
 - **4b:** a divisão por número de dias, só com Rotina informada, e o aviso de sete dias. Nada muda no app até o onboarding da fase 5 enviar a rotina.
 - **4c:** tempo, experiência, local, regra de menores e os outros avisos. Só o Motor.
 - **Sincronização do Banco de exercícios**, em PR próprio antes do 4d. O aparelho só recebe a lista de exercícios na primeira abertura do app: um exercício novo não chegaria a quem já usa e sumiria da sessão sem aviso. A sincronização só adiciona ou atualiza por id, nunca apaga nem altera dados do usuário. Se precisar subir `DB_VERSION`, para e volta para decisão.
-- **4d:** curadoria, casa com halteres e o tratamento da sessão vazia no Hoje e na Semana: um texto próprio, em vez de "0 séries · 0 exercícios". Esse tratamento é **pré-requisito para o onboarding oferecer "casa"**.
+- **4d:** em dois PRs. O primeiro é a curadoria, com casa com halteres. O segundo trata nas telas o dia sem exercícios (um texto próprio, em vez de "0 séries · 0 exercícios") e o exercício que o app não conhece (ADR-0031). O dia sem exercícios **não conta como treino planejado**. O segundo é **pré-requisito para o onboarding oferecer "casa"**.
 - **Oferecer Plano novo quando a rotina muda** (abaixo), em PR próprio, com ADR e aprovação separados: depois do 4d, junto da persistência de rotina, restrições e suplementos, e antes do onboarding da fase 5.
 
 **Mudar a rotina oferece um Plano novo (alternativa B escolhida, não implementada).** O ADR-0021 diz que "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo". Com a divisão gravada no Plano, mudar dias, tempo, experiência ou local não muda o treino. Esse trecho será revisado: a mudança **oferece** um Plano novo, reaproveitando a sugestão do [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (a que hoje aparece quando o peso diverge), **sem forçar**. Quem recusa fica com o Plano como está. Horário e duração de cada dia continuam mudando à vontade, como hoje. Entra no PR próprio citado acima, com capturas para validação visual do dono do projeto. Até lá, o ADR-0021 vale como está.
@@ -97,19 +128,29 @@ Glúteo só aparece como grupo secundário, em três exercícios. Na academia, c
 - **Custo comum:** o app precisa guardar a rotina desejada e a que gerou o Plano, para comparar. São campos opcionais novos no Usuário: é mudança de schema, e por isso tem ADR e PR próprios. Sem a segunda, só a mudança de dias seria percebida.
 - **Mais Eras:** cada aceite cria uma, o efeito que o ADR-0021 queria evitar. Por isso o app oferece e não força.
 
-**Pendência prioritária para o profissional de educação física, a resolver antes do onboarding:** "Panturrilha em pé (carga máxima)" é o único exercício de panturrilha do Banco, e por isso chega também a menores de 18 anos. O nome prescreve carga. Fica para a curadoria do 4d: trocar o nome, incluir outro exercício ou tirá-lo dos menores.
+**Pendência para o profissional de educação física, a resolver antes do onboarding:** "Panturrilha em pé (carga máxima)" prescreve carga no nome. Com rotina informada, desde o PR 4d só o adulto do nível avançado a recebe. O treino sem rotina, que é o do app hoje, ainda a usa para todos, inclusive menores de 18 anos.
 
-**Depende de profissional de educação física**, antes de o app ser usado por terceiros. A fase 6, que era só do nutricionista, passa a incluir essa revisão:
+**Depende de profissional de educação física**, antes de o app ser usado por terceiros. A fase 6, que era só do nutricionista, passa a incluir essa revisão.
 
+Primeiro, seis dos exercícios novos do PR 4d:
+
+- `stiff-uma-perna` e `agachamento-bulgaro`: equilíbrio e técnica, no nível intermediário;
+- `subida-no-banco`: altura e firmeza do banco, no nível iniciante;
+- `pullover-chao` e `triceps-frances`: haltere acima da cabeça, no nível iniciante;
+- `cadeira-na-parede`: ocupa a vaga de isolado de quadríceps em casa, mas não é um isolado.
+
+Depois:
+
+- os nomes, séries, repetições, níveis e locais dos 20 exercícios novos, que são **provisórios**;
 - o nível, o local e o padrão de movimento de cada exercício;
 - os tempos: descanso, aquecimento, troca, minutos por exercício e o teto de 8;
 - os limites para menores de 18 anos: nível, falha, carga e número de dias;
 - os limites para iniciantes;
 - a divisão por número de dias e a regra dos dias seguidos;
 - sete dias sem descanso, e a soma com lutas e corridas;
-- a ordem de prioridade dos exercícios em cada sessão;
+- a ordem de prioridade dos exercícios em cada sessão, sobretudo a dos grupos pequenos (bíceps, tríceps, panturrilha e abdômen) em 30 e 45 min;
 - séries e repetições iguais para todos os níveis e objetivos;
-- os nomes que prescrevem ou alegam ("carga máxima", "drop set", "superset", "saúde do manguito");
-- os exercícios novos do PR 4d.
+- os nomes que prescrevem ("carga máxima", "drop set", "superset"). "Face pull (saúde do manguito)" virou "Face pull" no PR 4d;
+- quatro nomes que sugerem resultado ou ênfase, mantidos por ora: "Remada curvada (cotovelo para fora — foco V-taper)", "Crucifixo inverso (posterior 3D)", "Puxada frontal pegada larga (foco dorsais)" e "Pull-over com haltere (alongamento dorsal)".
 
 **Rejeitamos** o ABC para qualquer número de dias (sobra grupo com 1 ou 2 dias), estender a divisão atual (pernas só no quinto dia), calcular a divisão na leitura a partir da Rotina de treino (ela não guarda histórico, então mudar um dia mudaria o treino e a aderência de dias passados) e tirar um dia pedido sem avisar.

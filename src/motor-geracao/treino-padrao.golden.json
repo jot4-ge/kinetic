@@ -203,7 +203,7 @@
     {"id":"elevacao-lateral-cabo","nome":"Elevação lateral na polia (cabo)","grupos_musculares":["Ombros"],"series":3,"repeticao":{"tipo":"Faixa","min":15,"max":20}},
     {"id":"elevacao-frontal-alt","nome":"Elevação frontal alternada com halteres","grupos_musculares":["Ombros"],"series":3,"repeticao":{"tipo":"Fixo","valor":12}},
     {"id":"crucifixo-inverso","nome":"Crucifixo inverso (posterior 3D)","grupos_musculares":["Ombros"],"series":4,"repeticao":{"tipo":"Faixa","min":15,"max":20}},
-    {"id":"face-pull","nome":"Face pull (saúde do manguito)","grupos_musculares":["Ombros"],"series":3,"repeticao":{"tipo":"Faixa","min":15,"max":20}},
+    {"id":"face-pull","nome":"Face pull","grupos_musculares":["Ombros"],"series":3,"repeticao":{"tipo":"Faixa","min":15,"max":20}},
     {"id":"encolhimento-ombros","nome":"Encolhimento de ombros com halteres","grupos_musculares":["Ombros"],"series":3,"repeticao":{"tipo":"Fixo","valor":15}},
     {"id":"agachamento-livre","nome":"Agachamento livre com barra (deep)","grupos_musculares":["Quadriceps","Gluteo"],"series":4,"repeticao":{"tipo":"Faixa","min":6,"max":8}},
     {"id":"leg-press-45","nome":"Leg press 45° (pisada alta + larga)","grupos_musculares":["Quadriceps","Gluteo"],"series":4,"repeticao":{"tipo":"Faixa","min":10,"max":12}},

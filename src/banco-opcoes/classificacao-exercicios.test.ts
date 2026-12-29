@@ -36,13 +36,16 @@ describe("classificação dos exercícios (ADR-0030)", () => {
   // avançado. Mudou aqui, muda lá.
   it.each<[LocalDeTreino, Partial<Record<GrupoMuscular, string>>]>([
     ["academia", {
-      Peito: "4/9/9", Costas: "5/7/7", Ombros: "5/6/7", Biceps: "4/6/6", Triceps: "2/2/2",
-      Quadriceps: "2/4/4", Isquiotibiais: "1/2/2", Panturrilha: "1/1/1", Abdomen: "4/5/5",
+      Peito: "5/10/10", Costas: "8/10/10", Ombros: "6/7/8", Biceps: "5/7/7", Triceps: "4/4/4",
+      Quadriceps: "6/9/9", Isquiotibiais: "4/6/6", Panturrilha: "3/3/4", Abdomen: "4/5/5",
     }],
     ["casa-halteres", {
-      Peito: "2/4/4", Costas: "1/2/2", Ombros: "3/4/5", Biceps: "2/3/3", Triceps: "1/1/1", Abdomen: "3/4/4",
+      Peito: "3/5/5", Costas: "4/5/5", Ombros: "4/5/6", Biceps: "3/4/4", Triceps: "3/3/3",
+      Quadriceps: "4/5/5", Isquiotibiais: "2/3/3", Panturrilha: "2/2/2", Abdomen: "3/4/4",
     }],
-    ["casa-sem-equipamento", { Peito: "0/1/1", Abdomen: "3/4/4" }],
+    ["casa-sem-equipamento", {
+      Peito: "0/1/1", Quadriceps: "1/1/1", Isquiotibiais: "1/1/1", Panturrilha: "1/1/1", Abdomen: "3/4/4",
+    }],
   ])("cobertura: %s", (local, esperada) => {
     const cabe = BANCO_EXERCICIOS.filter(e =>
       LOCAIS.indexOf(CLASSIFICACAO_EXERCICIOS[e.id].local) <= LOCAIS.indexOf(local))

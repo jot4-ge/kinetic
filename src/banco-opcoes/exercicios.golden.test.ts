@@ -1,4 +1,5 @@
-// Os 43 exercícios que já foram para o aparelho das pessoas (ADR-0031). Planos
+// Os exercícios que já foram para o aparelho das pessoas (ADR-0031): os 43 originais
+// e, no fim da referência, os 20 do PR 4d (ADR-0030). Exercício novo entra nela. Planos
 // gravados guardam só o id e leem a prescrição na hora: um id não pode sair do
 // Banco nem mudar de séries, repetições ou grupos. Prescrição nova pede id novo.
 // O nome fica de fora, porque pode ser corrigido. Exercício novo é aceito.
@@ -22,13 +23,17 @@ const comPrimeiro = (mudanca: Partial<Exercicio>) => [{ ...BANCO_EXERCICIOS[0], 
 const primeiro = BANCO_EXERCICIOS[0].id
 
 describe("ids e prescrição congelados", () => {
-  it("os 43 continuam no Banco, com as mesmas séries, repetições e grupos", () => {
-    expect(Object.keys(congelados)).toHaveLength(43)
+  it("os 63 continuam no Banco, com as mesmas séries, repetições e grupos", () => {
+    expect(Object.keys(congelados)).toHaveLength(63)
     expect(problemas(BANCO_EXERCICIOS)).toEqual([])
   })
 
   it("nenhum id se repete no Banco", () => {
     expect(new Set(BANCO_EXERCICIOS.map(e => e.id)).size).toBe(BANCO_EXERCICIOS.length)
+  })
+
+  it("nenhum nome alega saúde", () => {
+    expect(BANCO_EXERCICIOS.map(e => e.nome).filter(n => /sa[uú]de|manguito|les[aã]o|preven|postura/i.test(n))).toEqual([])
   })
 
   it("aceita exercício novo e nome corrigido", () => {
