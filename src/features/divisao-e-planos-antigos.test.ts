@@ -82,6 +82,28 @@ describe("Plano com a divisão, junto dos antigos", () => {
     expect(ler(serializarArquivo(arquivo)).planos).toEqual(planos)
   })
 
+  it("o Plano sem rotina, o do app hoje, não tem sessão vazia: a contagem segue em 5", () => {
+    const { sessoes_treino } = gerarPlano({
+      peso_kg: 76, altura_cm: 178, idade: 28, sexo: "M", fator_atividade: "ModeramenteAtivo", objetivo: "Manutencao",
+    })
+    expect(sessoes_treino.every((s) => s.slots.length > 0)).toBe(true)
+    const planos = [...arquivado, { ...ativo, sessoes_treino }]
+    expect(resumirTreinos(SETE_DIAS, { hoje: HOJE, planos, registros: [] }).planejados).toBe(5)
+  })
+
+  it("casa sem equipamento, quarta e quinta: a quarta vazia aparece na Semana e não conta", () => {
+    const { sessoes_treino } = gerarPlano({
+      peso_kg: 76, altura_cm: 178, idade: 28, sexo: "M", fator_atividade: "ModeramenteAtivo", objetivo: "Manutencao",
+      rotina: {
+        dias_treino: ["Quarta", "Quinta"], refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00",
+        treino: { tempo_min: 60, experiencia: "iniciante", local: "casa-sem-equipamento" },
+      },
+    })
+    const planos = [...arquivado, { ...ativo, sessoes_treino }]
+    expect(naSemana(planos, []).filter((nome) => nome !== null)).toHaveLength(2)
+    expect(resumirTreinos(SETE_DIAS, { hoje: HOJE, planos, registros: [] })).toEqual({ planejados: 1, feitos: 0 })
+  })
+
   it("todo dia pedido aparece em Hoje e na Semana, e o Progresso conta os sete", () => {
     const planos = [...arquivado, comDivisao(SEMANA)]
     expect(emHoje(planos[1])).toHaveLength(7)

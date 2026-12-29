@@ -26,7 +26,7 @@ import type {
 import {
   detalheDoTreino, formatarDiaCurto, formatarDiaLongo, formatarIntervalo, itensDoDia, numeroDaSemana,
   planejarSemana, proximosDias, resumirSemanaPlanejada, semanaCumprida, tituloDoTreino, type ContextoSemana,
-  type DiaPlanejado, type ItemDoDia, type ProximoDia,
+  temTreinoNoDia, TEXTO_DA_FALTA, type DiaPlanejado, type ItemDoDia, type ProximoDia,
 } from "./semana-core"
 import { rotuloDaAtividade } from "./atividade-livre-core"
 import { PainelAtividade, type AlvoPainelAtividade } from "./PainelAtividade"
@@ -58,7 +58,8 @@ function marcaDoDesvio(dia: DiaPlanejado) {
 function descreverDia(dia: DiaPlanejado): string {
   const partes: string[] = [formatarDiaLongo(dia.data)]
   if (dia.momento === "hoje") partes.push("hoje")
-  if (dia.treino) partes.push(dia.treinoFeito ? "treino feito" : "treino")
+  if (dia.treino && !temTreinoNoDia(dia)) partes.push("treino sem exercícios")
+  else if (dia.treino) partes.push(dia.treinoFeito ? "treino feito" : "treino")
   else if (dia.plano) partes.push("descanso")
   if (dia.atividades.length > 0) {
     partes.push(`${dia.atividades.length} ${plural(dia.atividades.length, "atividade livre", "atividades livres")}`)
@@ -72,7 +73,7 @@ function descreverDia(dia: DiaPlanejado): string {
 function MarcaDoDia({ dia }: { dia: DiaPlanejado }) {
   return (
     <span className="semana-tela__marca" aria-hidden="true">
-      {dia.treino ? (
+      {temTreinoNoDia(dia) ? (
         <span className="semana-tela__marca-treino">
           <Icone nome="halter" tamanho={16} />
         </span>
@@ -190,10 +191,13 @@ function CartaoDia({
           <span className="semana-tela__cartao-dia-numero">{Number(dia.data.slice(8))}</span>
         </span>
         {dia.treino ? (
-          <span className="semana-tela__bloco semana-tela__bloco--treino" aria-hidden="true">
+          <span
+            className={`semana-tela__bloco semana-tela__bloco--${temTreinoNoDia(dia) ? "treino" : "descanso"}`}
+            aria-hidden="true"
+          >
             <span className="semana-tela__bloco-titulo">Treino</span>
             <span className="ui-dado semana-tela__suave">
-              {[dia.treino.nome, dia.treino.horario].filter(Boolean).join(" · ")}
+              {[dia.treino.falta ? TEXTO_DA_FALTA[dia.treino.falta] : dia.treino.nome, dia.treino.horario].filter(Boolean).join(" · ")}
             </span>
           </span>
         ) : dia.plano ? (
@@ -273,7 +277,21 @@ function ProximosDias({
                 </li>
               )
             }
+            // Sessão vazia: nada a fazer, então sem horário a definir.
+            if (item.tipo === "treino" && item.treino.falta === "sem-exercicios") {
+              return (
+                <li key={chave} className="semana-tela__proximo">
+                  <DataItem data={dia.data} />
+                  <IconeItem tipo="descanso" />
+                  <span className="semana-tela__proximo-texto">
+                    <span className="visualmente-oculto">{leitor}: </span>
+                    <span className="semana-tela__proximo-titulo">{tituloDoTreino(item.treino)}</span>
+                  </span>
+                </li>
+              )
+            }
             if (item.tipo === "treino") {
+              const detalhe = detalheDoTreino(item.treino)
               return (
                 <li key={chave}>
                   <button type="button" className="semana-tela__proximo" onClick={() => onTreino(dia.data)}>
@@ -282,7 +300,7 @@ function ProximosDias({
                     <span className="semana-tela__proximo-texto">
                       <span className="visualmente-oculto">{leitor}: </span>
                       <span className="semana-tela__proximo-titulo">{tituloDoTreino(item.treino)}</span>
-                      <span className="ui-dado semana-tela__suave">{detalheDoTreino(item.treino)}</span>
+                      {detalhe ? <span className="ui-dado semana-tela__suave">{detalhe}</span> : null}
                     </span>
                     <span className="ui-dado semana-tela__hora">{item.treino.horario ?? "definir horário"}</span>
                   </button>
@@ -377,7 +395,19 @@ function ListaDoDia({
                 </li>
               )
             }
+            if (item.tipo === "treino" && item.treino.falta === "sem-exercicios") {
+              return (
+                <li key="treino" className="semana-tela__item">
+                  <span className="ui-dado semana-tela__item-hora">—</span>
+                  <span aria-hidden="true" />
+                  <span className="semana-tela__item-texto">
+                    <span className="semana-tela__item-nome semana-tela__suave">{tituloDoTreino(item.treino)}</span>
+                  </span>
+                </li>
+              )
+            }
             if (item.tipo === "treino") {
+              const detalhe = [detalheDoTreino(item.treino), item.horario ? "" : "definir horário"].filter(Boolean).join(" · ")
               return (
                 <li key="treino">
                   <button type="button" className="semana-tela__item semana-tela__item--treino" onClick={onTreino}>
@@ -390,9 +420,7 @@ function ListaDoDia({
                         {tituloDoTreino(item.treino)}
                         {item.feito ? <span className="visualmente-oculto"> — feito</span> : null}
                       </span>
-                      <span className="ui-dado semana-tela__suave">
-                        {item.horario ? detalheDoTreino(item.treino) : `${detalheDoTreino(item.treino)} · definir horário`}
-                      </span>
+                      {detalhe ? <span className="ui-dado semana-tela__suave">{detalhe}</span> : null}
                     </span>
                   </button>
                 </li>

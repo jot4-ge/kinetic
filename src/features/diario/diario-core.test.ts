@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   AGRUPAR_SEM_REGISTRO, alcanceDoDiario, chaveDoMes, intervaloDoMes, lerChaveMes, mesAnteriorDaChave, montarDiario,
-  descreverDia, lerEstadoDoDiario, descreverSemRegistro, mesAbreviado, mesPorExtenso, nomeDoMes, periodoDaEra, resumirMesDoDiario,
+  descreverDia, descreverMetas, lerEstadoDoDiario, descreverSemRegistro, mesAbreviado, mesPorExtenso, nomeDoMes, periodoDaEra, resumirMesDoDiario,
   textoDaAtividade, textoDoTreino, tituloDoDia, tituloDoIntervalo,
   type DiaDoDiario, type DiasSemRegistro, type FontesDoDiario, type MesDoDiario, type SeparadorDeEra,
 } from "./diario-core"
@@ -317,6 +317,16 @@ describe("textoDoTreino", () => {
     expect(textoDoTreino(d("2026-12-10"), comSessao(["sumiu"]), feito("2026-12-10"), fontes({ exercicios: BANCO }), { completo: true })).toBe(
       "Treino feito",
     )
+  })
+
+  it("sessão vazia: 'Sem exercícios', e o treino não entra nas metas do dia", () => {
+    const vazio = comSessao([])
+    expect(textoDoTreino(d("2026-12-10"), vazio, null, fontes())).toBe("Sem exercícios")
+    expect(textoDoTreino(d("2026-12-10"), vazio, feito("2026-12-10"), fontes())).toBe("Sem exercícios")
+    const [mes] = montarDiario(fontes({ planos: [vazio], registros: [{ ...registro("2026-12-10", 5), plano_id: vazio.id }] }), d("2026-12-10"), d("2026-12-10"))
+    const linha = dia([mes], "2026-12-10")!
+    expect(linha.treino).toBe("Sem exercícios")
+    expect(descreverMetas(linha)).toMatch(/, sem exercícios, água/)
   })
 
   it("a linha do dia leva os dois textos", () => {

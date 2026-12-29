@@ -400,14 +400,9 @@ profissional de educação física"), e a revisão faz parte da fase 6.
   treina 1 dia fica de fora.
 - **Treino de puxar em casa com halteres, 75 min.** Fica com 6 ou 7 exercícios, e não
   8, em 57 combinações: falta puxada vertical, que pede barra ou polia. Há aviso.
-- **Sessão vazia no Hoje e na Semana (PR 4d, telas).** Em casa sem equipamento um dia pode
-  ficar sem exercício. O Hoje mostraria "Dia de treino" com "Treino do dia",
-  "0 séries · 0 exercícios" e o subtítulo "Sem treino". As duas telas precisam de um
-  texto próprio, a decidir. É pré-requisito para o onboarding oferecer "casa".
-- **Exercício que o app não conhece (PR 4d, telas).** Quando o id do Plano não está na
-  store de exercícios, ele some da tela sem aviso (`painel-core.ts:258-259`). Pode
-  ocorrer com um backup de um app mais novo, até este app ser atualizado
-  (ADR-0031). O texto próprio entra no 4d, junto com o da sessão vazia.
+- **Dia sem exercícios no Perfil.** O Perfil ainda trata o dia vazio como dia de treino:
+  ele aparece destacado na Rotina de treino e aceita horário, que a Semana não mostra
+  (ADR-0030). A decidir se ele sai dali ou ganha um texto próprio.
 - **Exercícios de perna repetidos.** Com 4 dias ou mais, o stiff com halteres do
   iniciante aparece duas vezes na semana, na academia e em casa. Em casa com
   halteres, a cadeirinha na parede e a flexão de pernas com toalha também se

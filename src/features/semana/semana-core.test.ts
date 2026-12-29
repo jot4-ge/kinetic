@@ -222,6 +222,45 @@ describe("resumo da semana", () => {
   })
 })
 
+describe("sessão sem exercícios", () => {
+  // Terça (28) com a sessão vazia; segunda e sexta com treino.
+  const base = plano()
+  const vazio = { ...base, sessoes_treino: base.sessoes_treino.map((s) => (s.dia_da_semana === "Terca" ? { ...s, slots: [] } : s)) }
+  const rotina = { treinos: [{ dia_da_semana: "Terca" as const, horario: "18:30", duracao_min: 55 }] }
+  const registros = [registro("2026-07-28", [], { treino_realizado: true })]
+
+  it("aparece com texto próprio, sem horário nem séries", () => {
+    const { treino } = planejarDia(d("2026-07-28"), ctx({ planos: [vazio], rotina }))
+    expect(treino).toMatchObject({ falta: "sem-exercicios", horario: null, duracao_min: null })
+    expect(tituloDoTreino(treino!)).toBe("Treino · sem exercícios")
+  })
+
+  it("não conta como treino planejado nem feito", () => {
+    const resumo = (p: Plano) => resumirSemanaPlanejada(planejarSemana(ctx({ planos: [p], registros })))
+    expect(resumo(base)).toMatchObject({ treinosFeitos: 1, treinosPlanejados: 3, descansos: 4 })
+    expect(resumo(vazio)).toMatchObject({ treinosFeitos: 0, treinosPlanejados: 2, descansos: 5 })
+  })
+})
+
+describe("exercício que o app não conhece", () => {
+  const semana = (exercicios: ReadonlyMap<string, Exercicio>) => planejarDia(d("2026-07-27"), ctx({ exercicios })).treino!
+
+  it("todos: texto próprio, sem '0 séries', e o treino continua contando", () => {
+    const treino = semana(new Map())
+    expect(tituloDoTreino(treino)).toBe("Treino · exercícios indisponíveis")
+    expect(detalheDoTreino(treino)).toBe("")
+    expect(detalheDoTreino({ ...treino, duracao_min: 55 })).toBe("55 min")
+    const registros = [registro("2026-07-27", [], { treino_realizado: true })]
+    expect(resumirSemanaPlanejada(planejarSemana(ctx({ exercicios: new Map(), registros })))).toMatchObject({ treinosFeitos: 1, treinosPlanejados: 3 })
+  })
+
+  it("alguns: a Semana mostra o que conhece", () => {
+    const treino = semana(new Map([...EXERCICIOS].slice(0, 1)))
+    expect(tituloDoTreino(treino)).toBe("Treino · Peito")
+    expect(detalheDoTreino(treino)).toBe("4 séries")
+  })
+})
+
 describe("próximos dias", () => {
   it("os 4 dias seguintes; descanso quando não há nada", () => {
     const proximos = proximosDias(ctx())

@@ -5,7 +5,8 @@
 //
 // As regras de produto foram decididas na auditoria da fase 3:
 //   - estado do dia: cumprido = todas as refeições previstas com Seguiu e, em
-//     dia de sessão, o treino feito; senão treino (há sessão) ou descanso;
+//     dia de sessão, o treino feito; senão treino (há sessão) ou descanso. Sessão
+//     sem exercícios vale como dia sem treino, com título próprio;
 //   - refeição atual: a última sem registro cujo horário já passou; não havendo,
 //     a próxima sem registro; tudo registrado, nenhuma;
 //   - sequência: dias seguidos em que TODAS as refeições previstas tiveram
@@ -18,6 +19,7 @@
 import type {
   Exercicio, GrupoMuscular, ISODate, OpcaoDeRefeicao, Plano, Refeicao, RegistroDeAderencia, SessaoTreino,
 } from "@/types"
+import { temExercicios } from "@/dominio/sessao"
 import { desvioDoDia, porcaoDaOpcao } from "@/motor-geracao"
 import { planoVigenteEm } from "@/dominio/vigencia"
 import { indiceDiaSemana, somarDias } from "@/features/calendario/calendario-core"
@@ -174,14 +176,19 @@ export const TITULO_DO_ESTADO: Record<EstadoDoDia, string> = {
   cumprido: "Dia cumprido",
 }
 
+/** O título do Hero: o do estado ou, com a sessão vazia e o dia ainda não cumprido, "Dia sem exercícios". */
+export function tituloDoDia(estado: EstadoDoDia, treino: ResumoTreino | null): string {
+  return estado === "descanso" && treino?.semExercicios ? "Dia sem exercícios" : TITULO_DO_ESTADO[estado]
+}
+
 export function estadoDoDia(
   refeicoes: readonly Refeicao[],
   registro: RegistroDeAderencia,
-  temSessao: boolean,
+  temTreino: boolean,
 ): EstadoDoDia {
   const todas = refeicoes.length > 0 && refeicoesSeguidas(refeicoes, registro) === refeicoes.length
-  if (todas && (!temSessao || registro.treino_realizado === true)) return "cumprido"
-  return temSessao ? "treino" : "descanso"
+  if (todas && (!temTreino || registro.treino_realizado === true)) return "cumprido"
+  return temTreino ? "treino" : "descanso"
 }
 
 // ─── Treino ───────────────────────────────────────────────────────────────────
@@ -226,10 +233,14 @@ export interface ResumoTreino {
   readonly grupos: string
   readonly exercicios: readonly ExercicioDoTreino[]
   readonly totalSeries: number
+  /** A sessão existe no Plano, mas não tem nenhum exercício. */
+  readonly semExercicios: boolean
+  /** Quantos exercícios da sessão o app não conhece: o id não está na store (ADR-0031). */
+  readonly ausentes: number
 }
 
 // Cada slot mostra a primeira Opção (como a tela antiga). Slot cujo exercício
-// não está no Banco de Opções fica de fora, em vez de quebrar a lista.
+// não está na store fica de fora da lista e entra na conta de `ausentes`.
 export function resumirTreino(sessao: SessaoTreino, exercicios: ReadonlyMap<string, Exercicio>): ResumoTreino {
   const lista: ExercicioDoTreino[] = []
   let totalSeries = 0
@@ -239,7 +250,10 @@ export function resumirTreino(sessao: SessaoTreino, exercicios: ReadonlyMap<stri
   }
   const lidos = gruposDoTreino(sessao, exercicios)
   const grupos = listarEmPortugues(lidos)
-  return { nome: ehCorpoInteiro(lidos) ? "Corpo inteiro" : grupos, grupos, exercicios: lista, totalSeries }
+  return {
+    nome: ehCorpoInteiro(lidos) ? "Corpo inteiro" : grupos, grupos, exercicios: lista, totalSeries,
+    semExercicios: !temExercicios(sessao), ausentes: sessao.slots.length - lista.length,
+  }
 }
 
 /** Os grupos principais da sessão, em minúsculas, sem repetir, na ordem dos exercícios ("peito", "tríceps"). */
@@ -263,14 +277,25 @@ function exerciciosDaSessao(sessao: SessaoTreino, exercicios: ReadonlyMap<string
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 
+/** O aviso do cartão quando o app não conhece algum exercício da sessão; null = conhece todos. */
+export function avisoDeAusentes({ ausentes, exercicios }: ResumoTreino): string | null {
+  if (ausentes === 0) return null
+  const quais = exercicios.length === 0
+    ? "Os exercícios deste treino não aparecem"
+    : plural(ausentes, "exercício não aparece", "exercícios não aparecem")
+  return `${quais} nesta versão do app. Atualize o app para ver.`
+}
+
 // Subtítulo do Hero: o treino do dia ("Costas e bíceps · 6 exercícios") ou, sem
-// sessão, as refeições previstas.
+// sessão, as refeições previstas. Com todos os exercícios desconhecidos há treino,
+// então o subtítulo não diz "Sem treino".
 export function subtituloDoDia(treino: ResumoTreino | null, totalRefeicoes: number): string {
   if (treino && treino.exercicios.length > 0) {
     const contagem = plural(treino.exercicios.length, "exercício", "exercícios")
     return treino.nome ? `${treino.nome} · ${contagem}` : contagem
   }
-  return `Sem treino · ${plural(totalRefeicoes, "refeição prevista", "refeições previstas")}`
+  const refeicoes = plural(totalRefeicoes, "refeição prevista", "refeições previstas")
+  return treino && treino.ausentes > 0 ? refeicoes : `Sem treino · ${refeicoes}`
 }
 
 // ─── Semana e sequência ───────────────────────────────────────────────────────

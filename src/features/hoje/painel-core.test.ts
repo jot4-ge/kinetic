@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   formatarEyebrow, horaDe, formatarLitros, contarCopos, consumoDoDia, kcalRestantes,
   refeicoesSeguidas, refeicaoAtual, proximaRefeicao, estadoDoDia, resumirTreino,
-  subtituloDoDia, diasDaSemana, resumirSemana, sequenciaDeDias, formatarSequencia,
+  avisoDeAusentes, subtituloDoDia, tituloDoDia, diasDaSemana, resumirSemana, sequenciaDeDias, formatarSequencia,
   rotuloPorcao, avisoDeDesvio, marcaDeDesvio,
 } from "./painel-core"
 import type {
@@ -216,6 +216,35 @@ describe("treino", () => {
     expect(com("Peito", "Costas", "Ombros", "Biceps", "Triceps").nome).toBe("Peito, costas, ombros, bíceps e tríceps")
     expect(com("Peito", "Costas", "Panturrilha").nome).toBe("Peito, costas e panturrilha")
     expect(com("Peito", "Quadriceps").nome).toBe("Peito e quadríceps")
+  })
+
+  it("sessão vazia: título e subtítulo próprios; cumprido só com as refeições", () => {
+    const vazio = resumirTreino({ ...sessao, slots: [] }, banco)
+    expect(vazio).toMatchObject({ semExercicios: true, exercicios: [], totalSeries: 0 })
+    expect(resumirTreino(sessao, banco).semExercicios).toBe(false)
+    expect(tituloDoDia("descanso", vazio)).toBe("Dia sem exercícios")
+    expect(tituloDoDia("cumprido", vazio)).toBe("Dia cumprido")
+    expect(tituloDoDia("descanso", null)).toBe("Dia de descanso")
+    expect(tituloDoDia("treino", resumirTreino(sessao, banco))).toBe("Dia de treino")
+    expect(subtituloDoDia(vazio, 5)).toBe("Sem treino · 5 refeições previstas")
+  })
+
+  it("exercício que o app não conhece: conta os ausentes e avisa, no singular e no plural", () => {
+    const com = (...ids: string[]) => resumirTreino({ ...sessao, slots: ids.map((id, i) => slot(i + 1, id)) }, banco)
+    const FIM = "nesta versão do app. Atualize o app para ver."
+    expect(avisoDeAusentes(com("remada", "rosca"))).toBeNull()
+    expect(com("remada", "sumiu")).toMatchObject({ ausentes: 1, semExercicios: false, totalSeries: 4 })
+    expect(avisoDeAusentes(com("remada", "sumiu"))).toBe(`1 exercício não aparece ${FIM}`)
+    expect(avisoDeAusentes(com("sumiu", "remada", "sumiu-2"))).toBe(`2 exercícios não aparecem ${FIM}`)
+    expect(avisoDeAusentes(com("sumiu", "sumiu-2"))).toBe(`Os exercícios deste treino não aparecem ${FIM}`)
+    expect(avisoDeAusentes(com())).toBeNull()
+  })
+
+  it("todos desconhecidos: há treino, então o subtítulo não diz 'Sem treino'", () => {
+    const todos = resumirTreino({ ...sessao, slots: [slot(1, "sumiu")] }, banco)
+    expect(todos.nome).toBe("")
+    expect(tituloDoDia("treino", todos)).toBe("Dia de treino")
+    expect(subtituloDoDia(todos, 5)).toBe("5 refeições previstas")
   })
 
   it("subtítulo: nome e contagem; sem sessão, as refeições previstas", () => {

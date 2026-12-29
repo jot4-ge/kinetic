@@ -6,9 +6,10 @@
 //   - semana: domingo a sábado da semana de hoje (a mesma da Hoje e do Calendário);
 //   - Plano de um dia: o do Registro (plano_id imutável) ou o vigente na data
 //     (ADR-0015); dia sem Plano não tem treino nem refeições;
-//   - treino planejado = dia com SessaoTreino no Plano do dia; feito =
-//     treino_realizado === true; descanso = dia com Plano e sem sessão (Atividade
-//     livre não muda isso — ela não altera o Plano, ADR-0023);
+//   - treino planejado = dia com SessaoTreino no Plano do dia, com ao menos um
+//     exercício; feito = treino_realizado === true; descanso = dia com Plano e sem
+//     treino planejado (Atividade livre não muda isso — ela não altera o Plano,
+//     ADR-0023). Sessão sem exercícios aparece como "sem exercícios" e não conta;
 //   - dia cumprido (o ponto da faixa) = todas as refeições previstas seguidas, o
 //     mesmo critério da sequência da Hoje;
 //   - kcal do dia = soma das refeições previstas no Perfil do dia (a primeira
@@ -22,6 +23,7 @@ import type {
   AtividadeLivre, Exercicio, ISODate, Plano, Refeicao, RegistroDeAderencia, RotinaDeTreino,
   StatusDeRefeicao,
 } from "@/types"
+import { temExercicios } from "@/dominio/sessao"
 import { planoVigenteEm } from "@/dominio/vigencia"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import { indiceDiaSemana, somarDias } from "@/features/calendario/calendario-core"
@@ -51,6 +53,16 @@ export interface TreinoPlanejado {
   /** Da Rotina de treino; null quando a Rotina não define o dia. */
   readonly horario: string | null
   readonly duracao_min: number | null
+  /** O que falta na sessão; ausente = nada. Sessão vazia não conta como treino planejado. */
+  readonly falta?: FaltaNoTreino
+}
+
+/** sem-exercicios: sessão vazia. indisponiveis: o app não conhece nenhum exercício dela (ADR-0031). */
+export type FaltaNoTreino = "sem-exercicios" | "indisponiveis"
+
+export const TEXTO_DA_FALTA: Record<FaltaNoTreino, string> = {
+  "sem-exercicios": "sem exercícios",
+  indisponiveis: "exercícios indisponíveis",
 }
 
 export interface DiaPlanejado {
@@ -138,12 +150,15 @@ export function planejarDia(data: ISODate, ctx: ContextoSemana): DiaPlanejado {
   if (sessao) {
     const resumo = resumirTreino(sessao, ctx.exercicios)
     const naRotina = treinoNaRotina(ctx.rotina, dia)
-    treino = {
-      nome: resumo.nome,
-      totalSeries: resumo.totalSeries,
-      horario: naRotina?.horario ?? null,
-      duracao_min: naRotina?.duracao_min ?? null,
-    }
+    treino = resumo.semExercicios
+      ? { nome: "", totalSeries: 0, horario: null, duracao_min: null, falta: "sem-exercicios" }
+      : {
+          nome: resumo.nome,
+          totalSeries: resumo.totalSeries,
+          horario: naRotina?.horario ?? null,
+          duracao_min: naRotina?.duracao_min ?? null,
+          ...(resumo.exercicios.length === 0 && { falta: "indisponiveis" as const }),
+        }
   }
 
   const refeicoes = plano ? [...refeicoesPlanejadasEm(plano, data)].sort((a, b) => a.horario.localeCompare(b.horario)) : []
@@ -155,12 +170,17 @@ export function planejarDia(data: ISODate, ctx: ContextoSemana): DiaPlanejado {
     plano,
     registro,
     treino,
-    treinoFeito: !!treino && registro?.treino_realizado === true,
+    treinoFeito: temExercicios(sessao) && registro?.treino_realizado === true,
     cumprido,
     atividades: ordenarAtividades(ctx.atividades.filter((a) => a.data === data)),
     kcalPrevistas: plano ? kcalPrevistas(refeicoes) : null,
     refeicoes,
   }
+}
+
+/** O dia tem treino a fazer: sessão com exercícios (o que a contagem usa). */
+export function temTreinoNoDia(dia: DiaPlanejado): boolean {
+  return dia.treino !== null && dia.treino.falta !== "sem-exercicios"
 }
 
 // ─── A semana ─────────────────────────────────────────────────────────────────
@@ -179,9 +199,9 @@ export interface ResumoSemana {
 export function resumirSemanaPlanejada(dias: readonly DiaPlanejado[]): ResumoSemana {
   return {
     treinosFeitos: dias.filter((d) => d.treinoFeito).length,
-    treinosPlanejados: dias.filter((d) => d.treino).length,
+    treinosPlanejados: dias.filter(temTreinoNoDia).length,
     atividades: dias.reduce((n, d) => n + d.atividades.length, 0),
-    descansos: dias.filter((d) => d.plano && !d.treino).length,
+    descansos: dias.filter((d) => d.plano && !temTreinoNoDia(d)).length,
   }
 }
 
@@ -269,13 +289,17 @@ export function itensDoDia(dia: DiaPlanejado, hora: string | null): ItemDoDia[] 
   return ordenarItens(itens, "depois")
 }
 
-// "24 séries · 55 min" (sem duração: "24 séries").
+// "24 séries · 55 min" (sem duração: "24 séries"); sem exercício a mostrar, só a
+// duração, se houver.
 export function detalheDoTreino(treino: TreinoPlanejado): string {
+  if (treino.falta) return treino.duracao_min ? `${treino.duracao_min} min` : ""
   const series = `${treino.totalSeries} ${treino.totalSeries === 1 ? "série" : "séries"}`
   return treino.duracao_min ? `${series} · ${treino.duracao_min} min` : series
 }
 
-// "Treino · Peito e tríceps" (sem letra: decisão D9 da fase 4).
+// "Treino · Peito e tríceps" (sem letra: decisão D9 da fase 4); sessão vazia,
+// "Treino · sem exercícios"; com todos desconhecidos, "Treino · exercícios indisponíveis".
 export function tituloDoTreino(treino: TreinoPlanejado): string {
+  if (treino.falta) return `Treino · ${TEXTO_DA_FALTA[treino.falta]}`
   return treino.nome ? `Treino · ${treino.nome}` : "Treino"
 }

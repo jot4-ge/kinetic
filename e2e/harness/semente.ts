@@ -10,6 +10,7 @@
 
 import { construirUsuarioEPlano, ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
+import type { RotinaInformada } from "@/banco-opcoes"
 import { gerarPlano } from "@/motor-geracao"
 import type { EntradaCalculo } from "@/motor-geracao"
 import { resolverPerfilDia } from "@/motor-geracao/selecao-refeicoes"
@@ -49,9 +50,14 @@ function gerarPlanoAtivo(entrada: EntradaCalculo & { nome: string }, id: string,
 
 // ?treino=Segunda,Quarta,Sexta gera o Plano ATIVO com uma Rotina informada que
 // treina nesses dias (ADR-0030): divisão de treino e cardápio saem dela. Omitido,
-// o Plano é o do app atual, sem rotina.
-function comRotina(plano: PlanoAtivo, entrada: EntradaCalculo, dias_treino: readonly DiaDaSemana[]): PlanoAtivo {
-  const rotina = { dias_treino, refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00" } as const
+// o Plano é o do app atual, sem rotina. &local= e &nivel= informam onde e com que
+// experiência treina (60 min): com casa-sem-equipamento, um dia pode ficar vazio.
+export type TreinoDaRotina = NonNullable<RotinaInformada["treino"]>
+
+function comRotina(
+  plano: PlanoAtivo, entrada: EntradaCalculo, dias_treino: readonly DiaDaSemana[], treino?: TreinoDaRotina,
+): PlanoAtivo {
+  const rotina = { dias_treino, refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00", ...(treino && { treino }) } as const
   return { ...plano, ...gerarPlano({ ...entrada, rotina }) }
 }
 
@@ -410,13 +416,14 @@ export function montarSemente(
   cenarioEras?: CenarioEras,
   diasDaJornada?: number,
   diasDeTreino?: readonly DiaDaSemana[],
+  treinoDaRotina?: TreinoDaRotina,
 ): DadosSemente {
   if (cenarioEras === "2") return montarDuasEras(diasDaJornada ?? 159)
   const plano1 = arquivar(gerarPlanoAtivo(entradaCutting, "fixture-plano-1", ERA_1_INICIO), ERA_2_INICIO)
   const plano2 = arquivar(gerarPlanoAtivo(entradaRecomposicao, "fixture-plano-2", ERA_2_INICIO), ERA_3_INICIO)
   const entradaAtiva = entradaDoObjetivo(cenarioObjetivo)
   const padrao = gerarPlanoAtivo(entradaAtiva, "fixture-plano-3", ERA_3_INICIO)
-  const plano3 = diasDeTreino ? comRotina(padrao, entradaAtiva, diasDeTreino) : padrao
+  const plano3 = diasDeTreino ? comRotina(padrao, entradaAtiva, diasDeTreino, treinoDaRotina) : padrao
 
   // Era 1 — começo hesitante: muitos dias parciais, faltas frequentes.
   const dias1 = diasCorridos(ERA_1_INICIO, 31, [1, 2, 1, 0, 2, 1, 2], [3, 9, 10, 17, 24, 25, 31, 38, 45, 52])
@@ -474,6 +481,19 @@ export function montarSemente(
     pesos: montarPesos(cenarioPesos),
     atividades: cenarioSemana === "atividades" ? atividadesDoCenario() : [],
   }
+}
+
+// ?exercicio=ausente|ausente-todos — a store não tem o último exercício do treino
+// de hoje, ou nenhum deles (um backup de um app mais novo, ADR-0031). O Plano não
+// muda; o mesmo exercício some também dos outros dias em que aparece.
+export type CenarioExercicio = "ausente" | "ausente-todos"
+
+export function semExercicios(dados: DadosSemente, cenario: CenarioExercicio): DadosSemente {
+  const dia = diaDaSemanaDeISO(formatarISODate(new Date()))
+  const ativo = dados.planos.find((p) => p.vigencia.status === "ativo")
+  const ids = (ativo?.sessoes_treino.find((s) => s.dia_da_semana === dia)?.slots ?? []).map((s) => s.opcoes[0].exercicio_id)
+  const fora = new Set(cenario === "ausente" ? ids.slice(-1) : ids)
+  return { ...dados, exercicios: dados.exercicios?.filter((e) => !fora.has(e.id)) }
 }
 
 // Ids estáveis, para o teste navegar direto a uma era sem depender de clique.

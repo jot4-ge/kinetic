@@ -15,7 +15,7 @@ O aparelho só recebia a lista de exercícios na primeira abertura. Um exercíci
 7. **Se falhar com a store já preenchida, o app abre** com o que tem, registra o erro no console e tenta na próxima abertura. Na primeira abertura, sem nenhum exercício, continua sendo erro.
 8. **Não há versão do catálogo guardada.** Comparar o conteúdo dispensa a versão e corrige também uma store incompleta. Schema e `DB_VERSION` não mudam.
 
-**Limite conhecido.** Quando o id do Plano não está na store, o exercício some da tela sem aviso (`painel-core.ts:258-259`). Pode acontecer com um backup de um app mais novo, até este app ser atualizado. O texto próprio para esse caso entra no escopo do PR 4d, junto com o da sessão vazia (ADR-0030).
+**Limite conhecido.** Quando o id do Plano não está na store, o app não tem o nome nem as séries do exercício. Pode acontecer com um backup de um app mais novo, até este app ser atualizado. Desde o PR 4d, o cartão de treino avisa quantos exercícios não aparecem e pede para atualizar o app; se faltarem todos, a Semana mostra "Treino · exercícios indisponíveis". O treino continua contando e pode ser concluído, ao contrário da sessão vazia (ADR-0030).
 
 **Exercícios criados pelo usuário não existem hoje.** Tudo o que está na store veio do Banco, e por isso o id basta para saber o que é do catálogo. Se um dia existirem, precisarão de uma marca ou de outra store, com ADR próprio.
 

@@ -17,15 +17,16 @@ import { useEffect, useRef, useState } from "react"
 import { Arco, Cartao, Colunas, Copos, Frontao, Hero, Marcadores, Metrica, type DadoColuna } from "@/ui"
 import { AvatarPerfil } from "@/features/shell/AvatarPerfil"
 import { resolverPerfilDia } from "@/motor-geracao"
+import { temExercicios } from "@/dominio/sessao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
 import { ordenarAtividades } from "@/features/semana/atividade-livre-core"
 import { PainelAtividade, type AlvoPainelAtividade } from "@/features/semana/PainelAtividade"
 import { useEdicaoRegistro } from "./useEdicaoRegistro"
 import {
-  TITULO_DO_ESTADO, consumoDoDia, contarCopos, estadoDoDia, formatarEyebrow, formatarSequencia, horaDe,
+  consumoDoDia, contarCopos, estadoDoDia, formatarEyebrow, formatarSequencia, horaDe,
   kcalRestantes, proximaRefeicao, refeicaoAtual, refeicoesSeguidas, resumirSemana, resumirTreino,
-  sequenciaDeDias, subtituloDoDia,
+  sequenciaDeDias, subtituloDoDia, tituloDoDia,
 } from "./painel-core"
 import {
   CartaoAtividadeLivre, CartaoRefeicaoAtual, CartaoSemSessao, CartaoTreino, ChecklistDoDia, ItemRefeicao,
@@ -119,7 +120,7 @@ export function HojeTela({
   const treino = sessao ? resumirTreino(sessao, exercicios) : null
 
   const hora = horaDe(new Date())
-  const estado = estadoDoDia(refeicoes, registro, !!sessao)
+  const estado = estadoDoDia(refeicoes, registro, temExercicios(sessao))
   const atual = refeicaoAtual(refeicoes, registro, hora)
   const proxima = proximaRefeicao(refeicoes, registro, hora)
 
@@ -147,7 +148,7 @@ export function HojeTela({
           estado={estado}
           compacto={compacto}
           eyebrow={eyebrow}
-          titulo={TITULO_DO_ESTADO[estado]}
+          titulo={tituloDoDia(estado, treino)}
           subtitulo={subtituloDoDia(treino, refeicoes.length)}
           acao={
             <AvatarPerfil nome={nomeUsuario} />

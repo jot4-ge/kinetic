@@ -22,6 +22,7 @@ import type {
   AtividadeLivre, DiaDaSemana, Exercicio, ISODate, ObjetivoDePlano, Plano, PlanoId, RegistroDeAderencia, RegistroDePeso,
   RotinaDeTreino,
 } from "@/types"
+import { temExercicios } from "@/dominio/sessao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import { somarDias, primeiroDia, ultimoDia } from "@/features/calendario/calendario-core"
 import { proporcaoRefeicoesSeguidas, refeicoesPlanejadasEm, resumirMes } from "@/features/calendario/aderencia-core"
@@ -301,9 +302,9 @@ function montarDia(
 
 // "Treino · Peito feito" / "Treino · Peito não feito" / hoje, pendente,
 // "Treino · Peito às 18:30"; sem grupo conhecido (exercício fora do banco),
-// "Treino feito". Sem Sessão no dia da semana: "Descanso". Até dois grupos na
-// tela ("Quadríceps, isquiotibiais +3"); `completo` lista todos (o texto do
-// leitor de tela).
+// "Treino feito". Sem Sessão no dia da semana: "Descanso"; com a Sessão vazia,
+// "Sem exercícios". Até dois grupos na tela ("Quadríceps, isquiotibiais +3");
+// `completo` lista todos (o texto do leitor de tela).
 export function textoDoTreino(
   data: ISODate,
   plano: Plano,
@@ -314,6 +315,7 @@ export function textoDoTreino(
   const dia = diaDaSemanaDeISO(data)
   const sessao = plano.sessoes_treino.find((s) => s.dia_da_semana === dia)
   if (!sessao) return "Descanso"
+  if (!temExercicios(sessao)) return "Sem exercícios"
   const grupos = gruposDoTreino(sessao, fontes.exercicios)
   const nome = grupos.length > 0 ? `Treino · ${completo ? listarTodos(grupos) : listarAteDois(grupos)}` : "Treino"
   if (registro?.treino_realizado === true) return `${nome} feito`
@@ -454,7 +456,7 @@ export function descreverMetas(dia: DiaDoDiario): string {
   if (dia.refeicoesPrevistas > 0) partes.push(`refeições ${dia.refeicoesSeguidas} de ${dia.refeicoesPrevistas}`)
   if (dia.anel.treino === true) partes.push("treino feito")
   else if (dia.anel.treino === false) partes.push(dia.hoje ? "treino pendente" : "treino não feito")
-  else if (dia.anel.temPlano) partes.push("descanso")
+  else if (dia.anel.temPlano) partes.push(dia.anel.semExercicios ? "sem exercícios" : "descanso")
   if (dia.anel.agua !== null) partes.push(`água ${Math.round(dia.anel.agua * 100)}%`)
   return partes.join(", ")
 }
