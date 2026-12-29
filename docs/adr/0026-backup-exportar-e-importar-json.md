@@ -20,4 +20,4 @@ Os dados do Kinetic vivem só no IndexedDB do aparelho (Camada 1, sem backend). 
 
 Rejeitamos mesclar (conflitos de Plano Ativo, de Registro por data e de peso por data sem uma regra clara para o Usuário), validar só na gravação (o banco já estaria esvaziado), exigir um Registro por data na importação (um backup legítimo do próprio app não voltaria) e gravar a saída do parse (perderia campos que esta versão não conhece).
 
-**Nota ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)):** o Usuário e os Planos podem trazer `rotina_informada`, com restrições alimentares e suplementos. O campo é opcional e `versao_formato` continua 1. Valor novo nas listas fechadas da rotina exige versão nova do formato. O aviso da tela passa a citar as restrições no PR B do ADR-0032.
+**Nota ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)):** o Usuário e os Planos podem trazer `rotina_informada`, com restrições alimentares e suplementos. O campo é opcional e `versao_formato` continua 1. Valor novo nas listas fechadas da rotina exige versão nova do formato. Para quem tem rotina informada, o aviso da tela cita as restrições.

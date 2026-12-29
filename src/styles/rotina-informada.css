@@ -1,0 +1,41 @@
+/* ─── Rotina informada (ADR-0032): resumo e painel de edição ──────────────────
+   Só composição dos componentes de src/ui/. O painel vive num <dialog> e herda o
+   que .painel-atividade já define (semana.css).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.resumo-rotina { display: grid; gap: var(--ui-space-2); margin: 0; }
+
+.resumo-rotina__linha {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  align-items: baseline;
+}
+
+.resumo-rotina__rotulo { font: 400 13px/20px var(--ui-font-body); color: var(--text-muted); }
+.resumo-rotina__valor { margin: 0; font: 400 14px/20px var(--ui-font-body); color: var(--text); }
+
+.painel-rotina { gap: var(--ui-space-5); }
+.painel-rotina__grupo { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.painel-rotina .k-escolha__opcao { padding: var(--ui-space-1) var(--ui-space-2); }
+.painel-rotina .painel-rotina__dias .k-escolha__opcoes { gap: var(--ui-space-1); }
+.painel-rotina .painel-rotina__dias .k-escolha__opcao { padding: 0; }
+/* O erro de um horário não estica o campo ao lado. */
+.painel-rotina .painel-atividade__campos { align-items: start; }
+
+/* Pergunta ao salvar e aviso de horário fora do período. */
+.painel-oferta { display: grid; gap: var(--ui-space-3); }
+.painel-oferta__texto { margin: 0; }
+
+/* Resumo no formulário de Plano, com a mesma caixa do formulário. */
+.rotina-do-plano {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+.rotina-do-plano__titulo { margin: 0; }
+.rotina-do-plano__nota { margin: 0; font: 400 13px/20px var(--ui-font-body); color: var(--text-muted); }

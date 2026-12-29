@@ -2,9 +2,9 @@
 //
 // Celular, de cima para baixo: Hero (compacto ao rolar, sem avatar: o Perfil é
 // destino da navegação), identidade (Medalha, nome, jornada, métricas), Plano
-// atual (era, macros, sugestão de novo Plano, "Gerar novo plano"), Rotina de
-// treino (dias tocáveis abrem o horário do dia), Aparência (Sistema, Claro,
-// Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
+// atual (era, macros, convite para um Plano novo, "Gerar novo plano"), Rotina de
+// treino (dias tocáveis abrem o horário do dia), Sua rotina (só para quem tem
+// Rotina informada, ADR-0032), Aparência (Sistema, Claro, Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
 // sobem para o Hero e o conteúdo vai para duas colunas.
 //
 // Sem Plano ativo: um cartão com a Medalha e "Criar plano" no lugar da
@@ -28,7 +28,12 @@ import { formatarPeso } from "@/features/progresso/progresso-core"
 import { numerarEras, ordenarPlanosRecentesPrimeiro, formatarDataCurta } from "@/features/historico/historico-core"
 import { VERSAO_APP } from "@/utils/versao"
 import { SeusDados } from "@/features/backup/SeusDados"
-import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDeTreino, Usuario } from "@/types"
+import { compararRotinas } from "@/dominio/rotina-informada"
+import { PainelOferta } from "@/features/rotina-informada/PainelOferta"
+import { PainelRotina } from "@/features/rotina-informada/PainelRotina"
+import { ResumoDaRotina } from "@/features/rotina-informada/ResumoDaRotina"
+import { conferirPeriodo, textoDaDiferenca, type ProblemaDoPeriodo } from "@/features/rotina-informada/rotina-informada-core"
+import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDesejada, RotinaDeTreino, Usuario } from "@/types"
 import {
   DIA_LETRA,
   DIA_NOME,
@@ -253,6 +258,20 @@ function Rotina({
   )
 }
 
+function SuaRotina({ rotina, onEditar }: { rotina: RotinaDesejada; onEditar: () => void }) {
+  return (
+    <Cartao como="section" className="perfil-tela__sua-rotina">
+      <Frontao nivel="secao" como="h2">
+        <span id="perfil-sua-rotina-titulo">Sua rotina</span>
+      </Frontao>
+      <ResumoDaRotina rotina={rotina} />
+      <Botao variante="secundario" grande onClick={onEditar}>
+        Editar rotina
+      </Botao>
+    </Cartao>
+  )
+}
+
 function Aparencia() {
   const { preferencia, setPreferencia } = useTheme()
   return (
@@ -355,22 +374,46 @@ export interface PerfilTelaProps {
   planos: readonly Plano[]
   pesoRecente: RegistroDePeso | null
   onSalvarRotina: (rotina: RotinaDeTreino) => Promise<void>
+  onSalvarRotinaDesejada: (rotina: RotinaDesejada) => Promise<void>
   /** Depois de importar um backup: o dono relê os dados. */
   onImportado: () => void
 }
 
-export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onImportado }: PerfilTelaProps) {
+export function PerfilTela({
+  hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onSalvarRotinaDesejada, onImportado,
+}: PerfilTelaProps) {
   const navigate = useNavigate()
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
   const [diaHorario, setDiaHorario] = useState<DiaDaSemana | null>(null)
+  const [editandoRotina, setEditandoRotina] = useState(false)
+  const [ofertaAberta, setOfertaAberta] = useState(false)
+  const [problema, setProblema] = useState<ProblemaDoPeriodo | null>(null)
+  const rotinaDesejada = usuario.rotina_informada
+  // Calculada, nunca gravada: some quando a pessoa desfaz a mudança.
+  const diferenca = plano ? textoDaDiferenca(compararRotinas(rotinaDesejada, plano.rotina_informada)) : null
 
   const inicio = inicioDaJornada(planos)
   const numeroEra = plano
     ? (numerarEras(ordenarPlanosRecentesPrimeiro(planos), () => 0).find((e) => e.plano.id === plano.id)?.numero ?? null)
     : null
-  const sugestao = plano ? textoSugestaoNovoPlano(pesoRecente ? [pesoRecente] : [], usuario.peso_kg) : null
+  // Um convite só, com o que houver: peso longe da base e rotina diferente da do Plano.
+  const peso = plano ? textoSugestaoNovoPlano(pesoRecente ? [pesoRecente] : [], usuario.peso_kg) : null
+  const convite = [peso, diferenca].filter(Boolean).join(" ") || null
+  // Um Plano arquivado também guarda as restrições de quando foi gerado.
+  const comRotina = [usuario, ...planos].some((dono) => dono.rotina_informada)
   const irParaOnboarding = () => navigate("/onboarding")
+  // O Motor recusa treino fora do período acordado: a tela diz antes o que ajustar.
+  const gerarNovoPlano = () => {
+    const achado = rotinaDesejada ? conferirPeriodo(rotinaDesejada, usuario.rotina_treino) : null
+    if (!achado) return irParaOnboarding()
+    setProblema(achado)
+    setOfertaAberta(true)
+  }
+  const fecharOferta = () => {
+    setOfertaAberta(false)
+    setProblema(null)
+  }
 
   // Eyebrow: a jornada ("desde 2 mar 2026"; no PC, com os dias de uso).
   // Compacto, no celular, o nome no lugar. Sem Plano: vazio.
@@ -402,8 +445,9 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
           {plano && inicio ? (
             <>
               <Identidade usuario={usuario} plano={plano} inicio={inicio} hoje={hoje} pesoRecente={pesoRecente} />
-              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={sugestao} onGerar={irParaOnboarding} />
+              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={convite} onGerar={gerarNovoPlano} />
               <Rotina plano={plano} rotina={usuario.rotina_treino} onEditar={setDiaHorario} />
+              {rotinaDesejada ? <SuaRotina rotina={rotinaDesejada} onEditar={() => setEditandoRotina(true)} /> : null}
             </>
           ) : (
             <SemPlano onCriar={irParaOnboarding} />
@@ -411,12 +455,40 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
         </div>
         <div className="perfil-tela__coluna">
           <Aparencia />
-          <SeusDados onImportado={onImportado} />
+          <SeusDados comRotina={comRotina} onImportado={onImportado} />
           <SegundoNivel planos={planos} inicio={inicio} hoje={hoje} />
           <Rodape />
         </div>
       </div>
 
+      {rotinaDesejada ? (
+        <>
+          <PainelRotina
+            aberto={editandoRotina}
+            rotina={rotinaDesejada}
+            onFechar={() => setEditandoRotina(false)}
+            onSalvar={async (rotina) => {
+              // Grava antes de perguntar: a mudança vale mesmo sem Plano novo.
+              await onSalvarRotinaDesejada(rotina)
+              setEditandoRotina(false)
+              if (plano && compararRotinas(rotina, plano.rotina_informada).length > 0) setOfertaAberta(true)
+            }}
+          />
+          <PainelOferta
+            aberto={ofertaAberta}
+            texto={diferenca ?? ""}
+            problema={problema}
+            onFechar={fecharOferta}
+            onGerar={gerarNovoPlano}
+            onAjustarTreino={(dia) => {
+              fecharOferta()
+              setDiaHorario(dia)
+            }}
+          />
+        </>
+      ) : null}
+      {/* Por último: também abre a partir da oferta, e um painel fecha antes de o
+          seguinte abrir. */}
       <PainelHorarioTreino
         dia={diaHorario}
         rotina={usuario.rotina_treino}

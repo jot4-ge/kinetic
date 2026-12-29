@@ -157,4 +157,4 @@ Depois:
 
 **Rejeitamos** o ABC para qualquer número de dias (sobra grupo com 1 ou 2 dias), estender a divisão atual (pernas só no quinto dia), calcular a divisão na leitura a partir da Rotina de treino (ela não guarda histórico, então mudar um dia mudaria o treino e a aderência de dias passados) e tirar um dia pedido sem avisar.
 
-**Nota ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)):** a rotina desejada fica no Usuário, e a que gerou o Plano fica no próprio Plano, e não no Usuário como este ADR previa: assim as duas gravações não divergem. O campo `treino` passa a ser gravado com ela. A alternativa B da oferta entra no PR B do ADR-0032, e o trecho do ADR-0021 foi revisado.
+**Nota ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)):** a rotina desejada fica no Usuário, e a que gerou o Plano fica no próprio Plano, e não no Usuário como este ADR previa: assim as duas gravações não divergem. O campo `treino` passa a ser gravado com ela. A alternativa B da oferta foi a escolhida e fica no Perfil, e o trecho do ADR-0021 foi revisado.

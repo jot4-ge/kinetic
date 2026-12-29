@@ -7,7 +7,13 @@ import { Botao, Cartao, Frontao } from "@/ui"
 import { ImportarBackup } from "./ImportarBackup"
 import { useExportarBackup, type Mensagem } from "./useExportarBackup"
 
-export function SeusDados({ onImportado }: { onImportado: () => void }) {
+export interface SeusDadosProps {
+  /** Há Rotina informada nos dados: o arquivo leva as restrições alimentares (ADR-0032). */
+  comRotina: boolean
+  onImportado: () => void
+}
+
+export function SeusDados({ comRotina, onImportado }: SeusDadosProps) {
   const { exportando, exportar } = useExportarBackup()
   const [mensagem, setMensagem] = useState<Mensagem | null>(null)
 
@@ -17,7 +23,9 @@ export function SeusDados({ onImportado }: { onImportado: () => void }) {
         <span id="seus-dados-titulo">Seus dados</span>
       </Frontao>
       <p className="seus-dados__texto">
-        O backup é um arquivo com seus planos, registros, pesos e atividades. Tem dados pessoais: guarde em lugar seguro.
+        {comRotina
+          ? "O arquivo inclui seus dados, com peso e restrições alimentares. Guarde num lugar seguro."
+          : "O backup é um arquivo com seus planos, registros, pesos e atividades. Tem dados pessoais: guarde em lugar seguro."}
       </p>
       <div className="seus-dados__acoes">
         <Botao
