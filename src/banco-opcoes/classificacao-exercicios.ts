@@ -7,6 +7,8 @@
 //
 // Quem a lê é a divisão de treino pela rotina (criarDivisao, no Motor).
 
+import type { LocalDeTreino, NivelDeExperiencia } from "@/types"
+
 // Quem disputa a mesma vaga numa sessão. "posterior" = posterior de coxa.
 export type PadraoDeMovimento =
   | "peito-composto" | "peito-isolado" | "triceps"
@@ -15,13 +17,6 @@ export type PadraoDeMovimento =
   | "quadriceps-composto" | "quadriceps-isolado"
   | "posterior-composto" | "posterior-isolado" | "panturrilha"
   | "abdomen"
-
-// Do mais equipado ao menos. "casa-halteres" = halteres e banco.
-export type LocalDeTreino = "academia" | "casa-halteres" | "casa-sem-equipamento"
-export const LOCAIS_DE_TREINO: readonly LocalDeTreino[] = ["academia", "casa-halteres", "casa-sem-equipamento"]
-
-export type NivelDeExperiencia = "iniciante" | "intermediario" | "avancado"
-export const NIVEIS_DE_EXPERIENCIA: readonly NivelDeExperiencia[] = ["iniciante", "intermediario", "avancado"]
 
 export interface ClassificacaoDeExercicio {
   readonly padrao: PadraoDeMovimento

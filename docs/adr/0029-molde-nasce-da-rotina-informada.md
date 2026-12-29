@@ -127,3 +127,5 @@ O aviso de kcal sai quase sempre para metas abaixo de 1.500 kcal com qualquer n�
 
 - **PR 3e, desempenho: resolvida em 28/12/2026.** O pior caso ficou abaixo de 1 s com CPU 6x (0,59 s), sem Web Worker. Números em "Consequências".
 - **Tudo o que está em "Depende de nutricionista"**, que bloqueia o uso por terceiros.
+
+**Nota ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)):** a rotina, as restrições e os suplementos passam a ser gravados, em campos opcionais: a desejada no Usuário e a que gerou o Plano no próprio Plano. A oferta de Plano novo (decisão 7) entra no PR B do ADR-0032. Os avisos continuam fora do que é gravado.

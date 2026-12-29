@@ -19,6 +19,8 @@ export {
   planoArquivadoSchema,
   planoSchema,
   usuarioSchema,
+  rotinaInformadaSchema,
+  rotinaDesejadaSchema,
   registroDeRefeicaoSchema,
   registroDeExercicioSchema,
   registroDeAderenciaSchema,
@@ -33,6 +35,7 @@ export {
   // Parse functions (primary interface for src/persistencia/)
   parseUsuario,
   parsePlano,
+  conferirRotinaInformada,
   parseExercicio,
   parseRegistroDeAderencia,
   parseRegistroDePeso,

@@ -16,6 +16,7 @@ import type {
 import {
   parseUsuario,
   parsePlano,
+  conferirRotinaInformada,
   planoAtivoSchema,
   parseExercicio,
   parseRegistroDeAderencia,
@@ -28,6 +29,7 @@ import type { RotinaIDB } from "./db"
 function makeUsuarios(db: RotinaIDB): UsuarioRepositorio {
   return {
     async salvar(usuario) {
+      conferirRotinaInformada(usuario)
       await db.put("usuarios", usuario)
     },
     async buscar(id: UsuarioId) {
@@ -40,6 +42,7 @@ function makeUsuarios(db: RotinaIDB): UsuarioRepositorio {
 function makePlanos(db: RotinaIDB): PlanoRepositorio {
   return {
     async salvar(plano) {
+      conferirRotinaInformada(plano)
       await db.put("planos", plano)
     },
 
@@ -69,6 +72,7 @@ function makePlanos(db: RotinaIDB): PlanoRepositorio {
     // acontece DENTRO da transação (não de um snapshot anterior), então a
     // decisão de arquivar usa o estado corrente do store.
     async arquivarEAtivar(novo: PlanoAtivo, dataArquivamento: ISODate) {
+      conferirRotinaInformada(novo)
       const tx = db.transaction("planos", "readwrite")
       const atualRaw = await tx.store
         .index("por_usuario_e_status")

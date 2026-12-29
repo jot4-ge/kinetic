@@ -12,6 +12,8 @@
 //   - Upsert semantics for `salvar` — caller is responsible for setting
 //     editado_em before calling (ADR-0008 is enforced at the call site,
 //     not here).
+//   - Saving a Usuario or a Plano with an invalid `rotina_informada` rejects
+//     before writing anything (ADR-0032).
 
 import type {
   UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId,

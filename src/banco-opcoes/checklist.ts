@@ -1,5 +1,4 @@
-import type { ChecklistItemTemplate } from "@/types"
-import type { SuplementosInformados } from "./criar-molde"
+import type { ChecklistItemTemplate, SuplementosInformados } from "@/types"
 
 // Product-approved default checklist items (see CONTEXT.md — "Checklist").
 export const CHECKLIST_PADRAO: readonly ChecklistItemTemplate[] = [

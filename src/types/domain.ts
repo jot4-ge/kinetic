@@ -225,6 +225,10 @@ interface PlanoBase {
   readonly checklist_template: readonly ChecklistItemTemplate[]
 
   readonly criado_em: ISOTimestamp
+
+  // ADR-0032: a rotina que gerou este Plano, gravada na criação e nunca alterada.
+  // Ausente = gerado sem Rotina informada.
+  readonly rotina_informada?: RotinaInformada
 }
 
 export interface PlanoAtivo extends PlanoBase {
@@ -237,10 +241,74 @@ export interface PlanoArquivado extends PlanoBase {
 
 export type Plano = PlanoAtivo | PlanoArquivado
 
+// ─── Rotina informada — ADR-0029, ADR-0030 ───────────────────────────────────
+
+export type RefeicoesPorDia = 3 | 4 | 5 | 6
+
+export type IdDeSlotGerado =
+  | "cafe-da-manha" | "lanche-manha" | "almoco" | "lanche" | "pre-treino" | "jantar" | "ceia"
+
+// A Refeição Livre ocupa o almoço ou o jantar de um dia da semana.
+export interface RefeicaoLivreInformada {
+  readonly dia: DiaDaSemana
+  readonly refeicao?: "almoco" | "jantar" // ausente = almoço
+}
+
+// Hoje, um dia por semana. A Rotina já recebe uma lista: liberar mais dias é
+// mudar este número (ADR-0029).
+export const MAX_REFEICOES_LIVRES = 1
+
+export const TEMPOS_DE_TREINO = [30, 45, 60, 75] as const
+export type TempoDeTreino = (typeof TEMPOS_DE_TREINO)[number]
+
+// Do mais equipado ao menos. "casa-halteres" = halteres e banco.
+export const LOCAIS_DE_TREINO = ["academia", "casa-halteres", "casa-sem-equipamento"] as const
+export type LocalDeTreino = (typeof LOCAIS_DE_TREINO)[number]
+
+export const NIVEIS_DE_EXPERIENCIA = ["iniciante", "intermediario", "avancado"] as const
+export type NivelDeExperiencia = (typeof NIVEIS_DE_EXPERIENCIA)[number]
+
+// O que escolhe os exercícios da divisão (ADR-0030). `tempo_min` não é a duração de
+// cada dia, que é agenda e muda à vontade (ADR-0021).
+export interface TreinoInformado {
+  readonly tempo_min: TempoDeTreino // limita quantos exercícios cada sessão tem
+  readonly experiencia: NivelDeExperiencia
+  readonly local: LocalDeTreino
+}
+
+export interface SuplementosInformados {
+  readonly whey: boolean     // false = saem as Opções com whey
+  readonly creatina: boolean // false = sai o item de suplementação do checklist
+}
+
+// O que a pessoa informa para o Motor. Não é a Rotina de treino do Usuario
+// (ADR-0021). Horários são "HH:MM". No Plano, é o instantâneo da rotina que o
+// gerou (ADR-0032).
+export interface RotinaInformada {
+  readonly dias_treino: readonly DiaDaSemana[]
+  readonly refeicoes_por_dia: RefeicoesPorDia
+  readonly acordar: string
+  readonly dormir: string // antes de `acordar` no relógio = depois da meia-noite
+  // Início do treino por dia. Dia sem horário: o pré-treino fica onde estaria o lanche.
+  readonly horario_treino?: Readonly<Partial<Record<DiaDaSemana, string>>>
+  // Edições sobre os horários propostos; valem para todos os dias com o slot.
+  readonly horarios?: Readonly<Partial<Record<IdDeSlotGerado, string>>>
+  readonly refeicoes_livres?: readonly RefeicaoLivreInformada[] // ausente ou vazia = desligada
+  // O que a pessoa evita; "carne" = vegetariano. O whey tem campo próprio.
+  readonly restricoes?: readonly Exclude<RestricaoAlimentar, "suplemento">[]
+  readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
+  readonly treino?: TreinoInformado // ausente = 60 min, intermediário, academia
+}
+
+// O que a pessoa quer agora, no Usuario (ADR-0032). Sem o horário de treino: a
+// fonte dele é a Rotina de treino, juntada na hora de gerar.
+export type RotinaDesejada = Omit<RotinaInformada, "horario_treino"> & { readonly horario_treino?: never }
+
 // ─── Rotina de treino (embedded inside Usuario) — ADR-0021 ───────────────────
 // Mutável, fora do Plano. Os DIAS de treino vêm das sessões do Plano vigente;
 // a Rotina só diz horário e duração de cada um. Entrada de dia sem sessão é
-// ignorada na leitura. Planejamento: não entra na Aderência nem no Motor.
+// ignorada na leitura. Planejamento: não entra na Aderência. O Motor só recebe o
+// horário, e só quando há Rotina informada (ADR-0032).
 
 export interface TreinoNaRotina {
   readonly dia_da_semana: DiaDaSemana
@@ -274,6 +342,9 @@ export interface Usuario {
 
   // ADR-0021 (fase 4): opcional — Usuários gravados antes não o têm.
   readonly rotina_treino?: RotinaDeTreino
+
+  // ADR-0032: opcional e mutável. Ausente = não informada.
+  readonly rotina_informada?: RotinaDesejada
 }
 
 // ─── Registro de Refeição — discriminated union (ADR-0001) ────────────────────

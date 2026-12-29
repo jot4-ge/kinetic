@@ -12,8 +12,8 @@ import {
   type DepsConstrucao,
 } from "./onboarding-core"
 import { parseUsuario, parsePlano } from "@/types"
-import type { EntradaCalculo } from "@/motor-geracao"
-import type { Usuario, PlanoId, ISOTimestamp } from "@/types"
+import { gerarPlano, type EntradaCalculo } from "@/motor-geracao"
+import type { DiaDaSemana, ISOTimestamp, PlanoId, RotinaDesejada, Usuario } from "@/types"
 
 // Formulário válido de referência — cada teste altera só o campo em foco.
 const formValido: FormularioBruto = {
@@ -252,5 +252,33 @@ describe("construirUsuarioEPlano", () => {
     expect(avisos.map(a => a.tipo)).toEqual(["objetivo-ajustado"])
     expect(JSON.stringify({ usuario, plano })).not.toContain(avisos[0].texto)
     expect(() => parsePlano(plano)).not.toThrow()
+  })
+
+  describe("Rotina informada (ADR-0032)", () => {
+    const rotina: RotinaDesejada = { dias_treino: ["Segunda", "Quarta"], refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00" }
+    const atual = (dias: readonly DiaDaSemana[]): Usuario => ({
+      ...construirUsuarioEPlano(entrada, deps).usuario,
+      rotina_treino: { treinos: dias.map(dia_da_semana => ({ dia_da_semana, horario: "18:30", duracao_min: 50 })) },
+    })
+
+    it("com rotina: o Usuario guarda a desejada, e o Plano, a que o Motor recebeu", () => {
+      const { usuario, plano } = construirUsuarioEPlano(entrada, deps, atual(["Segunda", "Sexta"]), rotina)
+      // Sexta não é dia de treino da rotina: o horário dela não entra.
+      const recebida = { ...rotina, horario_treino: { Segunda: "18:30" } }
+      expect(usuario.rotina_informada).toEqual(rotina)
+      expect(plano.rotina_informada).toEqual(recebida)
+      expect(plano).toMatchObject(gerarPlano({ ...entrada, rotina: recebida }))
+    })
+
+    it("sem nenhum horário de treino, o instantâneo não ganha o campo", () => {
+      expect(construirUsuarioEPlano(entrada, deps, null, rotina).plano.rotina_informada).toEqual(rotina)
+      expect(construirUsuarioEPlano(entrada, deps, null, rotina).plano.rotina_informada).not.toHaveProperty("horario_treino")
+    })
+
+    it("sem rotina, nem o Usuario nem o Plano ganham o campo", () => {
+      const { usuario, plano } = construirUsuarioEPlano(entrada, deps, atual(["Segunda"]))
+      expect(usuario).not.toHaveProperty("rotina_informada")
+      expect(plano).not.toHaveProperty("rotina_informada")
+    })
   })
 })

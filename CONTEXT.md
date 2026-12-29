@@ -35,7 +35,7 @@ Uma **visão** (tela `/diario`), não uma entidade: a lista dos dias do Usuário
 _Evitar_: "diário" como sinônimo de Registro de Aderência (um Registro é um dia; o Diário é a tela que lista os dias)
 
 **Backup**:
-Um **arquivo JSON** com todo o conteúdo do Usuário (o Usuário com a Rotina, os Planos, os Registros de Aderência, os pesos e as Atividades livres), exportado e importado no próprio aparelho. Importar **substitui tudo**, depois de um resumo e de uma confirmação; não mescla. **Preserva o estado do banco** como está, inclusive Registros de Aderência duplicados na mesma data ou sem Plano correspondente (estes com aviso), e o formato rejeita só o que o app não suporta. Não leva o banco de exercícios nem o tema (ADR-0026).
+Um **arquivo JSON** com todo o conteúdo do Usuário (o Usuário com a Rotina de treino e a Rotina informada, os Planos, os Registros de Aderência, os pesos e as Atividades livres), exportado e importado no próprio aparelho. Importar **substitui tudo**, depois de um resumo e de uma confirmação; não mescla. **Preserva o estado do banco** como está, inclusive Registros de Aderência duplicados na mesma data ou sem Plano correspondente (estes com aviso), e o formato rejeita só o que o app não suporta. Não leva o banco de exercícios nem o tema (ADR-0026).
 _Evitar_: "sincronizar" (não há nuvem na Camada 1) e "restaurar parte" (o backup é sempre o conjunto inteiro)
 
 **Usuário**:
@@ -67,8 +67,8 @@ Quantas Refeições um dia tem, quando e com que nome: os dias a que se aplica e
 _Evitar_: template, modelo de dia, grade
 
 **Rotina informada**:
-O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, se quer Refeição Livre, em que dia e em qual refeição, o que evita (restrições) e se usa whey e creatina (ADR-0029). É só entrada da geração: não é persistida. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
-_Evitar_: confundir com a Rotina de treino, que é do Usuário, persistida e fora do Motor
+O que a pessoa diz sobre o próprio dia para o Motor montar os Moldes: dias e horários de treino, de 3 a 6 refeições, a que horas acorda e dorme, se quer Refeição Livre, em que dia e em qual refeição, o que evita (restrições), se usa whey e creatina, e quanto tempo, com que experiência e onde treina (ADR-0029, ADR-0030). É gravada em dois lugares, sempre opcional (ADR-0032): a **rotina desejada**, no Usuário, é o que a pessoa quer agora e pode mudar; o **instantâneo**, no Plano, é a rotina que o gerou e nunca muda. A desejada não guarda o horário de treino, que é da Rotina de treino e é juntado na hora de gerar. Sem ela, valem os Moldes padrão, o que só acontece no app atual.
+_Evitar_: confundir com a Rotina de treino, que é só a agenda (horário e duração)
 
 **Refeição**:
 Um slot de alimentação com horário definido, pertencente a um Perfil de Dia (ex: Café da manhã às 07:00 no perfil CEDO; Café da manhã às 08:30 no perfil TERCA). Contém uma ou mais Opções de Refeição, cada uma com macros precisos. O Motor de Geração seleciona exatamente uma Opção por slot ao montar o Plano.
@@ -135,7 +135,7 @@ Sessão de jiu-jitsu. Atividade física distinta do Treino. A única fonte da ve
 _Evitar_: treino de jiu-jitsu, arte marcial (no contexto do Plano)
 
 **Rotina de treino**:
-Horário e duração planejados do Treino em cada dia da semana em que o Plano tem uma SessaoTreino. Pertence ao Usuário (campo opcional `rotina_treino`), fica fora do Plano e é mutável a qualquer momento sem criar Plano novo (ADR-0021). Os dias de treino vêm do Plano; a Rotina só diz a que horas e por quanto tempo. É planejamento: não entra na Aderência nem no Motor de Geração.
+Horário e duração planejados do Treino em cada dia da semana em que o Plano tem uma SessaoTreino. Pertence ao Usuário (campo opcional `rotina_treino`), fica fora do Plano e é mutável a qualquer momento sem criar Plano novo (ADR-0021). Os dias de treino vêm do Plano; a Rotina só diz a que horas e por quanto tempo. É planejamento: não entra na Aderência. O Motor de Geração só recebe o horário, e só quando há Rotina informada (ADR-0032).
 _Evitar_: agenda, horário do plano, programação
 
 **Atividade livre**:
