@@ -34,8 +34,8 @@ import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
 import {
-  montarSemente, type CenarioEras, type CenarioHoje, type CenarioObjetivo, type CenarioPesos, type CenarioPlano,
-  type CenarioSemana, type CenarioUso,
+  montarSemente, semExercicios, type CenarioEras, type CenarioExercicio, type CenarioHoje, type CenarioObjetivo,
+  type CenarioPesos, type CenarioPlano, type CenarioSemana, type CenarioUso, type TreinoDaRotina,
 } from "./semente"
 
 const params = new URLSearchParams(location.search)
@@ -60,9 +60,20 @@ const cenarioEras = (params.get("eras") ?? undefined) as CenarioEras | undefined
 const diasDaJornada = params.get("dias") ? Number(params.get("dias")) : undefined
 // ?treino=Segunda,Quarta,Sexta — Plano ativo com a divisão de treino pela rotina.
 const diasDeTreino = params.get("treino")?.split(",") as DiaDaSemana[] | undefined
-const sementeDoCenario = montarSemente(
+// &local=casa-sem-equipamento&nivel=iniciante — só com ?treino=: com quarta e
+// quinta, a quarta fica sem exercícios (ADR-0030).
+const local = params.get("local") as TreinoDaRotina["local"] | null
+const nivel = params.get("nivel") as TreinoDaRotina["experiencia"] | null
+const treinoDaRotina = local || nivel
+  ? { tempo_min: 60, experiencia: nivel ?? "intermediario", local: local ?? "academia" } as const
+  : undefined
+const sementeCompleta = montarSemente(
   cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada, diasDeTreino,
+  treinoDaRotina,
 )
+// ?exercicio=ausente|ausente-todos — exercício do Plano que a store não tem.
+const cenarioExercicio = params.get("exercicio") as CenarioExercicio | null
+const sementeDoCenario = cenarioExercicio ? semExercicios(sementeCompleta, cenarioExercicio) : sementeCompleta
 // ?banco=corrompido — o primeiro Registro fica fora do schema (backup,
 // ADR-0026: exportar avisa e não entrega o arquivo).
 const bancoCorrompido = params.get("banco") === "corrompido"
