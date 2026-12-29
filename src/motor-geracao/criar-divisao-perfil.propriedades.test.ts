@@ -134,20 +134,51 @@ describe("academia: quando o tempo permite, a semana é completa", () => {
     }
   })
 
-  it("só fica menor do que o tempo permite a sessão de pernas do iniciante em 75 min", () => {
-    const curtas = grade.filter(g => g.avisos.some(a => a.tipo === "treino-poucas-opcoes"))
-    expect(curtas).toHaveLength(99 * 2) // toda semana com dia de pernas; menor e adulto
-    for (const { nome, treino, sessoes } of curtas) {
-      expect(treino, nome).toMatchObject({ tempo_min: 75, experiencia: "iniciante" })
-      for (const s of sessoes) expect(s.slots.length === 6, nome).toBe(s.id.includes("-inferior-"))
+  it("nenhum treino fica menor do que o tempo permite, em nenhum nível", () => {
+    expect(grade.filter(g => g.avisos.some(a => a.tipo === "treino-poucas-opcoes")).map(g => g.nome)).toEqual([])
+  })
+
+  it("exercício de perna repetido na semana: nenhum do intermediário em diante; do iniciante, só o stiff", () => {
+    for (const { nome, treino, sessoes } of grade) {
+      const pernas = sessoes.filter(s => s.id.includes("-inferior-")).flatMap(idsDe)
+        .filter(id => CLASSIFICACAO_EXERCICIOS[id].padrao !== "abdomen")
+      const repetidos = [...new Set(pernas.filter((id, i) => pernas.indexOf(id) !== i))]
+      const doisDiasDePerna = sessoes.filter(s => s.id.includes("-inferior-")).length === 2
+      expect(repetidos, nome).toEqual(treino.experiencia === "iniciante" && doisDiasDePerna ? ["stiff-halteres"] : [])
     }
   })
 
-  it("o iniciante treina ombros e posterior de coxa pelo isolado, porque não há composto para ele", () => {
+  it("o iniciante tem composto para ombros e posterior de coxa", () => {
     const [seg, ter] = criarDivisao(["Segunda", "Terca"], {
       treino: { tempo_min: 30, experiencia: "iniciante", local: "academia" }, menor: false,
     })
-    expect(idsDe(seg)).toEqual(["supino-inclinado-pesado", "remada-unilateral", "elevacao-lateral-cabo"])
-    expect(idsDe(ter)).toEqual(["leg-press-45", "mesa-flexora", "cadeira-extensora"])
+    expect(idsDe(seg)).toEqual(["supino-inclinado-pesado", "remada-unilateral", "desenvolvimento-halteres"])
+    expect(idsDe(ter)).toEqual(["leg-press-45", "stiff-halteres", "cadeira-extensora"])
+  })
+})
+
+describe("casa com halteres (PR 4d)", () => {
+  const grade = gradeDe("casa-halteres")
+
+  it("todo grupo tem exercício; com 60 ou 75 min, nenhum grupo grande falta na semana", () => {
+    expect(grade.filter(g => g.avisos.some(a => a.tipo === "treino-poucas-opcoes" && a.grupos.length > 0))).toEqual([])
+    expect(grade.filter(g => g.treino.tempo_min >= 60 && g.avisos.some(a => a.tipo === "treino-grupo-ausente"))).toEqual([])
+  })
+
+  it("só ficam menores os treinos de puxar em 75 min e o de abdômen do iniciante em sete dias", () => {
+    const curtas = grade.flatMap(({ treino, sessoes }) => sessoes
+      .filter(s => s.slots.length < exerciciosEsperados(s, treino.tempo_min))
+      .map(s => `${s.id.split("-")[2]} ${treino.tempo_min} ${treino.experiencia} ${s.slots.length}`))
+    expect([...new Set(curtas)].sort()).toEqual([
+      "abdomen 45 iniciante 3", "abdomen 60 iniciante 3", "abdomen 75 iniciante 3",
+      "puxar 75 avancado 7", "puxar 75 iniciante 6", "puxar 75 intermediario 7",
+    ])
+  })
+
+  it("sem puxada vertical em casa, a vaga aceita o isolado de costas", () => {
+    const [seg] = criarDivisao(["Segunda", "Terca", "Quinta", "Sexta"], {
+      treino: { tempo_min: 45, experiencia: "iniciante", local: "casa-halteres" }, menor: false,
+    })
+    expect(idsDe(seg)).toEqual(["supino-inclinado-pesado", "remada-unilateral", "desenvolvimento-halteres", "pullover-chao"])
   })
 })

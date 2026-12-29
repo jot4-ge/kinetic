@@ -1,7 +1,7 @@
 // Banco de Opções — Exercicios
 //
 // Source: legacy/script.js (treinoData array)
-// 43 unique Exercicio records after deduplication.
+// 43 unique Exercicio records after deduplication, plus NOVOS_4D (ADR-0030).
 // "Puxada frontal pegada larga" appears in both Terça and Sábado sessions
 // with identical prescriptions → one record, referenced by two SessaoTreino.
 //
@@ -384,9 +384,164 @@ const abdominal_bicicleta: Exercicio = {
   repeticao: { tipo: "Fixo", valor: 20 },
 }
 
+// ─── Curadoria do PR 4d (ADR-0030) ────────────────────────────────────────────
+// Academia e casa com halteres. Só a divisão pela rotina os usa: o treino sem
+// rotina (treinos.ts) não os referencia, e por isso não têm nome exportado.
+//
+// ⚠ PROVISÓRIOS: nomes, séries e repetições dependem da revisão de um profissional
+// de educação física.
+
+const NOVOS_4D: readonly Exercicio[] = [
+  // Pernas
+  {
+    id: eid("agachamento-goblet"),
+    nome: "Agachamento com haltere no peito",
+    grupos_musculares: ["Quadriceps", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("subida-no-banco"),
+    nome: "Subida no banco com halteres",
+    grupos_musculares: ["Quadriceps", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("afundo-halteres"),
+    nome: "Afundo para trás com halteres",
+    grupos_musculares: ["Quadriceps", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("agachamento-bulgaro"),
+    nome: "Agachamento búlgaro com halteres",
+    grupos_musculares: ["Quadriceps", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 8, max: 10 },
+  },
+  {
+    id: eid("cadeira-na-parede"),
+    nome: "Cadeirinha na parede",
+    grupos_musculares: ["Quadriceps"],
+    series: 3,
+    repeticao: { tipo: "Tempo", min: 30, max: 45 },
+  },
+  {
+    id: eid("stiff-halteres"),
+    nome: "Stiff com halteres",
+    grupos_musculares: ["Isquiotibiais", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("stiff-uma-perna"),
+    nome: "Stiff em uma perna só com haltere",
+    grupos_musculares: ["Isquiotibiais", "Gluteo"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 8, max: 10 },
+  },
+  {
+    id: eid("cadeira-flexora"),
+    nome: "Cadeira flexora",
+    grupos_musculares: ["Isquiotibiais"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  {
+    id: eid("flexora-deslizante"),
+    nome: "Flexão de pernas no chão com toalha",
+    grupos_musculares: ["Isquiotibiais"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 8, max: 12 },
+  },
+  {
+    id: eid("panturrilha-maquina"),
+    nome: "Panturrilha em pé na máquina",
+    grupos_musculares: ["Panturrilha"],
+    series: 4,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  {
+    id: eid("panturrilha-halteres"),
+    nome: "Panturrilha em pé com halteres",
+    grupos_musculares: ["Panturrilha"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 15, max: 20 },
+  },
+  {
+    id: eid("panturrilha-uma-perna"),
+    nome: "Panturrilha em uma perna só",
+    grupos_musculares: ["Panturrilha"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  // Costas
+  {
+    id: eid("remada-dois-halteres"),
+    nome: "Remada curvada com halteres",
+    grupos_musculares: ["Costas"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("remada-apoiada"),
+    nome: "Remada apoiada no banco inclinado",
+    grupos_musculares: ["Costas"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("pullover-chao"),
+    nome: "Pull-over no chão com haltere",
+    grupos_musculares: ["Costas"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  // Bíceps e tríceps
+  {
+    id: eid("rosca-direta-halteres"),
+    nome: "Rosca direta com halteres",
+    grupos_musculares: ["Biceps"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("triceps-frances"),
+    nome: "Tríceps francês com haltere",
+    grupos_musculares: ["Triceps"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+  {
+    id: eid("triceps-coice"),
+    nome: "Tríceps coice com haltere",
+    grupos_musculares: ["Triceps"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  // Peito e ombros
+  {
+    id: eid("crucifixo-reto"),
+    nome: "Crucifixo reto com halteres",
+    grupos_musculares: ["Peito"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 12, max: 15 },
+  },
+  {
+    id: eid("desenvolvimento-halteres"),
+    nome: "Desenvolvimento sentado com halteres",
+    grupos_musculares: ["Ombros"],
+    series: 3,
+    repeticao: { tipo: "Faixa", min: 10, max: 12 },
+  },
+]
+
 // ─── Export ───────────────────────────────────────────────────────────────────
-// Flat list consumed by Motor de Geração and seeded into STORE_EXERCICIOS on
-// first launch. Order is informational only — queries use ExercicioId FK.
+// Lista única, lida pelo Motor de Geração e sincronizada com STORE_EXERCICIOS a cada
+// abertura do app (ADR-0031). A ordem desempata a divisão pela rotina (criarDivisao):
+// exercício novo entra no fim.
 
 export const BANCO_EXERCICIOS: Exercicio[] = [
   // Peito
@@ -439,6 +594,7 @@ export const BANCO_EXERCICIOS: Exercicio[] = [
   prancha_lateral,
   abdominal_infra,
   abdominal_bicicleta,
+  ...NOVOS_4D,
 ]
 
 // Named re-exports for Motor de Geração to reference specific exercises by ID

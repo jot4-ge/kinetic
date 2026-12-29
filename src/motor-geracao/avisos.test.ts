@@ -61,12 +61,12 @@ describe("avisos da geração (ADR-0029)", () => {
       const dias = ["Segunda", "Terca", "Quarta"] as const
       expect(textos(treino, dias)).toEqual([
         "Ainda temos poucos exercícios para o local e a experiência que você escolheu. Ficaram menores os treinos de " +
-        "segunda (1 exercício), terça (nenhum exercício) e quarta (2 exercícios). " +
-        "Falta exercício para costas, ombros, quadríceps e isquiotibiais.",
+        "segunda (1 exercício), terça (nenhum exercício) e quarta (5 exercícios). " +
+        "Falta exercício para costas e ombros.",
       ])
       const { sessoes_treino } = gerarPlano({ ...ATLETA, rotina: { ...ROTINA, dias_treino: dias, treino } })
-      expect(sessoes_treino.map(s => s.slots.length)).toEqual([1, 0, 2])
-      expect(textos({ tempo_min: 75, experiencia: "iniciante", local: "academia" }, ["Segunda", "Terca"])).toEqual([
+      expect(sessoes_treino.map(s => s.slots.length)).toEqual([1, 0, 5])
+      expect(textos({ tempo_min: 75, experiencia: "iniciante", local: "casa-halteres" }, dias)).toEqual([
         "Ainda temos poucos exercícios para o local e a experiência que você escolheu. Ficou menor o treino de terça (6 exercícios).",
       ])
     })
