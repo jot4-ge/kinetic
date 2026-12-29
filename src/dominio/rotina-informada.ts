@@ -1,0 +1,45 @@
+// Rotina informada (ADR-0032): o que mudou entre a rotina que a pessoa quer agora
+// e a que gerou o Plano. Lógica pura; a diferença é calculada, nunca gravada.
+
+import { treinoDaRotina } from "@/banco-opcoes"
+import type { RotinaDesejada, RotinaInformada } from "@/types"
+
+// Na ordem em que a tela os cita. "horarios" = acordar, dormir e horários editados
+// das refeições; horário e duração do treino não contam (ADR-0021).
+export type MotivoDaDiferenca =
+  | "plano-sem-rotina"
+  | "dias" | "tempo" | "nivel" | "local"
+  | "refeicoes" | "refeicao-livre" | "horarios" | "suplementos" | "restricoes"
+
+const emOrdem = (lista: readonly string[] = []) => [...new Set(lista)].sort()
+
+// Cada parte numa forma única: o que dá o mesmo Plano fica igual.
+function partes(r: RotinaDesejada | RotinaInformada): Record<Exclude<MotivoDaDiferenca, "plano-sem-rotina">, unknown> {
+  const { tempo_min, experiencia, local } = treinoDaRotina(r)
+  // Ausente = não informado, e o Motor não tira nada: o mesmo que usar os dois (ADR-0029).
+  const { whey, creatina } = r.suplementos ?? { whey: true, creatina: true }
+  return {
+    "dias": emOrdem(r.dias_treino),
+    "tempo": tempo_min,
+    "nivel": experiencia,
+    "local": local,
+    "refeicoes": r.refeicoes_por_dia,
+    "refeicao-livre": emOrdem((r.refeicoes_livres ?? []).map(({ dia, refeicao = "almoco" }) => `${dia} ${refeicao}`)),
+    "horarios": [r.acordar, r.dormir, ...Object.entries(r.horarios ?? {}).map(([id, h]) => `${id} ${h}`).sort()],
+    "suplementos": [whey, creatina],
+    "restricoes": emOrdem(r.restricoes),
+  }
+}
+
+// Vazia = nada a oferecer. Sem rotina desejada também, que é o app de quem nunca
+// informou uma. `doPlano` ausente: o Plano saiu do cronograma padrão.
+export function compararRotinas(
+  desejada: RotinaDesejada | undefined, doPlano: RotinaInformada | undefined,
+): readonly MotivoDaDiferenca[] {
+  if (!desejada) return []
+  if (!doPlano) return ["plano-sem-rotina"]
+  const agora = partes(desejada)
+  const antes = partes(doPlano)
+  return (Object.keys(agora) as (keyof typeof agora)[])
+    .filter(parte => JSON.stringify(agora[parte]) !== JSON.stringify(antes[parte]))
+}
