@@ -148,6 +148,14 @@ describe("academia: quando o tempo permite, a semana é completa", () => {
     }
   })
 
+  it("em 75 min, nenhum grupo falta na semana, fora a panturrilha de quem treina 1 dia", () => {
+    const TODOS: readonly GrupoMuscular[] = [...GRANDES, "Biceps", "Triceps", "Panturrilha", "Abdomen"]
+    for (const { nome, dias, treino, sessoes } of grade.filter(g => g.treino.tempo_min === 75)) {
+      const naSemana = new Set(sessoes.flatMap(s => [...gruposDe(s)]))
+      expect(TODOS.filter(g => !naSemana.has(g)), `${nome} ${treino.local}`).toEqual(dias.length === 1 ? ["Panturrilha"] : [])
+    }
+  })
+
   it("a panturrilha com carga máxima só chega ao adulto do nível avançado", () => {
     const comCarga = grade.filter(g => g.sessoes.flatMap(idsDe).includes("panturrilha-em-pe"))
     expect(comCarga.length).toBeGreaterThan(0)

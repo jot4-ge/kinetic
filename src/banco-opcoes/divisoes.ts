@@ -22,7 +22,7 @@ export const VAGAS_DA_SESSAO: Readonly<Record<IdDeSessao, readonly PadraoDeMovim
   ],
   "corpo-inteiro-b": [
     "posterior-composto", "costas-vertical", "ombro-isolado", "peito-composto",
-    "quadriceps-isolado", "abdomen", "biceps", "triceps",
+    "quadriceps-isolado", "abdomen", "biceps", "panturrilha",
   ],
   "corpo-inteiro-c": [
     "quadriceps-composto", "peito-composto", "costas-vertical", "posterior-isolado",
