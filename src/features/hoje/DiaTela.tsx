@@ -13,13 +13,14 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Frontao, Hero, Icone } from "@/ui"
 import { resolverPerfilDia } from "@/motor-geracao"
+import { temExercicios } from "@/dominio/sessao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type { AtividadeLivre, AtividadeLivreId, Exercicio, ISODate, Plano, RegistroDeAderencia } from "@/types"
 import { PainelAtividade, type AlvoPainelAtividade } from "@/features/semana/PainelAtividade"
 import { useVoltar } from "@/features/shell/useVoltar"
 import { useEdicaoRegistro } from "./useEdicaoRegistro"
 import { atividadesDoDia } from "./atividades-do-dia-core"
-import { TITULO_DO_ESTADO, estadoDoDia, formatarEyebrow, resumirTreino, subtituloDoDia } from "./painel-core"
+import { estadoDoDia, formatarEyebrow, resumirTreino, subtituloDoDia, tituloDoDia } from "./painel-core"
 import {
   CartaoAtividadeLivre, CartaoJjAnterior, CartaoSemSessao, CartaoTreino, ChecklistDoDia, ItemRefeicao, ResumoDoDia,
 } from "./blocos-dia"
@@ -47,7 +48,7 @@ export function DiaTela({
   )
   const sessao = plano.sessoes_treino.find((s) => s.dia_da_semana === dia)
   const treino = sessao ? resumirTreino(sessao, exercicios) : null
-  const estado = estadoDoDia(refeicoes, registro, !!sessao)
+  const estado = estadoDoDia(refeicoes, registro, temExercicios(sessao))
 
   return (
     <div className="hoje-tela dia-tela">
@@ -55,7 +56,7 @@ export function DiaTela({
         <Hero
           estado={estado}
           eyebrow={formatarEyebrow(data)}
-          titulo={TITULO_DO_ESTADO[estado]}
+          titulo={tituloDoDia(estado, treino)}
           subtitulo={subtituloDoDia(treino, refeicoes.length)}
           acao={
             <Link to={voltar.para} state={voltar.state} className="hoje-tela__avatar" aria-label={voltar.rotulo}>

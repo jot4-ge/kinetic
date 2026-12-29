@@ -94,6 +94,13 @@ describe("barrasDoDia", () => {
     expect(sabado[1]).toEqual({ pilar: "treino", rotulo: "Descanso", valor: "sem treino", fracao: null })
   })
 
+  it("sessão sem exercícios: sem barra e sem 'não feito', hoje e no passado", () => {
+    const vazio = { ...COM_TREINO, sessoes_treino: [{ ...COM_TREINO.sessoes_treino[0], slots: [] }] } as Plano
+    const barra = { pilar: "treino", rotulo: "Treino", valor: "sem exercícios", fracao: null }
+    expect(barrasDoDia(d("2026-12-04"), reg("2026-12-04", 3), { ...fontes, planos: [vazio] })[1]).toEqual(barra)
+    expect(barrasDoDia(HOJE, null, { ...fontes, planos: [vazio] })[1]).toEqual(barra)
+  })
+
   it("passado sem Registro, antes do Plano ou de Plano desconhecido: nenhuma barra; hoje sem Registro: tudo pendente", () => {
     expect(barrasDoDia(d("2026-12-04"), null, fontes)).toEqual([])
     expect(barrasDoDia(d("2026-11-20"), null, fontes)).toEqual([])

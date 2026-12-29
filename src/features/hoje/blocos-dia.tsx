@@ -181,6 +181,18 @@ export function CartaoTreino({
   const idLista = useId()
   const escondidos = treino.exercicios.length - EXERCICIOS_VISIVEIS
   const visiveis = todos ? treino.exercicios : treino.exercicios.slice(0, EXERCICIOS_VISIVEIS)
+  // Sessão vazia: nada a listar nem a concluir.
+  if (treino.semExercicios) {
+    return (
+      <Cartao variante="treino" como="article" className="hoje-tela__treino">
+        <Etiqueta tom="azul">Treino</Etiqueta>
+        <div>
+          <h3 className="hoje-tela__treino-nome">Sem exercícios neste dia</h3>
+          <p className="ui-corpo-ui hoje-tela__suave hoje-tela__sem-margem">Seu plano ainda não tem exercícios para este dia.</p>
+        </div>
+      </Cartao>
+    )
+  }
   return (
     <Cartao variante="treino" como="article" className="hoje-tela__treino">
       <Etiqueta tom="azul">Treino</Etiqueta>

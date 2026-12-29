@@ -17,6 +17,7 @@ import { lerChaveMes, partesDaChave } from "@/features/diario/diario-core"
 import { planoDoDia } from "@/features/semana/semana-core"
 import { resumirTreino } from "@/features/hoje/painel-core"
 import { statusDaRefeicao } from "@/features/hoje/hoje-core"
+import { temExercicios } from "@/dominio/sessao"
 import { diaDaSemanaDeISO } from "@/utils/data"
 import type { Exercicio, RotinaDeTreino } from "@/types"
 
@@ -94,7 +95,7 @@ export interface BarraDoDia {
   readonly rotulo: string
   /** "3 de 5 · em andamento", "18:30 · pendente", "1,8 de 2,8 L · em andamento" */
   readonly valor: string
-  /** Preenchimento da barra, em [0, 1]; null = sem barra (descanso). */
+  /** Preenchimento da barra, em [0, 1]; null = sem barra (descanso ou sessão sem exercícios). */
   readonly fracao: number | null
 }
 
@@ -131,6 +132,8 @@ export function barrasDoDia(data: ISODate, registro: RegistroDeAderencia | null,
   const sessao = plano.sessoes_treino.find((s) => s.dia_da_semana === dia)
   if (!sessao) {
     barras.push({ pilar: "treino", rotulo: "Descanso", valor: "sem treino", fracao: null })
+  } else if (!temExercicios(sessao)) {
+    barras.push({ pilar: "treino", rotulo: "Treino", valor: "sem exercícios", fracao: null })
   } else {
     const grupos = resumirTreino(sessao, fontes.exercicios).grupos
     const rotulo = grupos ? `Treino · ${grupos}` : "Treino"

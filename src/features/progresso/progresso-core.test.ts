@@ -5,7 +5,7 @@ import {
   pesoDoPeriodo, resumirAderencia, resumirKcal, resumirTreinos, rotulosDoEixo, subtituloDoPeso,
 } from "./progresso-core"
 import type {
-  DiaDaSemana, ISODate, ISOTimestamp, Plano, PlanoId, Refeicao, RegistroDeAderencia, RegistroDePeso,
+  DiaDaSemana, ExercicioId, ISODate, ISOTimestamp, Plano, PlanoId, Refeicao, RegistroDeAderencia, RegistroDePeso,
   RegistroDeRefeicao, RegistroId, RegistroPesoId, UsuarioId,
 } from "@/types"
 
@@ -45,7 +45,9 @@ function plano(
     meta_gordura_diaria_g: 60,
     meta_agua_diaria_ml: 2800,
     perfis_refeicao: [{ dias: TODOS, refeicoes: REFEICOES }],
-    sessoes_treino: dias.map((dia) => ({ id: `s-${dia}`, dia_da_semana: dia, slots: [], tem_jj: false })),
+    sessoes_treino: dias.map((dia) => ({ id: `s-${dia}`, dia_da_semana: dia, 
+      slots: [{ id: "sl", ordem: 1, opcoes: [{ id: "o", exercicio_id: "supino" as ExercicioId }] }], tem_jj: false,
+    })),
     checklist_template: [],
     criado_em: `${inicio}T10:00:00.000Z` as ISOTimestamp,
   }
@@ -232,6 +234,31 @@ describe("treinos do período", () => {
     const planos = [plano(), plano("plano-2", "2026-07-27", ["Quarta"])]
     // 24 (sex, plano-1) e 29 (qua, plano-2).
     expect(resumirTreinos(SETE_DIAS, { hoje: HOJE, registros: [], planos })).toEqual({ planejados: 2, feitos: 0 })
+  })
+})
+
+describe("dia com Sessão sem exercícios", () => {
+  // Segunda e sexta com treino, terça vazia: só a terça sai da conta.
+  const vazio = (): Plano => {
+    const p = plano()
+    return { ...p, sessoes_treino: p.sessoes_treino.map((s) => (s.dia_da_semana === "Terca" ? { ...s, slots: [] } : s)) }
+  }
+  const registros = [completo("2026-07-27", { treino_realizado: true }), registro("2026-07-28", [], { treino_realizado: true })]
+  const ctx = (p: Plano) => ({ hoje: HOJE, registros, planos: [p] })
+
+  it("não conta como planejado nem como feito", () => {
+    expect(resumirTreinos(SETE_DIAS, ctx(plano()))).toEqual({ planejados: 3, feitos: 2 })
+    expect(resumirTreinos(SETE_DIAS, ctx(vazio()))).toEqual({ planejados: 2, feitos: 1 })
+  })
+
+  it("a Aderência não muda: só mede refeições", () => {
+    expect(aderenciaDoPeriodo(SETE_DIAS, ctx(vazio()))).toBe(aderenciaDoPeriodo(SETE_DIAS, ctx(plano())))
+  })
+
+  it("Constância: sem arco de treino, com o texto próprio", () => {
+    const terca = diasDeConstancia(ctx(vazio())).find((x) => x.data === "2026-07-28")!
+    expect(terca.treino).toBeNull()
+    expect(descreverDiaConstancia(terca)).toContain("sem exercícios")
   })
 })
 

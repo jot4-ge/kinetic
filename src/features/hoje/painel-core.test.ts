@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   formatarEyebrow, horaDe, formatarLitros, contarCopos, consumoDoDia, kcalRestantes,
   refeicoesSeguidas, refeicaoAtual, proximaRefeicao, estadoDoDia, resumirTreino,
-  subtituloDoDia, diasDaSemana, resumirSemana, sequenciaDeDias, formatarSequencia,
+  subtituloDoDia, tituloDoDia, diasDaSemana, resumirSemana, sequenciaDeDias, formatarSequencia,
   rotuloPorcao, avisoDeDesvio, marcaDeDesvio,
 } from "./painel-core"
 import type {
@@ -216,6 +216,17 @@ describe("treino", () => {
     expect(com("Peito", "Costas", "Ombros", "Biceps", "Triceps").nome).toBe("Peito, costas, ombros, bíceps e tríceps")
     expect(com("Peito", "Costas", "Panturrilha").nome).toBe("Peito, costas e panturrilha")
     expect(com("Peito", "Quadriceps").nome).toBe("Peito e quadríceps")
+  })
+
+  it("sessão vazia: título e subtítulo próprios; cumprido só com as refeições", () => {
+    const vazio = resumirTreino({ ...sessao, slots: [] }, banco)
+    expect(vazio).toMatchObject({ semExercicios: true, exercicios: [], totalSeries: 0 })
+    expect(resumirTreino(sessao, banco).semExercicios).toBe(false)
+    expect(tituloDoDia("descanso", vazio)).toBe("Dia sem exercícios")
+    expect(tituloDoDia("cumprido", vazio)).toBe("Dia cumprido")
+    expect(tituloDoDia("descanso", null)).toBe("Dia de descanso")
+    expect(tituloDoDia("treino", resumirTreino(sessao, banco))).toBe("Dia de treino")
+    expect(subtituloDoDia(vazio, 5)).toBe("Sem treino · 5 refeições previstas")
   })
 
   it("subtítulo: nome e contagem; sem sessão, as refeições previstas", () => {

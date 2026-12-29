@@ -224,8 +224,8 @@ export interface ResumoTreinos {
   readonly feitos: number
 }
 
-// Planejado = o Plano do dia tem Sessão para o dia da semana (mesma regra da
-// Semana). Feito = treino_realizado nesse dia.
+// Planejado = o Plano do dia tem Sessão com exercícios para o dia da semana (mesma
+// regra da Semana). Feito = treino_realizado nesse dia.
 export function resumirTreinos(intervalo: Intervalo, ctx: ContextoDias): ResumoTreinos {
   const porData = new Map(ctx.registros.map((r) => [r.data, r]))
   let planejados = 0
@@ -292,7 +292,7 @@ export function descreverDiaConstancia(dia: DiaConstancia): string {
   const metas: string[] = []
   if (dia.refeicoes !== null) metas.push(`refeições ${pct(dia.refeicoes)}`)
   if (dia.treino !== null) metas.push(dia.treino ? "treino feito" : "treino não feito")
-  if (dia.temPlano && dia.treino === null) metas.push("descanso")
+  if (dia.temPlano && dia.treino === null) metas.push(dia.semExercicios ? "sem exercícios" : "descanso")
   if (dia.agua !== null) metas.push(`água ${pct(dia.agua)}`)
   const cabeca = [formatarDataCurta(dia.data), ...marcas].join(", ")
   return metas.length > 0 ? `${cabeca}: ${metas.join(", ")}` : cabeca
