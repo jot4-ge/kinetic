@@ -3,8 +3,8 @@
 // Celular, de cima para baixo: Hero (compacto ao rolar, sem avatar: o Perfil é
 // destino da navegação), identidade (Medalha, nome, jornada, métricas), Plano
 // atual (era, macros, sugestão de novo Plano, "Gerar novo plano"), Rotina de
-// treino (dias tocáveis abrem o horário do dia), Aparência (Sistema, Claro,
-// Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
+// treino (dias tocáveis abrem o horário do dia), Sua rotina (só para quem tem
+// Rotina informada, ADR-0032), Aparência (Sistema, Claro, Escuro), lista de segundo nível (Diário, Eras, Calendário) e rodapé. PC: as métricas
 // sobem para o Hero e o conteúdo vai para duas colunas.
 //
 // Sem Plano ativo: um cartão com a Medalha e "Criar plano" no lugar da
@@ -28,7 +28,9 @@ import { formatarPeso } from "@/features/progresso/progresso-core"
 import { numerarEras, ordenarPlanosRecentesPrimeiro, formatarDataCurta } from "@/features/historico/historico-core"
 import { VERSAO_APP } from "@/utils/versao"
 import { SeusDados } from "@/features/backup/SeusDados"
-import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDeTreino, Usuario } from "@/types"
+import { PainelRotina } from "@/features/rotina-informada/PainelRotina"
+import { ResumoDaRotina } from "@/features/rotina-informada/ResumoDaRotina"
+import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDesejada, RotinaDeTreino, Usuario } from "@/types"
 import {
   DIA_LETRA,
   DIA_NOME,
@@ -253,6 +255,20 @@ function Rotina({
   )
 }
 
+function SuaRotina({ rotina, onEditar }: { rotina: RotinaDesejada; onEditar: () => void }) {
+  return (
+    <Cartao como="section" className="perfil-tela__sua-rotina">
+      <Frontao nivel="secao" como="h2">
+        <span id="perfil-sua-rotina-titulo">Sua rotina</span>
+      </Frontao>
+      <ResumoDaRotina rotina={rotina} />
+      <Botao variante="secundario" grande onClick={onEditar}>
+        Editar rotina
+      </Botao>
+    </Cartao>
+  )
+}
+
 function Aparencia() {
   const { preferencia, setPreferencia } = useTheme()
   return (
@@ -355,15 +371,20 @@ export interface PerfilTelaProps {
   planos: readonly Plano[]
   pesoRecente: RegistroDePeso | null
   onSalvarRotina: (rotina: RotinaDeTreino) => Promise<void>
+  onSalvarRotinaDesejada: (rotina: RotinaDesejada) => Promise<void>
   /** Depois de importar um backup: o dono relê os dados. */
   onImportado: () => void
 }
 
-export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onImportado }: PerfilTelaProps) {
+export function PerfilTela({
+  hoje, usuario, plano, planos, pesoRecente, onSalvarRotina, onSalvarRotinaDesejada, onImportado,
+}: PerfilTelaProps) {
   const navigate = useNavigate()
   const celular = useCelular()
   const compacto = useHeroCompacto(celular)
   const [diaHorario, setDiaHorario] = useState<DiaDaSemana | null>(null)
+  const [editandoRotina, setEditandoRotina] = useState(false)
+  const rotinaDesejada = usuario.rotina_informada
 
   const inicio = inicioDaJornada(planos)
   const numeroEra = plano
@@ -404,6 +425,7 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
               <Identidade usuario={usuario} plano={plano} inicio={inicio} hoje={hoje} pesoRecente={pesoRecente} />
               <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={sugestao} onGerar={irParaOnboarding} />
               <Rotina plano={plano} rotina={usuario.rotina_treino} onEditar={setDiaHorario} />
+              {rotinaDesejada ? <SuaRotina rotina={rotinaDesejada} onEditar={() => setEditandoRotina(true)} /> : null}
             </>
           ) : (
             <SemPlano onCriar={irParaOnboarding} />
@@ -423,6 +445,17 @@ export function PerfilTela({ hoje, usuario, plano, planos, pesoRecente, onSalvar
         onFechar={() => setDiaHorario(null)}
         onSalvar={onSalvarRotina}
       />
+      {rotinaDesejada ? (
+        <PainelRotina
+          aberto={editandoRotina}
+          rotina={rotinaDesejada}
+          onFechar={() => setEditandoRotina(false)}
+          onSalvar={async (rotina) => {
+            await onSalvarRotinaDesejada(rotina)
+            setEditandoRotina(false)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

@@ -44,6 +44,9 @@
 //   informação, não é botão; variante tracejada para dado de leitura) e
 //   MarcoLinhaDoTempo (ponto e fio de uma <ol> de Eras). Hero.eyebrow aceita
 //   um nó (a trilha "Perfil › Diário" com link, no PC); Icone ganhou "peso".
+// - Rotina informada (ADR-0032): EscolhaMultipla, componente novo fora da lista do
+//   DS. São os chips da Escolha com caixas de seleção nativas, para marcar mais de
+//   um (dias, o que evitar, suplementos).
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -74,5 +77,6 @@ export { Navegacao, type ItemNavegacao, type NavegacaoProps } from "./Navegacao/
 export { Numero, type NumeroProps } from "./Numero/Numero"
 export { Painel, type PainelProps } from "./Painel/Painel"
 export { Escolha, type EscolhaProps, type OpcaoEscolha } from "./Escolha/Escolha"
+export { EscolhaMultipla, type EscolhaMultiplaProps, type OpcaoEscolhaMultipla } from "./EscolhaMultipla/EscolhaMultipla"
 export { Seguiu, type SeguiuProps, type ValorSeguiu } from "./Seguiu/Seguiu"
 export { Simbolo, type SimboloProps } from "./Simbolo/Simbolo"

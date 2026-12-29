@@ -3,15 +3,17 @@
 //
 // Lê o Usuario, os Planos (o ativo e os arquivados, para as Eras e o início
 // da jornada) e a pesagem mais recente. Só grava a Rotina de treino (mesmo
-// caminho da Semana, gravarRotina) e, via useTheme, a preferência de tema.
+// caminho da Semana, gravarRotina), a rotina desejada (ADR-0032) e, via useTheme,
+// a preferência de tema.
 
 import { useCallback, useEffect, useState } from "react"
 import { Navigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { gravarRotina } from "@/features/semana/gravar-rotina"
+import { gravarRotinaDesejada } from "@/features/rotina-informada/rotina-informada-core"
 import { formatarISODate } from "@/utils/data"
-import type { ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDeTreino, Usuario } from "@/types"
+import type { ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDesejada, RotinaDeTreino, Usuario } from "@/types"
 import { PerfilTela } from "./PerfilTela"
 
 interface Estado {
@@ -61,9 +63,25 @@ export function PerfilPage() {
     [persistencia, estado],
   )
 
+  const salvarRotinaDesejada = useCallback(
+    async (rotina: RotinaDesejada) => {
+      if (!estado) return
+      const usuario = await gravarRotinaDesejada(persistencia.usuarios, estado.usuario, rotina)
+      setEstado((e) => e && { ...e, usuario })
+    },
+    [persistencia, estado],
+  )
+
   // Sem Usuario ainda (antes do onboarding): o lugar é o onboarding.
   if (semUsuario) return <Navigate to="/onboarding" replace />
   if (!estado) return null
 
-  return <PerfilTela {...estado} onSalvarRotina={salvarRotina} onImportado={() => setVersaoDosDados((v) => v + 1)} />
+  return (
+    <PerfilTela
+      {...estado}
+      onSalvarRotina={salvarRotina}
+      onSalvarRotinaDesejada={salvarRotinaDesejada}
+      onImportado={() => setVersaoDosDados((v) => v + 1)}
+    />
+  )
 }

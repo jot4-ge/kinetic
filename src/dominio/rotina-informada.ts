@@ -11,6 +11,19 @@ export type MotivoDaDiferenca =
   | "dias" | "tempo" | "nivel" | "local"
   | "refeicoes" | "refeicao-livre" | "horarios" | "suplementos" | "restricoes"
 
+const DIA = 24 * 60
+const VIGILIA_MINIMA = 12 * 60 // a do Motor (criarMolde)
+
+const minutosDe = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3))
+// Antes de acordar no relógio = na madrugada seguinte.
+const depoisDe = (acordar: number, minutos: number) => (minutos < acordar ? minutos + DIA : minutos)
+
+/** Ao menos 12 horas entre acordar e dormir, o mínimo para gerar um Plano. */
+export function temVigiliaMinima({ acordar, dormir }: Pick<RotinaInformada, "acordar" | "dormir">): boolean {
+  const de = minutosDe(acordar)
+  return depoisDe(de, minutosDe(dormir)) - de >= VIGILIA_MINIMA
+}
+
 const emOrdem = (lista: readonly string[] = []) => [...new Set(lista)].sort()
 
 // Cada parte numa forma única: o que dá o mesmo Plano fica igual.
