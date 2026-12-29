@@ -13,6 +13,7 @@ import type {
   AtividadeLivre, AtividadeLivreId, ISODate, ISOTimestamp, PlanoAtivo, PlanoId, RegistroDeAderencia,
   RegistroDePeso, RegistroId, RegistroPesoId, Usuario, UsuarioId,
 } from "@/types"
+import { BANCO_EXERCICIOS } from "@/banco-opcoes"
 import { gerarPlano } from "@/motor-geracao"
 
 let contador = 0
@@ -143,6 +144,23 @@ describe("migração do banco para a v3", () => {
     expect(db.objectStoreNames.contains("registros_peso")).toBe(true)
     expect(db.objectStoreNames.contains("atividades_livres")).toBe(true)
     expect(await createIdbAdapter(db).registros.buscar(registro.id)).toEqual(registro)
+    db.close()
+  })
+
+  it.each([1, 2] as const)("banco v%i com exercícios antigos migra e sincroniza (ADR-0031)", async (versao) => {
+    const nomeDb = nome()
+    await criarBancoAntigo(nomeDb, versao)
+    const antigo = await openDB(nomeDb, versao)
+    await antigo.put("exercicios", { ...BANCO_EXERCICIOS[0], nome: "Nome antigo" })
+    antigo.close()
+
+    const db = await openDb(nomeDb)
+    const adapter = createIdbAdapter(db)
+    expect(db.version).toBe(3)
+    expect(new Set(await adapter.exercicios.listarTodos())).toEqual(new Set(BANCO_EXERCICIOS))
+    expect(await adapter.usuarios.buscar(uid)).toEqual(usuario)
+    expect(await adapter.planos.buscar(plano.id)).toEqual(plano)
+    expect(await adapter.registros.buscar(registro.id)).toEqual(registro)
     db.close()
   })
 
