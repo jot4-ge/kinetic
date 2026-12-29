@@ -5,6 +5,8 @@ import "./Escolha.css"
 export interface OpcaoEscolha<T extends string> {
   valor: T
   rotulo: string
+  /** Uma linha de explicação, abaixo do rótulo. */
+  apoio?: string
 }
 
 export interface EscolhaProps<T extends string> {
@@ -46,7 +48,7 @@ export function Escolha<T extends string>({
         {opcoes.map((opcao) => {
           const ativo = opcao.valor === valor
           return (
-            <label key={opcao.valor} className={cx("k-escolha__opcao", ativo && "is-ativo")}>
+            <label key={opcao.valor} className={cx("k-escolha__opcao", !!opcao.apoio && "k-escolha__opcao--com-apoio", ativo && "is-ativo")}>
               <input
                 type="radio"
                 className="k-escolha__radio"
@@ -56,6 +58,7 @@ export function Escolha<T extends string>({
                 onChange={() => onChange?.(opcao.valor)}
               />
               <span>{opcao.rotulo}</span>
+              {opcao.apoio ? <span className="k-escolha__apoio">{opcao.apoio}</span> : null}
             </label>
           )
         })}

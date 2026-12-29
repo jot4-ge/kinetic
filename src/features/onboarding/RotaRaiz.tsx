@@ -10,7 +10,7 @@ import { Navigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { ID_USUARIO_LOCAL } from "./onboarding-core"
 
-type Destino = "/hoje" | "/onboarding"
+type Destino = "/hoje" | "/onboarding?passo=voce"
 
 export function RotaRaiz() {
   const persistencia = usePersistencia()
@@ -22,10 +22,10 @@ export function RotaRaiz() {
       .buscar(ID_USUARIO_LOCAL)
       .then((usuario) => {
         if (!ativo) return
-        setDestino(usuario && usuario.plano_ativo_id ? "/hoje" : "/onboarding")
+        setDestino(usuario && usuario.plano_ativo_id ? "/hoje" : "/onboarding?passo=voce")
       })
       .catch(() => {
-        if (ativo) setDestino("/onboarding")
+        if (ativo) setDestino("/onboarding?passo=voce")
       })
     return () => {
       ativo = false

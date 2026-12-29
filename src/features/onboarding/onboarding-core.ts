@@ -14,10 +14,9 @@ import type {
 } from "@/types"
 
 // ─── Modo do formulário (derivado do estado persistido) ───────────────────────
-// O formulário de Plano tem dois modos, decididos NÃO pela URL mas pela
-// existência de um Plano Ativo do Usuário (impossível de dessincronizar):
-//   "inicial"      — primeiro uso, sem Usuario/Plano ainda: formulário vazio,
-//                    submissão gera direto.
+// /onboarding tem dois modos, decididos NÃO pela URL mas pela existência de um
+// Plano Ativo do Usuário (impossível de dessincronizar):
+//   "inicial"      — primeiro uso, sem Usuario/Plano ainda: os passos (ADR-0033).
 //   "regeneracao"  — já há um Plano Ativo: formulário pré-preenchido com os
 //                    dados atuais, submissão confirma o arquivamento (ADR-0002)
 //                    antes de gerar.
@@ -45,6 +44,14 @@ export const FAIXA_PESO_KG   = { min: 30, max: 300 } as const
 export const FAIXA_ALTURA_CM = { min: 100, max: 250 } as const
 export const FAIXA_IDADE     = { min: IDADE_MINIMA, max: 100 } as const
 export const NOME_TAMANHO_MAXIMO = 80
+
+export const FATOR_LABEL: Record<FatorAtividade, string> = {
+  Sedentario: "Sedentário",
+  LevementeAtivo: "Levemente ativo",
+  ModeramenteAtivo: "Moderadamente ativo",
+  MuitoAtivo: "Muito ativo",
+  ExtremamenteAtivo: "Extremamente ativo",
+}
 
 // ─── Formulário ───────────────────────────────────────────────────────────────
 
@@ -198,7 +205,7 @@ export interface DepsConstrucao {
 
 // A rotina que o Motor recebe: a desejada mais o horário de treino, que só mora na
 // Rotina de treino (ADR-0032). Horário de um dia sem treino fica de fora.
-function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): RotinaInformada {
+export function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): RotinaInformada {
   const doDia = (agenda?.treinos ?? []).filter(t => rotina.dias_treino.includes(t.dia_da_semana))
   if (doDia.length === 0) return rotina
   return { ...rotina, horario_treino: Object.fromEntries(doDia.map(t => [t.dia_da_semana, t.horario])) }
@@ -210,11 +217,15 @@ function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): Ro
 //
 // Com `rotina` (ADR-0032), o Usuario guarda a desejada, e o Plano, a que o Motor
 // recebeu. Sem ela, o Plano sai do cronograma padrão e não ganha o campo.
+//
+// Com `agenda`, a Rotina de treino passa a ser ela (ADR-0033): no primeiro uso não
+// há Usuario de onde tirá-la. Sem ela, vale a de `atual`.
 export function construirUsuarioEPlano(
   entrada: EntradaCalculo & { nome: string },
   deps: DepsConstrucao,
   atual: Usuario | null = null,
   rotina?: RotinaDesejada,
+  agenda: RotinaDeTreino | undefined = atual?.rotina_treino,
 ): { usuario: Usuario; plano: PlanoAtivo; avisos: readonly AvisoDaGeracao[] } {
   const criado_em = deps.agora().toISOString() as ISOTimestamp
   const inicio = formatarISODate(deps.agora())
@@ -222,7 +233,7 @@ export function construirUsuarioEPlano(
 
   // Sem rotina, o Motor usa o cronograma padrão. Os avisos vão para a tela e não
   // são gravados (ADR-0029).
-  const informada = rotina && comHorarioDeTreino(rotina, atual?.rotina_treino)
+  const informada = rotina && comHorarioDeTreino(rotina, agenda)
   const { plano: conteudo, avisos } = gerarPlanoComAvisos(informada ? { ...entrada, rotina: informada } : entrada)
 
   const plano: PlanoAtivo = {
@@ -247,6 +258,7 @@ export function construirUsuarioEPlano(
     objetivo: entrada.objetivo,
     plano_ativo_id: planoId,
     ...(rotina && { rotina_informada: rotina }),
+    ...(agenda && { rotina_treino: agenda }),
   }
 
   return { usuario, plano, avisos }

@@ -366,6 +366,10 @@ informada. Falta:
 - uma saída no formulário "Novo plano": ele não tem navegação nem botão para voltar
   ao Perfil, e quem desiste depende do voltar do aparelho. Já era assim antes da
   oferta, mas agora mais gente chega lá.
+- **Zero dias no Perfil (vai para o PR 4 da fase 5):** quem escolhe "Não vou treinar
+  agora" grava a rotina sem os dados de treino, e o Perfil mostra os padrões do Motor
+  (60 min, intermediário, academia), que a pessoa não respondeu. Deve dizer "Sem
+  treino" (ADR-0033).
 
 ---
 
@@ -648,6 +652,9 @@ As capturas `semana/dia-sem-plano-light-desktop` e `dia-sem-plano-dark-desktop`
 oscilam alguns pixels entre rodadas, sem mudança de código: ruído conhecido. Em
 29/12/2026 foram 3 pixels, com 1 nível de cor de diferença, e o mesmo código também
 deu capturas idênticas.
+
+A captura `diario/era-1-dark-desktop` oscila igual: em 29/12/2026, 3 pixels com 1
+nível de cor em uma rodada completa, e idêntica nas outras com o mesmo código.
 
 ---
 

@@ -1,7 +1,7 @@
-// Avisos da geração no onboarding (ADR-0029): menor de 18 em Cutting e meta
-// abaixo do piso aparecem antes de gravar, no primeiro Plano e na regeneração
-// (quem já tem Plano). Harness em memória, sem banco;
-// pessoas fictícias ("Atleta").
+// Avisos da geração em "Novo plano", para quem já tem Plano (ADR-0029): menor de 18
+// em Cutting e meta abaixo do piso aparecem antes de gravar. Os do primeiro uso estão
+// em onboarding-fluxo.spec.ts. Harness em memória, sem banco; pessoas fictícias
+// ("Atleta").
 
 import { test, expect, type Page } from "@playwright/test"
 import { esperarEstavel } from "./util/esperar-estavel"
@@ -28,25 +28,6 @@ async function preencher(page: Page, idade: string, objetivo = "Cutting") {
 }
 
 for (const tema of ["light", "dark"] as const) {
-  test(`primeiro plano, menor em Cutting: avisa, deixa voltar e gera Manutenção — ${tema}`, async ({ page }, testInfo) => {
-    await page.emulateMedia({ colorScheme: tema })
-    await abrir(page, "plano=nenhum")
-    await preencher(page, "16")
-    await page.getByRole("button", { name: "Gerar plano" }).click()
-    await expect(page.getByRole("heading", { name: "Antes de gerar" })).toBeVisible()
-    await expect(page.getByRole("alert")).toContainText(MENOR)
-    await expect(page.getByText("Isto arquiva seu plano atual.")).toHaveCount(0)
-    await esperarEstavel(page)
-    await page.screenshot({ path: `e2e/capturas/onboarding/aviso-menor-${tema}-${testInfo.project.name}.png`, fullPage: true })
-
-    await page.getByRole("button", { name: "Cancelar" }).click()
-    await expect(page.getByLabel("Idade", { exact: true })).toHaveValue("16")
-    await page.getByRole("button", { name: "Gerar plano" }).click()
-    await page.getByRole("button", { name: "Gerar plano" }).click()
-    await page.getByRole("link", { name: "Perfil" }).first().click()
-    await expect(page.locator(".perfil-tela__objetivo")).toHaveText("Manutenção")
-  })
-
   test(`novo plano com a meta no piso: o aviso vem com a confirmação de arquivar — ${tema}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: tema })
     await abrir(page, "")
@@ -91,11 +72,4 @@ test("novo plano sem ajuste: só a confirmação de arquivar, sem aviso", async 
   await page.getByRole("button", { name: "Continuar" }).click()
   await expect(page.getByText("Isto arquiva seu plano atual.")).toBeVisible()
   await expect(page.getByRole("alert")).toHaveCount(0)
-})
-
-test("sem ajuste, o primeiro plano gera direto, sem a etapa a mais", async ({ page }) => {
-  await abrir(page, "plano=nenhum")
-  await preencher(page, "30", "Bulk")
-  await page.getByRole("button", { name: "Gerar plano" }).click()
-  await expect(page.getByRole("link", { name: "Hoje" }).first()).toHaveAttribute("aria-current", "page")
 })

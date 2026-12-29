@@ -1,0 +1,37 @@
+/* ─── Onboarding por passos (ADR-0033) ────────────────────────────────────────
+   Só composição dos componentes de src/ui/. A moldura é .k-passo; o resumo reusa
+   .resumo-rotina (rotina-informada.css).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.k-passo .k-cartao { gap: var(--ui-space-5); min-width: 0; }
+.k-passo .k-campo__input { width: 100%; min-width: 0; }
+
+.onboarding__grupo { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.onboarding__dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4) var(--ui-space-3); align-items: start; }
+
+.k-passo .onboarding__dias .k-escolha__opcoes { gap: var(--ui-space-1); }
+.k-passo .onboarding__dias .k-escolha__opcao { padding: 0; }
+.k-passo .onboarding__justa .k-escolha__opcao { padding: var(--ui-space-1); }
+
+.onboarding__regiao:empty { display: none; }
+.onboarding__nota {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ouro-tint);
+  font: 400 14px/20px var(--ui-font-body);
+  color: var(--text);
+}
+
+.onboarding__quando { margin: 0; font: 500 14px/20px var(--ui-font-body); color: var(--text); }
+.onboarding__proposta { display: grid; gap: var(--ui-space-2); }
+.k-passo .onboarding__hora { font-family: var(--ui-font-data); font-variant-numeric: tabular-nums; }
+
+.onboarding__aviso { margin: 0; }
+.onboarding__metas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-4) var(--ui-space-3); }
+.onboarding__metas > :first-child { grid-column: 1 / -1; }
+
+.onboarding__resposta { display: grid; gap: var(--ui-space-1); }
+.onboarding__resposta + .onboarding__resposta { padding-top: var(--ui-space-4); border-top: 1px solid var(--border-hairline); }
+.onboarding__resposta-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); }
+.onboarding__resposta-topo .k-botao { margin-right: calc(-1 * var(--ui-space-4)); }

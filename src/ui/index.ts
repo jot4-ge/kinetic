@@ -47,6 +47,10 @@
 // - Rotina informada (ADR-0032): EscolhaMultipla, componente novo fora da lista do
 //   DS. São os chips da Escolha com caixas de seleção nativas, para marcar mais de
 //   um (dias, o que evitar, suplementos).
+// - Onboarding por passos (ADR-0033): Passo, componente novo fora da lista do DS — a
+//   moldura de um passo (símbolo, progresso, título, Voltar e Continuar). BarraProgresso
+//   aceita `texto` no lugar dos números; as opções da Escolha, uma linha de apoio;
+//   EscolhaMultipla, `erro`.
 
 export { Anel, type AnelProps } from "./Anel/Anel"
 export type { EstadoAnel } from "./Anel/anel-core"
@@ -78,5 +82,6 @@ export { Numero, type NumeroProps } from "./Numero/Numero"
 export { Painel, type PainelProps } from "./Painel/Painel"
 export { Escolha, type EscolhaProps, type OpcaoEscolha } from "./Escolha/Escolha"
 export { EscolhaMultipla, type EscolhaMultiplaProps, type OpcaoEscolhaMultipla } from "./EscolhaMultipla/EscolhaMultipla"
+export { Passo, type PassoProps } from "./Passo/Passo"
 export { Seguiu, type SeguiuProps, type ValorSeguiu } from "./Seguiu/Seguiu"
 export { Simbolo, type SimboloProps } from "./Simbolo/Simbolo"
