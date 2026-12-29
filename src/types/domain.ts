@@ -307,7 +307,8 @@ export type RotinaDesejada = Omit<RotinaInformada, "horario_treino"> & { readonl
 // ─── Rotina de treino (embedded inside Usuario) — ADR-0021 ───────────────────
 // Mutável, fora do Plano. Os DIAS de treino vêm das sessões do Plano vigente;
 // a Rotina só diz horário e duração de cada um. Entrada de dia sem sessão é
-// ignorada na leitura. Planejamento: não entra na Aderência nem no Motor.
+// ignorada na leitura. Planejamento: não entra na Aderência. O Motor só recebe o
+// horário, e só quando há Rotina informada (ADR-0032).
 
 export interface TreinoNaRotina {
   readonly dia_da_semana: DiaDaSemana

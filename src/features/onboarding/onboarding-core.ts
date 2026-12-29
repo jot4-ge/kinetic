@@ -10,7 +10,7 @@
 import type {
   UsuarioId, PlanoId, ISOTimestamp,
   ObjetivoDePlano, FatorAtividade,
-  Usuario, PlanoAtivo,
+  Usuario, PlanoAtivo, RotinaDeTreino, RotinaDesejada, RotinaInformada,
 } from "@/types"
 
 // ─── Modo do formulário (derivado do estado persistido) ───────────────────────
@@ -196,21 +196,34 @@ export interface DepsConstrucao {
   agora: () => Date
 }
 
+// A rotina que o Motor recebe: a desejada mais o horário de treino, que só mora na
+// Rotina de treino (ADR-0032). Horário de um dia sem treino fica de fora.
+function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): RotinaInformada {
+  const doDia = (agenda?.treinos ?? []).filter(t => rotina.dias_treino.includes(t.dia_da_semana))
+  if (doDia.length === 0) return rotina
+  return { ...rotina, horario_treino: Object.fromEntries(doDia.map(t => [t.dia_da_semana, t.horario])) }
+}
+
 // `atual` é o Usuario já gravado (null no primeiro uso): gerar de novo troca só o
 // que vem do formulário e o Plano ativo. O resto, como a Rotina de treino
 // (ADR-0021) e o criado_em, continua como estava.
+//
+// Com `rotina` (ADR-0032), o Usuario guarda a desejada, e o Plano, a que o Motor
+// recebeu. Sem ela, o Plano sai do cronograma padrão e não ganha o campo.
 export function construirUsuarioEPlano(
   entrada: EntradaCalculo & { nome: string },
   deps: DepsConstrucao,
   atual: Usuario | null = null,
+  rotina?: RotinaDesejada,
 ): { usuario: Usuario; plano: PlanoAtivo; avisos: readonly AvisoDaGeracao[] } {
   const criado_em = deps.agora().toISOString() as ISOTimestamp
   const inicio = formatarISODate(deps.agora())
   const planoId = deps.gerarId() as PlanoId
 
-  // dias_treino omitido → o Motor usa o cronograma padrão. Os avisos vão para a
-  // tela e não são gravados (ADR-0029).
-  const { plano: conteudo, avisos } = gerarPlanoComAvisos(entrada)
+  // Sem rotina, o Motor usa o cronograma padrão. Os avisos vão para a tela e não
+  // são gravados (ADR-0029).
+  const informada = rotina && comHorarioDeTreino(rotina, atual?.rotina_treino)
+  const { plano: conteudo, avisos } = gerarPlanoComAvisos(informada ? { ...entrada, rotina: informada } : entrada)
 
   const plano: PlanoAtivo = {
     ...conteudo,
@@ -219,6 +232,7 @@ export function construirUsuarioEPlano(
     autor_id: ID_USUARIO_LOCAL, // ADR-0004: autoria = posse na Camada 1
     criado_em,
     vigencia: { status: "ativo", inicio },
+    ...(informada && { rotina_informada: informada }),
   }
 
   const usuario: Usuario = {
@@ -232,6 +246,7 @@ export function construirUsuarioEPlano(
     // O que a pessoa pediu; o Plano grava o efetivo (menor de 18, ADR-0029).
     objetivo: entrada.objetivo,
     plano_ativo_id: planoId,
+    ...(rotina && { rotina_informada: rotina }),
   }
 
   return { usuario, plano, avisos }
