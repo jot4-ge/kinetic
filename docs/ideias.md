@@ -328,7 +328,8 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
 - **4.** Divisão de treino por número de dias (ADR-0030), em cinco PRs: 4a (ADR,
   referência congelada e classificação dos exercícios), 4b (divisão por dias), 4c
   (tempo, experiência, menores e avisos), sincronização do Banco de exercícios e
-  4d (curadoria e casa com halteres).
+  4d (curadoria e casa com halteres). Depois, em PR próprio com ADR, guardar rotina,
+  restrições e suplementos e oferecer Plano novo quando a rotina muda, antes da 5.
 - **5.** Onboarding novo: perguntas, consentimento e campos opcionais. Depende
   de 3 e 4.
 - **6.** Revisão de nutricionista e de profissional de educação física. As duas
@@ -353,19 +354,33 @@ por menores, que não recebem plano com déficit sem essa revisão.
 
 A classificação dos exercícios (local e nível), os tempos por treino, os limites
 para menores e iniciantes e a própria divisão por número de dias são escolha de
-produto, sem revisão profissional. A lista completa está no ADR-0030 ("Depende de
+produto, sem revisão profissional.
+
+**Prioridade, a resolver antes do onboarding (fase 5):** "Panturrilha em pé (carga
+máxima)" é o único exercício de panturrilha do Banco e chega também a menores de 18
+anos. O nome prescreve carga. A curadoria do PR 4d decide entre trocar o nome,
+incluir outro exercício ou tirá-lo dos menores, com a opinião do profissional.
+
+Os limites para menores de hoje são só dois, provisórios: sem nível avançado e sem
+exercício "até a falha". Dias, tempo, séries e carga não são limitados. A lista completa está no ADR-0030 ("Depende de
 profissional de educação física"), e a revisão faz parte da fase 6.
 
 ---
 
-## Divisão de treino: o que ficou em aberto no PR 4b (ADR-0030)
+## Divisão de treino: o que ficou em aberto nos PRs 4b e 4c (ADR-0030)
 
-- **Bíceps, tríceps e panturrilha sem exercício próprio (PRs 4c e 4d).** Com 6
+- **Bíceps, tríceps e panturrilha sem exercício próprio (PR 4d).** Com 6
   exercícios por sessão, 28 das 127 combinações de dias ficam assim, todas de
   corpo inteiro: 1 dia (7) e 2 dias separados (14) sem os três; 3 dias separados
   (7) sem bíceps e tríceps. As vagas existem, mas são as últimas da lista e ficam
-  de fora em 60 min. Rever no 4c, com o tempo por treino, e no 4d, com a
-  curadoria.
+  de fora em 60 min. Com 75 min, bíceps e tríceps entram; quem treina 1 dia ou 2
+  dias separados segue sem panturrilha. Rever no 4d, com a curadoria.
+- **Pernas do iniciante em 75 min (PR 4d).** A sessão tem 6 exercícios, e não 8:
+  faltam exercícios de quadríceps e de posterior de coxa para esse nível.
+- **Sessão vazia no Hoje e na Semana (PR 4d).** Em casa sem equipamento um dia pode
+  ficar sem exercício. O Hoje mostraria "Dia de treino" com "Treino do dia",
+  "0 séries · 0 exercícios" e o subtítulo "Sem treino". As duas telas precisam de um
+  texto próprio, a decidir. É pré-requisito para o onboarding oferecer "casa".
 - **Exercícios de perna repetidos (PR 4d).** Com 4 dias ou mais, stiff romeno,
   cadeira extensora, mesa flexora e panturrilha em pé aparecem duas vezes na
   semana: a academia tem poucos exercícios de perna para o nível intermediário.

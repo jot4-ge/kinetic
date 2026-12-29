@@ -14,7 +14,7 @@ As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor
 | 4 | **Nenhum dia pedido fica sem sessão**, e nenhum grupo principal cai em dois dias seguidos. Domingo e segunda são seguidos. | 4b |
 | 5 | Sete dias são aceitos, com uma sessão mais curta só de abdômen e um aviso, sem alegação de saúde. | 4b |
 | 6 | **O tempo por treino limita só o número de exercícios**, cortando do fim de uma lista em ordem de prioridade. As séries não mudam: são fixas no Banco, e variá-las exigiria mudar o schema. | 4c |
-| 7 | A experiência e o local filtram os exercícios e **nunca são relaxados**. | 4c |
+| 7 | A experiência e o local filtram os exercícios e **nunca são relaxados**: valem os do nível pedido e os abaixo, nunca acima. | 4c |
 | 8 | Só o local academia tem cobertura até o PR 4d, que abre casa com halteres. Até lá, **local = casa não relaxa o filtro**: o Motor devolve o treino incompleto, com o aviso de cobertura insuficiente. O onboarding da fase 5 só oferece "casa" depois do 4d. | 4c, 4d |
 | 9 | Menores de 18 anos não recebem exercício de nível avançado nem até a falha. | 4c |
 | 10 | Os avisos são calculados na geração e **nunca gravados no Plano**, no contrato do ADR-0029. | 4b (sete dias), 4c (os outros) |
@@ -37,7 +37,15 @@ As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor
 
 Com sete dias, a sessão de abdômen é a do segundo dia de treino da semana (terça).
 
-**Como a sessão é montada (4b).** Cada sessão tem uma lista de vagas em ordem de prioridade, e cada vaga pede um padrão de movimento (`divisoes.ts`). A vaga fica com o exercício menos usado na semana e, no empate, com o primeiro na ordem do Banco, sem repetir na mesma sessão. Vaga sem exercício que sirva fica de fora: nada é improvisado. Até o 4c, vale 60 min (6 exercícios), academia e nível intermediário. Dia repetido ou desconhecido na rotina é erro, e rotina sem dias dá um Plano sem sessões.
+**Como a sessão é montada (4b).** Cada sessão tem uma lista de vagas em ordem de prioridade, e cada vaga pede um padrão de movimento (`divisoes.ts`). A vaga fica com o exercício menos usado na semana e, no empate, com o primeiro na ordem do Banco, sem repetir na mesma sessão. Vaga sem exercício que sirva fica de fora: nada é improvisado. Sem o campo `treino` na rotina, vale 60 min (6 exercícios), academia e nível intermediário. Dia repetido ou desconhecido na rotina é erro, e rotina sem dias dá um Plano sem sessões.
+
+**Tempo, experiência e local (4c).** Entram pelo campo opcional `treino` da Rotina informada (`tempo_min`, `experiencia`, `local`), que não é gravado no Plano nem no Usuário. Valor desconhecido é erro. Três ajustes na montagem:
+
+- no Corpo inteiro B, os ombros são a terceira vaga: com 30 ou 45 min, só quem treina 1 dia por semana fica sem eles;
+- quando a sessão sairia igual a outra da semana, a próxima vaga da lista entra no lugar do último exercício;
+- quando não há composto para o nível e o local, a vaga aceita o isolado do mesmo grupo. É o caso de ombros e posterior de coxa do iniciante.
+
+**Avisos do 4c.** Um para o grupo grande que não coube no tempo, um para o Banco que não tem exercício que baste e um para o menor de 18 anos que pede o nível avançado. O segundo só sai quando uma sessão fica menor do que o tempo permite ou quando falta exercício para um grupo grande; usar um nível abaixo do pedido, sozinho, não gera aviso. Em casa sem equipamento, um dia pode ficar com a sessão vazia: ela continua no Plano, com o aviso.
 
 **Ids das sessões.** As novas têm id próprio, com o dia e a sessão (`sessao-terca-puxar-a`). Os antigos (`sessao-terca`) continuam valendo: as telas procuram a sessão pelo dia da semana, não pelo id. O schema do Plano não mudou.
 
@@ -61,17 +69,35 @@ Os ombros ficam todos em Empurrar, inclusive o posterior: em Puxar, o mesmo grup
 | Panturrilha | 1 / 1 / 1 | 0 | 0 |
 | Abdômen | 4 / 5 / 5 | 3 / 4 / 4 | 3 / 4 / 4 |
 
-Glúteo só aparece como grupo secundário, em três exercícios. Na academia, com 60 min ou mais, um protótipo cobriu peito, costas, ombros, quadríceps e isquiotibiais nas 127 combinações. Em casa não há nenhum exercício de perna.
+Glúteo só aparece como grupo secundário, em três exercícios. Na academia, com 60 ou 75 min, peito, costas, ombros, quadríceps e isquiotibiais aparecem nas 127 combinações, em qualquer nível. Em casa não há nenhum exercício de perna.
 
 **PRs:**
 
 - **4a:** este ADR, a referência congelada e a classificação dos exercícios. Nada muda no que o Motor gera.
 - **4b:** a divisão por número de dias, só com Rotina informada, e o aviso de sete dias. Nada muda no app até o onboarding da fase 5 enviar a rotina.
-- **4c:** tempo, experiência, regra de menores e os outros avisos; e a pergunta aberta abaixo, se aprovada.
+- **4c:** tempo, experiência, local, regra de menores e os outros avisos. Só o Motor.
 - **Sincronização do Banco de exercícios**, em PR próprio antes do 4d. O aparelho só recebe a lista de exercícios na primeira abertura do app: um exercício novo não chegaria a quem já usa e sumiria da sessão sem aviso. A sincronização só adiciona ou atualiza por id, nunca apaga nem altera dados do usuário. Se precisar subir `DB_VERSION`, para e volta para decisão.
-- **4d:** curadoria e casa com halteres.
+- **4d:** curadoria, casa com halteres e o tratamento da sessão vazia no Hoje e na Semana: um texto próprio, em vez de "0 séries · 0 exercícios". Esse tratamento é **pré-requisito para o onboarding oferecer "casa"**.
+- **Oferecer Plano novo quando a rotina muda** (abaixo), em PR próprio, com ADR e aprovação separados: depois do 4d, junto da persistência de rotina, restrições e suplementos, e antes do onboarding da fase 5.
 
-**Pergunta aberta (não implementada): mudar a rotina oferece um Plano novo?** O ADR-0021 diz que "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo". Com a divisão gravada no Plano, mudar dias, tempo, experiência ou local não muda o treino. A proposta é revisar esse trecho: a mudança **oferece** um Plano novo, reaproveitando a sugestão do [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (a que hoje aparece quando o peso diverge), **sem forçar**. Quem recusa fica com o Plano como está. Horário e duração de cada dia continuam mudando à vontade, como hoje. Só entra no PR 4c, com capturas para validação visual do dono do projeto. Até lá, o ADR-0021 vale como está.
+**Mudar a rotina oferece um Plano novo (alternativa B escolhida, não implementada).** O ADR-0021 diz que "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo". Com a divisão gravada no Plano, mudar dias, tempo, experiência ou local não muda o treino. Esse trecho será revisado: a mudança **oferece** um Plano novo, reaproveitando a sugestão do [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (a que hoje aparece quando o peso diverge), **sem forçar**. Quem recusa fica com o Plano como está. Horário e duração de cada dia continuam mudando à vontade, como hoje. Entra no PR próprio citado acima, com capturas para validação visual do dono do projeto. Até lá, o ADR-0021 vale como está.
+
+**As alternativas de interface.** Valem para dias, tempo por treino, experiência e local. Horário e duração de cada dia seguem fora disso.
+
+| | Onde o convite aparece | Hoje e Semana enquanto a rotina diverge |
+|---|---|---|
+| A | Só no cartão "Plano atual" do Perfil, no lugar da sugestão do ADR-0018 | Sem mudança: mostram o Plano |
+| **B (escolhida)** | Ao salvar a mudança ("Gerar plano novo" ou "Manter o atual") e, para quem mantém, o convite do Perfil como em A | Sem mudança: mostram o Plano |
+| C | Como B, mais uma linha em Hoje e na Semana | Mostram o Plano e a linha "Sua rotina mudou. Este treino é do plano atual." |
+
+- **Nas três:** nada muda sem a pessoa aceitar. Aceitar passa pela confirmação de hoje (o Plano atual é arquivado) e pelos avisos da geração. O Plano arquivado e os Registros não mudam. O Plano novo começa uma Era e traz treino e cardápio novos: o pré-treino acompanha os dias novos.
+- **Quem mantém o atual** fica com treino e cardápio congelados, inclusive o pré-treino nos dias antigos. A Aderência segue contando os dias do Plano.
+- **Peso e rotina ao mesmo tempo:** um convite só, com os dois motivos.
+- **Por que B:** pergunta na hora em que a pessoa mudou algo, sem repetir o aviso em telas de uso diário. A é fácil de não ver, porque a pessoa salva e nada acontece. C deixa um aviso fixo para quem já escolheu manter.
+- **Custo comum:** o app precisa guardar a rotina desejada e a que gerou o Plano, para comparar. São campos opcionais novos no Usuário: é mudança de schema, e por isso tem ADR e PR próprios. Sem a segunda, só a mudança de dias seria percebida.
+- **Mais Eras:** cada aceite cria uma, o efeito que o ADR-0021 queria evitar. Por isso o app oferece e não força.
+
+**Pendência prioritária para o profissional de educação física, a resolver antes do onboarding:** "Panturrilha em pé (carga máxima)" é o único exercício de panturrilha do Banco, e por isso chega também a menores de 18 anos. O nome prescreve carga. Fica para a curadoria do 4d: trocar o nome, incluir outro exercício ou tirá-lo dos menores.
 
 **Depende de profissional de educação física**, antes de o app ser usado por terceiros. A fase 6, que era só do nutricionista, passa a incluir essa revisão:
 
