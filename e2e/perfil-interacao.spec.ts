@@ -136,6 +136,25 @@ test("Rotina sem horário: os dias do Plano com 'Sem horário definido'", async 
   await expect(cartao(page, "Rotina de treino")).toContainText("Sem horário definido")
 })
 
+test("gerar novo plano mantém o horário e a duração da Rotina de treino", async ({ page }) => {
+  await abrir(page)
+  const resumo = cartao(page, "Rotina de treino").locator(".perfil-tela__resumo-linhas")
+  await cartao(page, "Rotina de treino").getByRole("button", { name: /^Segunda-feira, dia de treino/ }).click()
+  await painel(page).getByLabel("Hora").fill("19:00")
+  await painel(page).getByLabel("Duração (min)").fill("45")
+  await painel(page).getByRole("button", { name: "Salvar" }).click()
+  await expect(resumo).toContainText("Seg · 19:00 · 45 min")
+
+  await page.getByRole("button", { name: "Gerar novo plano" }).click()
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await page.getByRole("button", { name: "Arquivar plano atual e gerar" }).click()
+  await page.waitForSelector(".hoje-tela")
+
+  await nav(page).getByRole("link", { name: "Perfil" }).click()
+  await expect(cartao(page, "Plano atual")).toContainText("Era 4")
+  await expect(resumo).toContainText("Seg · 19:00 · 45 min")
+})
+
 test("'Gerar novo plano' leva ao onboarding", async ({ page }) => {
   await abrir(page)
   await page.getByRole("button", { name: "Gerar novo plano" }).click()

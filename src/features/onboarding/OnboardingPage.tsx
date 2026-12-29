@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
 import { RestaurarBackup } from "@/features/backup/RestaurarBackup"
 import type { AvisoDaGeracao, EntradaCalculo } from "@/motor-geracao"
+import type { Usuario } from "@/types"
 import {
   validarFormulario,
   construirUsuarioEPlano,
@@ -103,8 +104,8 @@ function Campo({
   )
 }
 
-const construir = (entrada: EntradaCalculo & { nome: string }) =>
-  construirUsuarioEPlano(entrada, { gerarId: () => crypto.randomUUID(), agora: () => new Date() })
+const construir = (entrada: EntradaCalculo & { nome: string }, atual: Usuario | null = null) =>
+  construirUsuarioEPlano(entrada, { gerarId: () => crypto.randomUUID(), agora: () => new Date() }, atual)
 
 export function OnboardingPage() {
   const persistencia = usePersistencia()
@@ -158,7 +159,9 @@ export function OnboardingPage() {
     }
     setEnviando(true)
     try {
-      const { usuario, plano } = construir(resultado.valor)
+      // Lido agora, não na abertura: outra aba pode ter mudado a Rotina de treino.
+      const atual = await persistencia.usuarios.buscar(ID_USUARIO_LOCAL)
+      const { usuario, plano } = construir(resultado.valor, atual)
       // ADR-0002: instala o novo Plano como Ativo e, se já houver um Ativo,
       // arquiva-o atomicamente. A data de arquivamento do anterior é o próprio
       // início do novo (vigencia.inicio = hoje): Períodos de Vigência contíguos,
