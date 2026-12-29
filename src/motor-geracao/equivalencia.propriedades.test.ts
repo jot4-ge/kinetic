@@ -116,7 +116,7 @@ it("pior caso de combinações: Plano abaixo de 1 s", () => {
     rotina: {
       dias_treino: ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado"], refeicoes_por_dia: 6,
       acordar: "07:00", dormir: "23:00", restricoes: ["oleaginosas"],
-      horario_treino: { Segunda: "07:00", Terca: "09:30", Quarta: "14:30", Quinta: "16:00", Sexta: "17:00", Sabado: "22:00" },
+      horario_treino: { Segunda: "10:00", Terca: "09:30", Quarta: "14:30", Quinta: "16:00", Sexta: "17:00", Sabado: "22:00" },
     },
   })
   // O menor de três: o que o Motor custa, sem a disputa de CPU com outros testes.

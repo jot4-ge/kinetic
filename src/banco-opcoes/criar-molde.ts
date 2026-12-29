@@ -123,8 +123,9 @@ function propor(n: RefeicoesPorDia, acordar: number, dormir: number): readonly H
 
 // Em dia de treino, um lanche vira o pré-treino, uma hora antes. Se essa hora cai
 // junto do café, do almoço, do jantar ou da ceia, essa refeição faz o papel e o
-// dia fica como está. Com 6 refeições, muda o lanche do lado do treino.
-function comPreTreino(dia: readonly Horario[], treino: number | undefined): readonly Horario[] {
+// dia fica como está; se cai antes de acordar, também. Com 6 refeições, muda o
+// lanche do lado do treino.
+function comPreTreino(dia: readonly Horario[], acordar: number, treino: number | undefined): readonly Horario[] {
   const lanches = dia.filter(h => h.id === "lanche" || h.id === "lanche-manha")
   if (lanches.length === 0) return dia
 
@@ -134,6 +135,7 @@ function comPreTreino(dia: readonly Horario[], treino: number | undefined): read
   }
 
   const pre = em15(treino - 60)
+  if (pre < acordar) return dia
   if (dia.some(h => !lanches.includes(h) && Math.abs(h.minutos - pre) < 60)) return dia
 
   const almoco = dia.find(h => h.id === "almoco")!
@@ -172,7 +174,7 @@ export function criarMolde(rotina?: RotinaInformada): readonly Molde[] {
         treino = depoisDe(acordar, minutosDe(informado, `treino de ${dia}`))
         if (treino >= dormir) throw new Error(`Rotina: o treino de ${dia} está fora do horário acordado.`)
       }
-      horarios = comPreTreino(semTreino, treino)
+      horarios = comPreTreino(semTreino, acordar, treino)
     }
 
     return horarios
