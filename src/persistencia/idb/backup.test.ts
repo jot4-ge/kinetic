@@ -6,7 +6,8 @@ import { openDb } from "./db"
 import { createIdbAdapter } from "./adapter"
 import type { ConteudoParaGravar } from "../contratos"
 import type {
-  AtividadeLivreId, ISODate, ISOTimestamp, PlanoAtivo, PlanoId, RegistroDeAderencia, RegistroId, RegistroPesoId, Usuario,
+  AtividadeLivreId, ISODate, ISOTimestamp, PlanoAtivo, PlanoId, RegistroDeAderencia, RegistroId, RegistroPesoId, RotinaDesejada,
+  Usuario,
 } from "@/types"
 import { construirUsuarioEPlano, ID_USUARIO_LOCAL } from "@/features/onboarding/onboarding-core"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
@@ -194,6 +195,94 @@ describe("ida e volta de um banco antigo (exportar → arquivo → importar)", (
     expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual(crus)
     const doDia = await destino.registros.listarPorPeriodo(ID_USUARIO_LOCAL, d("2026-06-20"), d("2026-06-20"))
     expect(doDia.map((r) => [r.id, r.agua_consumida_ml])).toEqual([["reg-1", null], ["reg-2", 250]])
+  })
+})
+
+describe("Rotina informada no backup (ADR-0032)", () => {
+  const DESEJADA: RotinaDesejada = {
+    dias_treino: ["Segunda", "Quarta"], refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00",
+    restricoes: ["lactose"], suplementos: { whey: false, creatina: true },
+    treino: { tempo_min: 45, experiencia: "iniciante", local: "casa-halteres" },
+  }
+
+  function comRotina(): ConteudoParaGravar {
+    const c = conteudo("Atleta", "plano-a", ["2026-12-01"])
+    return {
+      ...c,
+      usuario: { ...c.usuario, rotina_informada: DESEJADA },
+      planos: [{ ...c.planos[0], rotina_informada: { ...DESEJADA, horario_treino: { Segunda: "18:30" } } }],
+    }
+  }
+
+  // Um objeto qualquer como arquivo do formato 1, o de hoje.
+  const arquivoDe = (dados: ConteudoParaGravar) =>
+    serializarArquivo(montarArquivo(dados, { versaoApp: "1.0.0", exportadoEm: new Date(), dbVersion: 3 }).arquivo)
+
+  async function importar(texto: string) {
+    const { adapter } = await abrir()
+    const lido = lerBackup(texto)
+    if (!lido.ok) throw new Error(lido.erro.detalhe)
+    await adapter.backup.substituirTudo(lido.backup.conteudo)
+    return adapter
+  }
+
+  it("backup novo: exportado do banco, volta idêntico, no formato 1", async () => {
+    const { adapter } = await abrir()
+    await adapter.backup.substituirTudo(comRotina())
+    const entregar = vi.fn<(texto: string, nome: string) => Promise<Entrega>>(async () => "baixado")
+    expect(await exportarBackup(adapter.backup, entregar)).toMatchObject({ tom: "ok" })
+    const texto = entregar.mock.calls[0][0]
+    expect(JSON.parse(texto)).toMatchObject({ versao_formato: 1, db_version: 3 })
+
+    const destino = await importar(texto)
+    expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual({ ...comRotina() })
+    expect((await destino.usuarios.buscar(ID_USUARIO_LOCAL))?.rotina_informada).toEqual(DESEJADA)
+    expect((await destino.planos.buscarAtivo(ID_USUARIO_LOCAL))?.rotina_informada).toEqual(comRotina().planos[0].rotina_informada)
+  })
+
+  it("backup antigo, sem os campos: importa e nada é acrescentado", async () => {
+    const antigo = conteudo("Atleta", "plano-a", ["2026-12-01"])
+    const destino = await importar(arquivoDe(antigo))
+    expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual({ ...antigo })
+    expect(arquivoDe(antigo)).not.toContain("rotina_informada")
+  })
+
+  it("backup antigo por cima de uma rotina: substitui tudo, e a rotina sai", async () => {
+    const { adapter } = await abrir()
+    await adapter.backup.substituirTudo(comRotina())
+    const lido = lerBackup(arquivoDe(conteudo("Atleta", "plano-b", ["2026-12-01"])))
+    if (!lido.ok) throw new Error(lido.erro.detalhe)
+    await adapter.backup.substituirTudo(lido.backup.conteudo)
+    expect(await adapter.usuarios.buscar(ID_USUARIO_LOCAL)).not.toHaveProperty("rotina_informada")
+  })
+
+  it("campo desconhecido dentro da rotina, no Usuário e no Plano: importa e preserva", async () => {
+    const c = comRotina()
+    const futuro = {
+      ...c,
+      usuario: { ...c.usuario, rotina_informada: { ...DESEJADA, campo_futuro: "x" } },
+      planos: [{ ...c.planos[0], rotina_informada: { ...c.planos[0].rotina_informada, campo_futuro: "y" } }],
+    } as unknown as ConteudoParaGravar
+    const destino = await importar(arquivoDe(futuro))
+    expect(await destino.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual({ ...futuro })
+    // O app lê o que conhece.
+    expect((await destino.usuarios.buscar(ID_USUARIO_LOCAL))?.rotina_informada).toEqual(DESEJADA)
+  })
+
+  it.each<[string, Record<string, unknown>]>([
+    ["restrição desconhecida", { restricoes: ["soja"] }],
+    ["tempo desconhecido", { treino: { tempo_min: 50, experiencia: "iniciante", local: "academia" } }],
+    ["horário impossível", { acordar: "25:00" }],
+  ])("valor inválido (%s), no Usuário ou no Plano: recusa com a mensagem de danificado", (_, troca) => {
+    const c = comRotina()
+    const ruim = { ...DESEJADA, ...troca }
+    const noUsuario = { ...c, usuario: { ...c.usuario, rotina_informada: ruim } } as unknown as ConteudoParaGravar
+    const noPlano = { ...c, planos: [{ ...c.planos[0], rotina_informada: ruim }] } as unknown as ConteudoParaGravar
+    for (const dados of [noUsuario, noPlano]) {
+      expect(lerBackup(arquivoDe(dados))).toMatchObject({
+        ok: false, erro: { tipo: "danificado", mensagem: "O backup está danificado ou incompleto." },
+      })
+    }
   })
 })
 

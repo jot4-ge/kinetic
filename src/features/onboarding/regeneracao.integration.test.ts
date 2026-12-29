@@ -24,9 +24,10 @@ import {
   FORMULARIO_VAZIO,
   ID_USUARIO_LOCAL,
 } from "./onboarding-core"
+import { gerarPlanoComAvisos } from "@/motor-geracao"
 import type { EntradaCalculo } from "@/motor-geracao"
 import type {
-  PlanoId, ISODate, RegistroId, RegistroDeAderencia,
+  PlanoId, ISODate, RegistroId, RegistroDeAderencia, RotinaDesejada, RotinaDeTreino,
 } from "@/types"
 
 let dbCounter = 0
@@ -53,11 +54,12 @@ async function executarGeracao(
   entrada: EntradaCalculo & { nome: string },
   planoId: string,
   inicio: string,
+  rotina?: RotinaDesejada,
 ) {
   const { usuario, plano } = construirUsuarioEPlano(entrada, {
     gerarId: () => planoId,
     agora: () => new Date(`${inicio}T09:00:00.000Z`),
-  }, await adapter.usuarios.buscar(ID_USUARIO_LOCAL))
+  }, await adapter.usuarios.buscar(ID_USUARIO_LOCAL), rotina)
   await adapter.planos.arquivarEAtivar(plano, plano.vigencia.inicio)
   await adapter.usuarios.salvar(usuario)
   return { usuario, plano }
@@ -162,5 +164,71 @@ describe("regeneração de Plano — integração", () => {
     expect(await adapter.usuarios.buscar(ID_USUARIO_LOCAL)).toEqual({
       ...antes, peso_kg: 76, objetivo: "Manutencao", plano_ativo_id: "plano-2",
     })
+  })
+})
+
+describe("gerar com e sem Rotina informada (ADR-0032) — integração", () => {
+  const atleta = { ...entradaB, nome: "Atleta" }
+  // Com restrição, a geração sempre tem aviso.
+  const rotina: RotinaDesejada = {
+    dias_treino: ["Segunda", "Quarta", "Sexta"], refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00",
+    refeicoes_livres: [{ dia: "Sabado" }], restricoes: ["carne"], suplementos: { whey: false, creatina: false },
+    treino: { tempo_min: 30, experiencia: "iniciante", local: "casa-halteres" },
+  }
+  const rotina_treino: RotinaDeTreino = { treinos: [{ dia_da_semana: "Segunda", horario: "18:30", duracao_min: 55 }] }
+
+  let adapter: CamadaDePersistencia
+  beforeEach(async () => { adapter = await freshAdapter() })
+
+  it("sem rotina: o Plano gravado é o do Motor, campo a campo, e ninguém ganha o campo", async () => {
+    const { plano } = await executarGeracao(adapter, atleta, "plano-1", "2026-06-01")
+    const { usuario, planos } = await adapter.backup.lerTudo(ID_USUARIO_LOCAL)
+    const { id, usuario_id, autor_id, criado_em, vigencia } = plano
+    expect(planos).toEqual([{ ...gerarPlanoComAvisos(atleta).plano, id, usuario_id, autor_id, criado_em, vigencia }])
+    expect(JSON.stringify({ usuario, planos })).not.toContain("rotina_informada")
+  })
+
+  it("com rotina: o instantâneo é o que o Motor recebeu, e nenhum aviso é gravado", async () => {
+    await executarGeracao(adapter, atleta, "plano-1", "2026-06-01")
+    await adapter.usuarios.salvar({ ...(await adapter.usuarios.buscar(ID_USUARIO_LOCAL))!, rotina_treino })
+    await executarGeracao(adapter, atleta, "plano-2", "2026-07-16", rotina)
+
+    const ativo = (await adapter.planos.buscarAtivo(ID_USUARIO_LOCAL))!
+    const recebida = { ...rotina, horario_treino: { Segunda: "18:30" } }
+    expect(ativo.rotina_informada).toEqual(recebida)
+    // Gerar de novo com o instantâneo dá o mesmo Plano.
+    const { plano, avisos } = gerarPlanoComAvisos({ ...atleta, rotina: ativo.rotina_informada })
+    expect(ativo).toMatchObject(plano)
+
+    const gravado = JSON.stringify(await adapter.backup.lerTudo(ID_USUARIO_LOCAL))
+    expect(avisos.length).toBeGreaterThan(0)
+    expect(gravado).not.toContain("avisos")
+    for (const { texto } of avisos) expect(gravado).not.toContain(texto)
+  })
+
+  it("gerar de novo mantém a Rotina de treino e a rotina desejada; o Plano arquivado guarda o instantâneo", async () => {
+    await executarGeracao(adapter, atleta, "plano-1", "2026-06-01", rotina)
+    await adapter.usuarios.salvar({ ...(await adapter.usuarios.buscar(ID_USUARIO_LOCAL))!, rotina_treino })
+    const arquivada = (await adapter.planos.buscarAtivo(ID_USUARIO_LOCAL))!.rotina_informada
+
+    // O formulário de hoje não envia rotina.
+    await executarGeracao(adapter, atleta, "plano-2", "2026-07-16")
+
+    expect(await adapter.usuarios.buscar(ID_USUARIO_LOCAL)).toMatchObject({ rotina_treino, rotina_informada: rotina })
+    expect(await adapter.planos.buscar("plano-1" as PlanoId)).toMatchObject({
+      vigencia: { status: "arquivado" }, rotina_informada: arquivada,
+    })
+    expect(arquivada).toEqual(rotina)
+    expect(await adapter.planos.buscarAtivo(ID_USUARIO_LOCAL)).not.toHaveProperty("rotina_informada")
+  })
+
+  it("rotina inválida: nem o Plano nem o Usuário são gravados", async () => {
+    await executarGeracao(adapter, atleta, "plano-1", "2026-06-01")
+    const antes = await adapter.backup.lerTudo(ID_USUARIO_LOCAL)
+    for (const troca of [{ restricoes: ["soja"] }, { dormir: "15:00" }, { suplementos: { whey: "sim" } }]) {
+      const ruim = { ...rotina, ...troca } as unknown as RotinaDesejada
+      await expect(executarGeracao(adapter, atleta, "plano-2", "2026-07-16", ruim)).rejects.toThrow()
+    }
+    expect(await adapter.backup.lerTudo(ID_USUARIO_LOCAL)).toEqual(antes)
   })
 })

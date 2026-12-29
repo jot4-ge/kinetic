@@ -69,8 +69,8 @@ const peso: RegistroDePeso = {
   editado_em: null,
 }
 
-// O upgrade exatamente como as versões 1 e 2 o rodavam (db.ts antes da fase 4).
-async function criarBancoAntigo(nomeDb: string, versao: 1 | 2) {
+// O upgrade exatamente como as versões 1, 2 e 3 o rodavam (db.ts da época).
+async function criarBancoAntigo(nomeDb: string, versao: 1 | 2 | 3) {
   const db = await openDB(nomeDb, versao, {
     upgrade(db, oldVersion) {
       if (oldVersion < 1) {
@@ -86,6 +86,10 @@ async function criarBancoAntigo(nomeDb: string, versao: 1 | 2) {
       if (versao >= 2 && oldVersion < 2) {
         const pesos = db.createObjectStore("registros_peso", { keyPath: "id" })
         pesos.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
+      }
+      if (versao >= 3 && oldVersion < 3) {
+        const atividades = db.createObjectStore("atividades_livres", { keyPath: "id" })
+        atividades.createIndex("por_usuario_e_data", ["usuario_id", "data"], { unique: false })
       }
     },
   })
@@ -272,5 +276,62 @@ describe("AtividadeLivreRepositorio", () => {
     }
     await adapter.usuarios.salvar(comRotina)
     expect(await adapter.usuarios.buscar(uid)).toEqual(comRotina)
+  })
+})
+
+// ADR-0032: rotina_informada é opcional no Usuário e no Plano, sem subir a versão.
+// Quem já usa o app não ganha o campo, e nada do que está gravado é reescrito.
+describe("banco anterior ao ADR-0032 aberto pelo app novo", () => {
+  const STORES_DO_USUARIO = ["usuarios", "planos", "registros_aderencia", "registros_peso", "atividades_livres"]
+
+  // Os objetos como estão no banco, sem passar pelo adapter nem pelo openDb do app.
+  async function crus(nomeDb: string) {
+    const db = await openDB(nomeDb)
+    const stores = STORES_DO_USUARIO.filter((s) => db.objectStoreNames.contains(s))
+    const conteudo = Object.fromEntries(await Promise.all(stores.map(async (s) => [s, await db.getAll(s)] as const)))
+    db.close()
+    return conteudo
+  }
+
+  // Abre como o app abre e lê tudo o que as telas leem.
+  async function abrirELer(nomeDb: string) {
+    const db = await openDb(nomeDb)
+    const adapter = createIdbAdapter(db)
+    const lidos = {
+      usuario: await adapter.usuarios.buscar(uid),
+      ativo: await adapter.planos.buscarAtivo(uid),
+      planos: await adapter.planos.listarPorUsuario(uid),
+      registro: await adapter.registros.buscarPorData(uid, registro.data),
+    }
+    expect(db.version).toBe(3)
+    db.close()
+    return lidos
+  }
+
+  it.each([1, 2, 3] as const)("banco v%i: objetos crus idênticos, na primeira e na segunda abertura", async (versao) => {
+    const nomeDb = nome()
+    await criarBancoAntigo(nomeDb, versao)
+    const antigo = await openDB(nomeDb)
+    await antigo.put("planos", { ...plano, id: "plano-0", vigencia: { status: "arquivado", inicio: "2026-03-02", fim: "2026-06-01" } })
+    if (versao === 3) {
+      await antigo.put("usuarios", {
+        ...usuario, rotina_treino: { treinos: [{ dia_da_semana: "Segunda", horario: "18:30", duracao_min: 55 }] },
+      })
+      await antigo.put("atividades_livres", atividade("a", "2026-07-01"))
+    }
+    antigo.close()
+    const antes = await crus(nomeDb)
+    expect(antes.planos).toHaveLength(2)
+
+    // A v3 traz stores que a v1 e a v2 não tinham: nascem vazios.
+    const vazios = Object.fromEntries(STORES_DO_USUARIO.filter((s) => !(s in antes)).map((s) => [s, []]))
+    const primeira = await abrirELer(nomeDb)
+    expect(await crus(nomeDb)).toEqual({ ...vazios, ...antes })
+    expect(JSON.stringify(await crus(nomeDb))).not.toContain("rotina_informada")
+
+    expect(await abrirELer(nomeDb)).toEqual(primeira)
+    expect(await crus(nomeDb)).toEqual({ ...vazios, ...antes })
+    expect(primeira.usuario).toEqual(antes.usuarios[0])
+    expect(primeira.ativo).toEqual(plano)
   })
 })
