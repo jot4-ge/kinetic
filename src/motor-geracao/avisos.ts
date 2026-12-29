@@ -2,8 +2,10 @@
 // acabou de ser gerado. Funções puras, calculadas do resultado. Nunca são
 // gravados no Plano.
 
-import type { DiaDaSemana, ObjetivoDePlano, PerfilDeRefeicao } from "@/types"
+import type { DiaDaSemana, GrupoMuscular, ObjetivoDePlano, PerfilDeRefeicao, SessaoTreino } from "@/types"
+import { BANCO_EXERCICIOS, treinoDaRotina } from "@/banco-opcoes"
 import type { Molde, RotinaInformada } from "@/banco-opcoes"
+import { exerciciosDisponiveis, exerciciosEsperados } from "./criar-divisao"
 import { desvioDoDia } from "./escala-porcao"
 import { PISO_PROTEINA_PCT } from "./escolha-macros"
 import { MAIORIDADE } from "./limites"
@@ -17,6 +19,16 @@ export type AvisoDaGeracao =
   | { readonly tipo: "meta-no-piso"; readonly texto: string }
   // Todos os dias da semana com treino (ADR-0030).
   | { readonly tipo: "treino-sem-descanso"; readonly texto: string }
+  // Menor de 18 anos pediu o nível avançado e recebeu até o intermediário.
+  | { readonly tipo: "treino-ajustado-idade"; readonly texto: string }
+  // Um grupo grande tem exercício no Banco, mas não coube nos dias e no tempo.
+  | { readonly tipo: "treino-grupo-ausente"; readonly grupos: readonly GrupoMuscular[]; readonly texto: string }
+  // O Banco não tem exercícios que bastem para o local e o nível: `dias` são os das
+  // sessões menores do que o tempo permite; `grupos`, os grandes sem exercício algum.
+  | {
+      readonly tipo: "treino-poucas-opcoes"; readonly dias: readonly DiaDaSemana[]
+      readonly grupos: readonly GrupoMuscular[]; readonly texto: string
+    }
   // Sempre que há restrição: o filtro ajuda, não garante.
   | { readonly tipo: "restricoes-ativas"; readonly texto: string }
   // A restrição deixou uma ou mais Refeições sem Opção, e elas saíram do dia.
@@ -77,21 +89,81 @@ export function avisosDaMeta({ pedido, nutricao }: {
   return avisos
 }
 
-export function calcularAvisos({ rotina, moldes, plano }: {
+// Os grupos que têm de aparecer toda semana (ADR-0030).
+const GRUPOS_GRANDES: Readonly<Partial<Record<GrupoMuscular, string>>> = {
+  Peito: "peito", Costas: "costas", Ombros: "ombros", Quadriceps: "quadríceps", Isquiotibiais: "isquiotibiais",
+}
+const GRUPO_PRINCIPAL = new Map(BANCO_EXERCICIOS.map(e => [e.id, e.grupos_musculares[0]]))
+
+// Os avisos da divisão de treino. `sessoes` são as que criarDivisao montou.
+export function avisosDoTreino({ rotina, menor, sessoes }: {
+  readonly rotina: Pick<RotinaInformada, "treino">
+  readonly menor: boolean
+  readonly sessoes: readonly SessaoTreino[]
+}): readonly AvisoDaGeracao[] {
+  if (sessoes.length === 0) return []
+  const avisos: AvisoDaGeracao[] = []
+  const treino = treinoDaRotina(rotina)
+
+  if (sessoes.length === 7) {
+    // Com pouco tempo, os outros treinos têm tantos exercícios quanto o de abdômen.
+    const tamanhos = sessoes.map(s => s.slots.length).sort((a, b) => a - b)
+    const curto = tamanhos[0] < tamanhos[1] ? "mais curto, só de abdômen" : "só de abdômen"
+    avisos.push({
+      tipo: "treino-sem-descanso",
+      texto: `Você escolheu treinar todos os dias: a semana fica sem dia de descanso, e um dos treinos é ${curto}. ` +
+        "Se preferir um dia livre, escolha menos dias.",
+    })
+  }
+
+  if (menor && treino.experiencia === "avancado") {
+    avisos.push({
+      tipo: "treino-ajustado-idade",
+      texto: `Para menores de ${MAIORIDADE} anos, o app usa só exercícios dos níveis iniciante e intermediário. ` +
+        "Para outro treino, procure um profissional de educação física.",
+    })
+  }
+
+  const naSemana = new Set(sessoes.flatMap(s => s.slots.flatMap(slot => slot.opcoes.map(o => GRUPO_PRINCIPAL.get(o.exercicio_id)))))
+  const noBanco = new Set(exerciciosDisponiveis({ treino, menor }).map(e => e.grupos_musculares[0]))
+  const ausentes = (Object.keys(GRUPOS_GRANDES) as GrupoMuscular[]).filter(g => !naSemana.has(g))
+  const nomes = (grupos: readonly GrupoMuscular[]) => listar(grupos.map(g => GRUPOS_GRANDES[g]!))
+
+  const naoCouberam = ausentes.filter(g => noBanco.has(g))
+  if (naoCouberam.length > 0) {
+    const treinos = sessoes.length === 1 ? "1 treino" : `${sessoes.length} treinos`
+    avisos.push({
+      tipo: "treino-grupo-ausente", grupos: naoCouberam,
+      texto: `Com ${treinos} de cerca de ${treino.tempo_min} min por semana, não coube exercício para ` +
+        `${nomes(naoCouberam)}. Mais tempo ou mais um dia abre espaço.`,
+    })
+  }
+
+  const semExercicio = ausentes.filter(g => !noBanco.has(g))
+  const curtas = sessoes.filter(s => s.slots.length < exerciciosEsperados(s, treino.tempo_min))
+  if (curtas.length > 0 || semExercicio.length > 0) {
+    const quantos = (n: number) => n === 0 ? "nenhum exercício" : n === 1 ? "1 exercício" : `${n} exercícios`
+    const lista = listar(curtas.map(s => `${NOME_DO_DIA[s.dia_da_semana]} (${quantos(s.slots.length)})`))
+    const dosDias = curtas.length === 0 ? ""
+      : curtas.length === 1 ? ` Ficou menor o treino de ${lista}.` : ` Ficaram menores os treinos de ${lista}.`
+    const dosGrupos = semExercicio.length > 0 ? ` Falta exercício para ${nomes(semExercicio)}.` : ""
+    avisos.push({
+      tipo: "treino-poucas-opcoes", dias: curtas.map(s => s.dia_da_semana), grupos: semExercicio,
+      texto: `Ainda temos poucos exercícios para o local e a experiência que você escolheu.${dosDias}${dosGrupos}`,
+    })
+  }
+
+  return avisos
+}
+
+export function calcularAvisos({ rotina, menor, moldes, plano }: {
   readonly rotina: RotinaInformada
+  readonly menor: boolean
   readonly moldes: readonly Molde[]
   readonly plano: ConteudoDoPlano
 }): readonly AvisoDaGeracao[] {
-  const avisos: AvisoDaGeracao[] = []
+  const avisos = [...avisosDoTreino({ rotina, menor, sessoes: plano.sessoes_treino })]
   const perfis = plano.perfis_refeicao
-
-  if (rotina.dias_treino.length === 7) {
-    avisos.push({
-      tipo: "treino-sem-descanso",
-      texto: "Você escolheu treinar todos os dias: a semana fica sem dia de descanso, e um dos treinos é mais " +
-        "curto, só de abdômen. Se preferir um dia livre, escolha menos dias.",
-    })
-  }
 
   if (rotina.restricoes?.length) {
     const livre = rotina.refeicoes_livres?.length ? " A Refeição Livre não passa por esse filtro." : ""

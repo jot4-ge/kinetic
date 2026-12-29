@@ -43,6 +43,51 @@ describe("avisos da geração (ADR-0029)", () => {
     expect(avisos(ATLETA, { dias_treino: SEMANA.slice(1) })).toEqual([])
   })
 
+  describe("divisão de treino (ADR-0030)", () => {
+    const academia = { experiencia: "intermediario", local: "academia" } as const
+    const textos = (treino: RotinaInformada["treino"], dias_treino: RotinaInformada["dias_treino"], idade = 28) =>
+      avisos({ ...ATLETA, idade }, { dias_treino, treino }).map(a => a.texto)
+
+    it("não coube no tempo", () => {
+      expect(textos({ ...academia, tempo_min: 45 }, ["Segunda"])).toEqual([
+        "Com 1 treino de cerca de 45 min por semana, não coube exercício para ombros. Mais tempo ou mais um dia abre espaço.",
+      ])
+      expect(textos({ ...academia, tempo_min: 30 }, ["Segunda"])[0]).toContain("para ombros e isquiotibiais.")
+      expect(textos({ ...academia, tempo_min: 45 }, ["Segunda", "Quarta"])).toEqual([])
+    })
+
+    it("poucos exercícios: os dias menores e os grupos sem exercício; o dia vazio continua no Plano", () => {
+      const treino = { tempo_min: 60, experiencia: "intermediario", local: "casa-sem-equipamento" } as const
+      const dias = ["Segunda", "Terca", "Quarta"] as const
+      expect(textos(treino, dias)).toEqual([
+        "Ainda temos poucos exercícios para o local e a experiência que você escolheu. Ficaram menores os treinos de " +
+        "segunda (1 exercício), terça (nenhum exercício) e quarta (2 exercícios). " +
+        "Falta exercício para costas, ombros, quadríceps e isquiotibiais.",
+      ])
+      const { sessoes_treino } = gerarPlano({ ...ATLETA, rotina: { ...ROTINA, dias_treino: dias, treino } })
+      expect(sessoes_treino.map(s => s.slots.length)).toEqual([1, 0, 2])
+      expect(textos({ tempo_min: 75, experiencia: "iniciante", local: "academia" }, ["Segunda", "Terca"])).toEqual([
+        "Ainda temos poucos exercícios para o local e a experiência que você escolheu. Ficou menor o treino de terça (6 exercícios).",
+      ])
+    })
+
+    it("menor de 18 que pede avançado; aos 18, não", () => {
+      const treino = { ...academia, tempo_min: 60, experiencia: "avancado" } as const
+      const dias = ["Segunda", "Quarta", "Sexta"] as const
+      expect(textos(treino, dias, 17)).toEqual([
+        "Para menores de 18 anos, o app usa só exercícios dos níveis iniciante e intermediário. " +
+        "Para outro treino, procure um profissional de educação física.",
+      ])
+      expect(textos(treino, dias, 18)).toEqual([])
+    })
+
+    it("sete dias com pouco tempo: o de abdômen não é mais curto que os outros", () => {
+      const SETE = ["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado", "Domingo"] as const
+      expect(textos({ ...academia, tempo_min: 45 }, SETE)[0]).toContain("e um dos treinos é só de abdômen.")
+      expect(textos({ ...academia, tempo_min: 60 }, SETE)[0]).toContain("e um dos treinos é mais curto, só de abdômen.")
+    })
+  })
+
   it("com restrição, sempre diz que o filtro não é garantia", () => {
     const [aviso] = avisos(ATLETA, { restricoes: ["gluten"] })
     expect(aviso.tipo).toBe("restricoes-ativas")

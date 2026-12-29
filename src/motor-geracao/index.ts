@@ -22,7 +22,7 @@ export { montarConteudoDoPlano }              from "./montar-plano"
 export type { ConteudoDoPlano, EntradaMontagem } from "./montar-plano"
 
 export { IDADE_MINIMA, MAIORIDADE, PISO_KCAL } from "./limites"
-export { avisosDaMeta, calcularAvisos }       from "./avisos"
+export { avisosDaMeta, avisosDoTreino, calcularAvisos } from "./avisos"
 export type { AvisoDaGeracao }                from "./avisos"
 
 // ─── Tipos intermediários ─────────────────────────────────────────────────────
@@ -112,5 +112,5 @@ export function gerarPlanoComAvisos(entrada: EntradaGerarPlano): PlanoComAvisos 
     checklist:   checklistPara(rotina?.suplementos),
   })
   const daMeta = avisosDaMeta({ pedido: entrada.objetivo, nutricao })
-  return { plano, avisos: rotina ? [...daMeta, ...calcularAvisos({ rotina, moldes, plano })] : daMeta }
+  return { plano, avisos: rotina ? [...daMeta, ...calcularAvisos({ rotina, menor, moldes, plano })] : daMeta }
 }
