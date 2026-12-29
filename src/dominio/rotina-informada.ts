@@ -2,7 +2,7 @@
 // e a que gerou o Plano. Lógica pura; a diferença é calculada, nunca gravada.
 
 import { treinoDaRotina } from "@/banco-opcoes"
-import type { RotinaDesejada, RotinaInformada } from "@/types"
+import type { RotinaDesejada, RotinaDeTreino, RotinaInformada } from "@/types"
 
 // Na ordem em que a tela os cita. "horarios" = acordar, dormir e horários editados
 // das refeições; horário e duração do treino não contam (ADR-0021).
@@ -22,6 +22,18 @@ const depoisDe = (acordar: number, minutos: number) => (minutos < acordar ? minu
 export function temVigiliaMinima({ acordar, dormir }: Pick<RotinaInformada, "acordar" | "dormir">): boolean {
   const de = minutosDe(acordar)
   return depoisDe(de, minutosDe(dormir)) - de >= VIGILIA_MINIMA
+}
+
+/** Os treinos da agenda, em dias da rotina, que caem fora do período entre acordar e
+ *  dormir. Com algum, o Motor recusa a rotina. */
+export function treinosForaDoPeriodo(
+  { dias_treino, acordar, dormir }: Pick<RotinaInformada, "dias_treino" | "acordar" | "dormir">,
+  agenda: RotinaDeTreino | undefined,
+): RotinaDeTreino["treinos"] {
+  const de = minutosDe(acordar)
+  const ate = depoisDe(de, minutosDe(dormir))
+  return (agenda?.treinos ?? []).filter(t =>
+    dias_treino.includes(t.dia_da_semana) && depoisDe(de, minutosDe(t.horario)) >= ate)
 }
 
 const emOrdem = (lista: readonly string[] = []) => [...new Set(lista)].sort()

@@ -10,6 +10,9 @@
 // Se o Motor ajustou o objetivo ou a meta (ADR-0029), os dois modos mostram os
 // avisos nessa mesma etapa, antes de gravar.
 //
+// Quem tem Rotina informada (ADR-0032) vê o resumo dela acima do formulário, e o
+// Plano sai dessa rotina. Sem ela, nada muda.
+//
 // A lógica de domínio (validação, montagem do Usuario/Plano, decisão de modo e
 // pré-preenchimento) vive em onboarding-core.ts. Aqui só há estado de
 // formulário, apresentação (tokens do brand.md) e orquestração.
@@ -20,6 +23,8 @@ import { usePersistencia } from "@/providers/persistencia-context"
 import { RestaurarBackup } from "@/features/backup/RestaurarBackup"
 import type { AvisoDaGeracao, EntradaCalculo } from "@/motor-geracao"
 import type { Usuario } from "@/types"
+import { ResumoDaRotina } from "@/features/rotina-informada/ResumoDaRotina"
+import { conferirPeriodo } from "@/features/rotina-informada/rotina-informada-core"
 import {
   validarFormulario,
   construirUsuarioEPlano,
@@ -104,8 +109,14 @@ function Campo({
   )
 }
 
-const construir = (entrada: EntradaCalculo & { nome: string }, atual: Usuario | null = null) =>
-  construirUsuarioEPlano(entrada, { gerarId: () => crypto.randomUUID(), agora: () => new Date() }, atual)
+const construir = (entrada: EntradaCalculo & { nome: string }, atual: Usuario | null) =>
+  construirUsuarioEPlano(
+    entrada, { gerarId: () => crypto.randomUUID(), agora: () => new Date() }, atual, atual?.rotina_informada,
+  )
+
+// O que impede de gerar com a rotina desta pessoa, já dizendo o que ajustar.
+const problemaDaRotina = (usuario: Usuario | null) =>
+  usuario?.rotina_informada ? (conferirPeriodo(usuario.rotina_informada, usuario.rotina_treino)?.texto ?? null) : null
 
 export function OnboardingPage() {
   const persistencia = usePersistencia()
@@ -113,6 +124,7 @@ export function OnboardingPage() {
 
   const [carregando, setCarregando] = useState(true)
   const [modo, setModo] = useState<ModoFormulario>("inicial")
+  const [usuario, setUsuario] = useState<Usuario | null>(null)
   const [form, setForm] = useState<FormularioBruto>(FORMULARIO_VAZIO)
   const [erros, setErros] = useState<ErrosValidacao>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
@@ -133,6 +145,7 @@ export function OnboardingPage() {
       if (!ativo) return
       const m = resolverModo(usuario)
       setModo(m)
+      setUsuario(usuario)
       if (m === "regeneracao" && usuario) setForm(formularioDeUsuario(usuario))
       setCarregando(false)
     }
@@ -161,6 +174,13 @@ export function OnboardingPage() {
     try {
       // Lido agora, não na abertura: outra aba pode ter mudado a Rotina de treino.
       const atual = await persistencia.usuarios.buscar(ID_USUARIO_LOCAL)
+      const problema = problemaDaRotina(atual)
+      if (problema) {
+        setErroGeral(problema)
+        setEnviando(false)
+        setConfirmando(false)
+        return
+      }
       const { usuario, plano } = construir(resultado.valor, atual)
       // ADR-0002: instala o novo Plano como Ativo e, se já houver um Ativo,
       // arquiva-o atomicamente. A data de arquivamento do anterior é o próprio
@@ -191,10 +211,15 @@ export function OnboardingPage() {
       return
     }
     setErros({})
+    const problema = problemaDaRotina(usuario)
+    if (problema) {
+      setErroGeral(problema)
+      return
+    }
 
     // Regeneração exige confirmação (arquiva o Plano atual) antes de gerar. O
     // primeiro Plano não tem nada a arquivar e, sem avisos, gera direto.
-    const { avisos: daGeracao } = construir(resultado.valor)
+    const { avisos: daGeracao } = construir(resultado.valor, usuario)
     setAvisos(daGeracao)
     if (modo === "regeneracao" || daGeracao.length > 0) {
       setConfirmando(true)
@@ -333,6 +358,16 @@ export function OnboardingPage() {
         {subcopy}
       </p>
 
+      {usuario?.rotina_informada ? (
+        <section className="rotina-do-plano" aria-labelledby="rotina-do-plano-titulo">
+          <h2 id="rotina-do-plano-titulo" className="ui-titulo-secao rotina-do-plano__titulo">
+            Sua rotina
+          </h2>
+          <ResumoDaRotina rotina={usuario.rotina_informada} />
+          <p className="rotina-do-plano__nota">O plano novo segue esta rotina. Para mudar, use Editar rotina, no Perfil.</p>
+        </section>
+      ) : null}
+
       <form
         onSubmit={aoEnviar}
         noValidate
@@ -425,7 +460,7 @@ export function OnboardingPage() {
         </Campo>
 
         {erroGeral && (
-          <p style={{ ...estiloErro, marginBottom: "var(--space-4)" }}>{erroGeral}</p>
+          <p role="alert" style={{ ...estiloErro, marginBottom: "var(--space-4)" }}>{erroGeral}</p>
         )}
 
         <button

@@ -28,8 +28,11 @@ import { formatarPeso } from "@/features/progresso/progresso-core"
 import { numerarEras, ordenarPlanosRecentesPrimeiro, formatarDataCurta } from "@/features/historico/historico-core"
 import { VERSAO_APP } from "@/utils/versao"
 import { SeusDados } from "@/features/backup/SeusDados"
+import { compararRotinas } from "@/dominio/rotina-informada"
+import { PainelOferta } from "@/features/rotina-informada/PainelOferta"
 import { PainelRotina } from "@/features/rotina-informada/PainelRotina"
 import { ResumoDaRotina } from "@/features/rotina-informada/ResumoDaRotina"
+import { conferirPeriodo, textoDaDiferenca, type ProblemaDoPeriodo } from "@/features/rotina-informada/rotina-informada-core"
 import type { DiaDaSemana, ISODate, Plano, PlanoAtivo, RegistroDePeso, RotinaDesejada, RotinaDeTreino, Usuario } from "@/types"
 import {
   DIA_LETRA,
@@ -384,7 +387,11 @@ export function PerfilTela({
   const compacto = useHeroCompacto(celular)
   const [diaHorario, setDiaHorario] = useState<DiaDaSemana | null>(null)
   const [editandoRotina, setEditandoRotina] = useState(false)
+  const [ofertaAberta, setOfertaAberta] = useState(false)
+  const [problema, setProblema] = useState<ProblemaDoPeriodo | null>(null)
   const rotinaDesejada = usuario.rotina_informada
+  // Calculada, nunca gravada: some quando a pessoa desfaz a mudança.
+  const diferenca = plano ? textoDaDiferenca(compararRotinas(rotinaDesejada, plano.rotina_informada)) : null
 
   const inicio = inicioDaJornada(planos)
   const numeroEra = plano
@@ -392,6 +399,17 @@ export function PerfilTela({
     : null
   const sugestao = plano ? textoSugestaoNovoPlano(pesoRecente ? [pesoRecente] : [], usuario.peso_kg) : null
   const irParaOnboarding = () => navigate("/onboarding")
+  // O Motor recusa treino fora do período acordado: a tela diz antes o que ajustar.
+  const gerarNovoPlano = () => {
+    const achado = rotinaDesejada ? conferirPeriodo(rotinaDesejada, usuario.rotina_treino) : null
+    if (!achado) return irParaOnboarding()
+    setProblema(achado)
+    setOfertaAberta(true)
+  }
+  const fecharOferta = () => {
+    setOfertaAberta(false)
+    setProblema(null)
+  }
 
   // Eyebrow: a jornada ("desde 2 mar 2026"; no PC, com os dias de uso).
   // Compacto, no celular, o nome no lugar. Sem Plano: vazio.
@@ -423,7 +441,7 @@ export function PerfilTela({
           {plano && inicio ? (
             <>
               <Identidade usuario={usuario} plano={plano} inicio={inicio} hoje={hoje} pesoRecente={pesoRecente} />
-              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={sugestao} onGerar={irParaOnboarding} />
+              <PlanoAtual plano={plano} numeroEra={numeroEra} hoje={hoje} sugestao={sugestao} onGerar={gerarNovoPlano} />
               <Rotina plano={plano} rotina={usuario.rotina_treino} onEditar={setDiaHorario} />
               {rotinaDesejada ? <SuaRotina rotina={rotinaDesejada} onEditar={() => setEditandoRotina(true)} /> : null}
             </>
@@ -439,23 +457,40 @@ export function PerfilTela({
         </div>
       </div>
 
+      {rotinaDesejada ? (
+        <>
+          <PainelRotina
+            aberto={editandoRotina}
+            rotina={rotinaDesejada}
+            onFechar={() => setEditandoRotina(false)}
+            onSalvar={async (rotina) => {
+              // Grava antes de perguntar: a mudança vale mesmo sem Plano novo.
+              await onSalvarRotinaDesejada(rotina)
+              setEditandoRotina(false)
+              if (plano && compararRotinas(rotina, plano.rotina_informada).length > 0) setOfertaAberta(true)
+            }}
+          />
+          <PainelOferta
+            aberto={ofertaAberta}
+            texto={diferenca ?? ""}
+            problema={problema}
+            onFechar={fecharOferta}
+            onGerar={gerarNovoPlano}
+            onAjustarTreino={(dia) => {
+              fecharOferta()
+              setDiaHorario(dia)
+            }}
+          />
+        </>
+      ) : null}
+      {/* Por último: também abre a partir da oferta, e um painel fecha antes de o
+          seguinte abrir. */}
       <PainelHorarioTreino
         dia={diaHorario}
         rotina={usuario.rotina_treino}
         onFechar={() => setDiaHorario(null)}
         onSalvar={onSalvarRotina}
       />
-      {rotinaDesejada ? (
-        <PainelRotina
-          aberto={editandoRotina}
-          rotina={rotinaDesejada}
-          onFechar={() => setEditandoRotina(false)}
-          onSalvar={async (rotina) => {
-            await onSalvarRotinaDesejada(rotina)
-            setEditandoRotina(false)
-          }}
-        />
-      ) : null}
     </div>
   )
 }

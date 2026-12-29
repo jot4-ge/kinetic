@@ -1,11 +1,11 @@
-// Rotina informada no Perfil (ADR-0032) — núcleo puro: nomes, resumo e o
-// formulário de edição.
+// Rotina informada no Perfil (ADR-0032) — núcleo puro: nomes, resumo, textos da
+// oferta de Plano novo e o formulário de edição.
 
-import type { DiaDaSemana, LocalDeTreino, NivelDeExperiencia, RotinaDesejada, Usuario } from "@/types"
+import type { DiaDaSemana, LocalDeTreino, NivelDeExperiencia, RotinaDesejada, RotinaDeTreino, Usuario } from "@/types"
 import type { UsuarioRepositorio } from "@/persistencia/contratos"
 import { DIA_ABREVIADO, DIA_NOME, ORDEM_DIAS } from "@/features/perfil/perfil-core"
 import { validarHorario } from "@/features/semana/atividade-livre-core"
-import { temVigiliaMinima } from "@/dominio/rotina-informada"
+import { temVigiliaMinima, treinosForaDoPeriodo, type MotivoDaDiferenca } from "@/dominio/rotina-informada"
 import { treinoDaRotina } from "@/banco-opcoes"
 
 export type Restricao = NonNullable<RotinaDesejada["restricoes"]>[number]
@@ -69,6 +69,48 @@ export function resumirRotina(rotina: RotinaDesejada): readonly LinhaDoResumo[] 
       valor: suplementos.length > 0 ? listar(suplementos.map((s, i) => (i === 0 ? SUPLEMENTO_LABEL[s] : minuscula(SUPLEMENTO_LABEL[s])))) : "Nenhum",
     },
   ]
+}
+
+// ─── Oferta de Plano novo ────────────────────────────────────────────────────
+
+const MOTIVO_LABEL: Record<Exclude<MotivoDaDiferenca, "plano-sem-rotina" | "restricoes">, string> = {
+  "dias": "dias de treino", "tempo": "tempo", "nivel": "experiência", "local": "local",
+  "refeicoes": "número de refeições", "refeicao-livre": "Refeição Livre", "horarios": "horários",
+  "suplementos": "suplementos",
+}
+
+/** O que mudou, em linguagem simples; null = nada a oferecer. Sem alegação de saúde. */
+export function textoDaDiferenca(motivos: readonly MotivoDaDiferenca[]): string | null {
+  if (motivos.length === 0) return null
+  if (motivos.includes("plano-sem-rotina")) return "O plano atual foi feito sem a sua rotina."
+  const daRotina = motivos.flatMap((m) => (m === "plano-sem-rotina" || m === "restricoes" ? [] : [MOTIVO_LABEL[m]]))
+  const restricoes = "não considera as restrições que você mudou."
+  if (daRotina.length === 0) return `O plano atual ${restricoes}`
+  const fim = motivos.includes("restricoes") ? ` e ${restricoes}` : "."
+  return `Sua rotina mudou: ${listar(daRotina)}. O plano atual é da rotina anterior${fim}`
+}
+
+export interface ProblemaDoPeriodo {
+  readonly texto: string
+  /** O primeiro dia cujo horário de treino precisa mudar. */
+  readonly dia?: DiaDaSemana
+}
+
+/** O que impede o Motor de gerar com esta rotina, e o que ajustar; null = nada. */
+export function conferirPeriodo(rotina: RotinaDesejada, agenda: RotinaDeTreino | undefined): ProblemaDoPeriodo | null {
+  if (!temVigiliaMinima(rotina)) {
+    return { texto: "Sua rotina tem menos de 12 horas entre acordar e dormir. Ajuste esses horários em Editar rotina, no Perfil." }
+  }
+  const fora = treinosForaDoPeriodo(rotina, agenda)
+  if (fora.length === 0) return null
+  const naOrdem = ORDEM_DIAS.flatMap((d) => fora.filter((t) => t.dia_da_semana === d))
+  const lista = listar(naOrdem.map((t) => `${minuscula(DIA_NOME[t.dia_da_semana])} (${t.horario})`))
+  const inicio = fora.length === 1 ? `O treino de ${lista} fica` : `Os treinos de ${lista} ficam`
+  return {
+    dia: naOrdem[0].dia_da_semana,
+    texto: `${inicio} fora do período entre acordar (${rotina.acordar}) e dormir (${rotina.dormir}). ` +
+      `Ajuste o horário ${fora.length === 1 ? "do treino" : "dos treinos"} ou, em Editar rotina, a hora de acordar ou de dormir.`,
+  }
 }
 
 // ─── Formulário ──────────────────────────────────────────────────────────────

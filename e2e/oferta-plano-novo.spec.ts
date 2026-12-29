@@ -67,3 +67,123 @@ test("menos de 12 horas acordado: o painel avisa no campo e não grava", async (
   await painel(page).getByRole("button", { name: "Fechar" }).click()
   await expect(suaRotina(page)).toContainText("07:00 às 23:00")
 })
+
+// ─── Pergunta ao salvar e geração com a rotina ───────────────────────────────
+
+const editar = (page: Page) => suaRotina(page).getByRole("button", { name: "Editar rotina" }).click()
+const irPara = (page: Page, nome: string) => page.getByRole("navigation").getByRole("link", { name: nome }).first().click()
+
+async function mudarDiasETempo(page: Page) {
+  await editar(page)
+  await marcar(page, "Dias de treino", "Terça-feira")
+  await marcar(page, "Tempo por treino", "45 min")
+  await salvar(page)
+}
+
+test("salvar sem mudar nada, ou voltar ao que era: não pergunta", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  await editar(page)
+  await salvar(page)
+  await expect(painel(page)).toHaveCount(0)
+})
+
+test("manter o atual: fecha, a mudança fica salva e o Plano não muda", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  const antes = await cartao(page, "Plano atual").locator(".perfil-tela__macros").innerText()
+  await mudarDiasETempo(page)
+  await expect(painel(page)).toContainText("Sua rotina mudou: dias de treino e tempo. O plano atual é da rotina anterior.")
+  await painel(page).getByRole("button", { name: "Manter o atual" }).click()
+
+  await expect(painel(page)).toHaveCount(0)
+  await expect(suaRotina(page)).toContainText("Seg · Ter · Qua · Sex")
+  await expect(cartao(page, "Plano atual")).toContainText("Era 3")
+  await expect(cartao(page, "Plano atual").locator(".perfil-tela__macros")).toHaveText(antes, { useInnerText: true })
+  // A Rotina de treino segue os dias do Plano, que são os de antes.
+  await expect(cartao(page, "Rotina de treino").getByRole("button")).toHaveCount(3)
+})
+
+for (const [como, fechar] of [
+  ["Esc", (page: Page) => page.keyboard.press("Escape")],
+  ["o X", (page: Page) => painel(page).getByRole("button", { name: "Fechar" }).click()],
+] as const) {
+  test(`fechar com ${como} vale como manter o atual`, async ({ page }) => {
+    await abrir(page, "rotina=igual")
+    await editar(page)
+    await marcar(page, "O que evitar", "Ovo")
+    await salvar(page)
+    await expect(painel(page)).toContainText("O plano atual não considera as restrições que você mudou.")
+    await fechar(page)
+    await expect(painel(page)).toHaveCount(0)
+    await expect(suaRotina(page)).toContainText("Lactose e ovo")
+    await expect(cartao(page, "Plano atual")).toContainText("Era 3")
+  })
+}
+
+test("gerar: resumo, confirmação e Plano novo com a rotina; o anterior vai para as Eras", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  await mudarDiasETempo(page)
+  await painel(page).getByRole("button", { name: "Gerar plano novo" }).click()
+
+  await expect(page.getByRole("heading", { name: "Novo plano" })).toBeVisible()
+  await expect(page.getByLabel("Nome", { exact: true })).toHaveValue("Atleta")
+  await expect(page.getByRole("region", { name: "Sua rotina" })).toContainText("Seg · Ter · Qua · Sex")
+  await page.getByRole("button", { name: "Continuar" }).click()
+  // Aviso que só existe com a rotina enviada ao Motor.
+  await expect(page.getByRole("alert")).toContainText("Confira os rótulos")
+  await page.getByRole("button", { name: "Arquivar plano atual e gerar" }).click()
+
+  await expect(page.locator(".hoje-tela")).toBeVisible()
+  await irPara(page, "Perfil")
+  await expect(cartao(page, "Plano atual")).toContainText("Era 4")
+  await expect(cartao(page, "Rotina de treino").getByRole("button")).toHaveCount(4)
+  // Plano e rotina iguais outra vez: salvar de novo não pergunta.
+  await editar(page)
+  await salvar(page)
+  await expect(painel(page)).toHaveCount(0)
+})
+
+test("cancelar a geração: o Plano continua, a mudança também", async ({ page }) => {
+  await abrir(page, "rotina=igual")
+  await mudarDiasETempo(page)
+  await painel(page).getByRole("button", { name: "Gerar plano novo" }).click()
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await page.getByRole("button", { name: "Cancelar" }).click()
+  await expect(page.getByRole("region", { name: "Sua rotina" })).toContainText("Seg · Ter · Qua · Sex")
+  // Nada foi gravado ao cancelar: gerar depois dá a Era 4, não a 5.
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await page.getByRole("button", { name: "Arquivar plano atual e gerar" }).click()
+  await expect(page.locator(".hoje-tela")).toBeVisible()
+  await irPara(page, "Perfil")
+  await expect(cartao(page, "Plano atual")).toContainText("Era 4")
+})
+
+test("treino fora do período: diz qual, deixa ajustar e então gera", async ({ page }) => {
+  await abrir(page, "rotina=dias-e-tempo&horario=fora")
+  await cartao(page, "Plano atual").getByRole("button", { name: "Gerar novo plano" }).click()
+  await expect(painel(page).getByRole("alert")).toContainText(
+    "O treino de segunda-feira (05:00) fica fora do período entre acordar (07:00) e dormir (23:00).")
+  await painel(page).getByRole("button", { name: "Ajustar horário do treino" }).click()
+  await painel(page).getByLabel("Hora", { exact: true }).fill("18:00")
+  await salvar(page)
+  await expect(painel(page)).toHaveCount(0)
+
+  await cartao(page, "Plano atual").getByRole("button", { name: "Gerar novo plano" }).click()
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await page.getByRole("button", { name: "Arquivar plano atual e gerar" }).click()
+  await expect(page.locator(".hoje-tela")).toBeVisible()
+})
+
+test("treino fora do período, direto no formulário: a mesma mensagem, sem gerar", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-07-29T15:00:00"))
+  await page.goto("/e2e/harness/index.html?rota=/onboarding&rotina=dias-e-tempo&horario=fora")
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await expect(page.getByRole("alert")).toContainText("O treino de segunda-feira (05:00) fica fora do período")
+  await expect(page.getByRole("button", { name: "Arquivar plano atual e gerar" })).toHaveCount(0)
+})
+
+test("sem rotina informada: o formulário de Plano não ganha resumo", async ({ page }) => {
+  await abrir(page, "pesos=serie")
+  await page.getByRole("button", { name: "Gerar novo plano" }).click()
+  await expect(page.getByRole("heading", { name: "Novo plano" })).toBeVisible()
+  await expect(page.getByText("Sua rotina")).toHaveCount(0)
+})

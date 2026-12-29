@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { gerarPlano } from "@/motor-geracao"
 import type { RotinaDesejada, RotinaInformada } from "@/types"
-import { compararRotinas, type MotivoDaDiferenca } from "./rotina-informada"
+import { compararRotinas, temVigiliaMinima, treinosForaDoPeriodo, type MotivoDaDiferenca } from "./rotina-informada"
 
 const BASE: RotinaDesejada = { dias_treino: ["Segunda", "Quarta", "Sexta"], refeicoes_por_dia: 5, acordar: "07:00", dormir: "23:00" }
 const CHEIA: RotinaDesejada = {
@@ -52,6 +52,33 @@ describe("compararRotinas", () => {
   it("o horário do treino, que só o instantâneo tem, não conta", () => {
     expect(compararRotinas(BASE, { ...BASE, horario_treino: { Segunda: "18:30" } })).toEqual([])
   })
+})
+
+// As duas conferências dizem o mesmo que o Motor: onde ele recusa, elas acusam.
+describe("conferências antes de gerar", () => {
+  const PESSOA = { peso_kg: 70, altura_cm: 175, idade: 28, sexo: "F", fator_atividade: "Sedentario", objetivo: "Manutencao" } as const
+  const recusa = (rotina: RotinaInformada) => {
+    try { gerarPlano({ ...PESSOA, rotina }); return false } catch { return true }
+  }
+
+  it.each([
+    ["07:00", "23:00", "05:00"], ["07:00", "23:00", "06:59"], ["07:00", "23:00", "07:00"], ["07:00", "23:00", "22:59"],
+    ["07:00", "23:00", "23:00"], ["10:00", "01:00", "00:30"], ["10:00", "01:00", "01:00"], ["10:00", "01:00", "09:00"],
+  ])("acordar %s, dormir %s, treino %s", (acordar, dormir, horario) => {
+    const rotina: RotinaDesejada = { ...BASE, acordar, dormir }
+    const agenda = { treinos: [{ dia_da_semana: "Segunda", horario, duracao_min: 60 }] } as const
+    expect(treinosForaDoPeriodo(rotina, agenda).length > 0).toBe(recusa({ ...rotina, horario_treino: { Segunda: horario } }))
+  })
+
+  it("treino em dia que não é da rotina não conta", () => {
+    expect(treinosForaDoPeriodo(BASE, { treinos: [{ dia_da_semana: "Domingo", horario: "05:00", duracao_min: 60 }] })).toEqual([])
+    expect(treinosForaDoPeriodo(BASE, undefined)).toEqual([])
+  })
+
+  it.each([["07:00", "19:00"], ["07:00", "18:59"], ["12:00", "00:00"], ["12:01", "00:00"], ["07:00", "07:00"]])(
+    "período de %s a %s", (acordar, dormir) => {
+      expect(temVigiliaMinima({ acordar, dormir })).toBe(!recusa({ ...BASE, acordar, dormir }))
+    })
 })
 
 // Formas diferentes da mesma rotina, misturadas com rotinas diferentes: em todos os
