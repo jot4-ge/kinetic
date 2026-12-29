@@ -21,7 +21,7 @@ import { CartaoUsuario } from "@/components/CartaoUsuario"
 import { DESTINOS, destinoDoEstado } from "@/features/shell/navegacao-core"
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { pathname, state } = useLocation()
+  const { pathname, search, state } = useLocation()
   const navigate = useNavigate()
   const destino = destinoDoEstado(pathname, state)
   const ehHoje = pathname === "/hoje"
@@ -32,14 +32,16 @@ function Shell({ children }: { children: React.ReactNode }) {
     pathname === "/diario" ||
     pathname === "/eras" ||
     pathname === "/calendario" ||
-    pathname.startsWith("/dia/")
+    pathname.startsWith("/dia/") ||
+    // O primeiro uso (ADR-0033): os passos trazem o próprio símbolo.
+    (pathname === "/onboarding" && new URLSearchParams(search).has("passo"))
   const semCabecalhoAntigo = ehHoje || ehV2
 
   // A Hoje e as telas v2 (Semana, Progresso, Perfil, Diário, Eras, Calendário e
   // /dia/:data) ocupam a largura toda: o Hero vai de borda a borda e o
   // cabeçalho antigo sai (o Hero traz wordmark e Perfil ou Voltar). Fica o
-  // cabeçalho antigo só fora delas (o onboarding), só com o wordmark: sem
-  // Voltar, que nenhuma rota dele tinha.
+  // cabeçalho antigo só fora delas (o formulário "Novo plano"), só com o
+  // wordmark: sem Voltar, que nenhuma rota dele tinha.
   const classeShell = ehHoje ? "app-shell app-shell--hoje" : ehV2 ? "app-shell app-shell--v2" : "app-shell"
 
   const irPara = (id: string) => {

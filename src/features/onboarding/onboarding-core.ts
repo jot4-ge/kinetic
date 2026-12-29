@@ -14,10 +14,9 @@ import type {
 } from "@/types"
 
 // ─── Modo do formulário (derivado do estado persistido) ───────────────────────
-// O formulário de Plano tem dois modos, decididos NÃO pela URL mas pela
-// existência de um Plano Ativo do Usuário (impossível de dessincronizar):
-//   "inicial"      — primeiro uso, sem Usuario/Plano ainda: formulário vazio,
-//                    submissão gera direto.
+// /onboarding tem dois modos, decididos NÃO pela URL mas pela existência de um
+// Plano Ativo do Usuário (impossível de dessincronizar):
+//   "inicial"      — primeiro uso, sem Usuario/Plano ainda: os passos (ADR-0033).
 //   "regeneracao"  — já há um Plano Ativo: formulário pré-preenchido com os
 //                    dados atuais, submissão confirma o arquivamento (ADR-0002)
 //                    antes de gerar.

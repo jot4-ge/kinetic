@@ -1,14 +1,13 @@
-// Onboarding — o formulário de Plano. Coleta a biometria + objetivo que o Motor
-// de Geração exige, gera o Plano e persiste, então segue para /hoje.
+// Onboarding — /onboarding. Dois modos, derivados do estado persistido (não da
+// URL), via resolverModo:
+//   "inicial"     — primeiro uso: os passos do ADR-0033 (FluxoOnboarding).
+//   "regeneracao" — já há Plano Ativo: o formulário "Novo plano", deste arquivo,
+//                   pré-preenchido com os dados atuais; submissão pede
+//                   confirmação (o novo Plano arquiva o atual, ADR-0002) antes
+//                   de gerar. Cancelar não persiste nada.
 //
-// Dois modos, derivados do estado persistido (não da URL), via resolverModo:
-//   "inicial"     — primeiro uso: formulário vazio, submissão gera direto.
-//   "regeneracao" — já há Plano Ativo: pré-preenchido com os dados atuais;
-//                   submissão pede confirmação (o novo Plano arquiva o atual,
-//                   ADR-0002) antes de gerar. Cancelar não persiste nada.
-//
-// Se o Motor ajustou o objetivo ou a meta (ADR-0029), os dois modos mostram os
-// avisos nessa mesma etapa, antes de gravar.
+// Se o Motor ajustou o objetivo ou a meta (ADR-0029), a confirmação mostra os
+// avisos, antes de gravar.
 //
 // Quem tem Rotina informada (ADR-0032) vê o resumo dela acima do formulário, e o
 // Plano sai dessa rotina. Sem ela, nada muda.
@@ -18,9 +17,8 @@
 // formulário, apresentação (tokens do brand.md) e orquestração.
 
 import { useEffect, useState, type CSSProperties } from "react"
-import { useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { usePersistencia } from "@/providers/persistencia-context"
-import { RestaurarBackup } from "@/features/backup/RestaurarBackup"
 import type { AvisoDaGeracao, EntradaCalculo } from "@/motor-geracao"
 import type { Usuario } from "@/types"
 import { ResumoDaRotina } from "@/features/rotina-informada/ResumoDaRotina"
@@ -30,26 +28,20 @@ import {
   construirUsuarioEPlano,
   resolverModo,
   formularioDeUsuario,
-  FORMULARIO_VAZIO,
+  FATOR_LABEL,
   ID_USUARIO_LOCAL,
   NOME_TAMANHO_MAXIMO,
   type FormularioBruto,
   type ErrosValidacao,
-  type ModoFormulario,
 } from "./onboarding-core"
+import { FluxoOnboarding } from "./FluxoOnboarding"
 
 const OPCOES_SEXO = [
   { valor: "M", rotulo: "Masculino" },
   { valor: "F", rotulo: "Feminino" },
 ]
 
-const OPCOES_FATOR = [
-  { valor: "Sedentario", rotulo: "Sedentário" },
-  { valor: "LevementeAtivo", rotulo: "Levemente ativo" },
-  { valor: "ModeramenteAtivo", rotulo: "Moderadamente ativo" },
-  { valor: "MuitoAtivo", rotulo: "Muito ativo" },
-  { valor: "ExtremamenteAtivo", rotulo: "Extremamente ativo" },
-]
+const OPCOES_FATOR = Object.entries(FATOR_LABEL).map(([valor, rotulo]) => ({ valor, rotulo }))
 
 const OPCOES_OBJETIVO = [
   { valor: "Cutting", rotulo: "Cutting" },
@@ -120,47 +112,48 @@ const problemaDaRotina = (usuario: Usuario | null) =>
 
 export function OnboardingPage() {
   const persistencia = usePersistencia()
-  const navigate = useNavigate()
+  const { search } = useLocation()
+  // undefined = ainda lendo.
+  const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined)
 
-  const [carregando, setCarregando] = useState(true)
-  const [modo, setModo] = useState<ModoFormulario>("inicial")
-  const [usuario, setUsuario] = useState<Usuario | null>(null)
-  const [form, setForm] = useState<FormularioBruto>(FORMULARIO_VAZIO)
-  const [erros, setErros] = useState<ErrosValidacao>({})
-  const [erroGeral, setErroGeral] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
-  // Etapa de confirmação: antes de arquivar o Plano atual ("regeneracao") ou
-  // quando há avisos da geração, o usuário confirma a consequência. Cancelar
-  // volta ao formulário sem persistir nada.
-  const [confirmando, setConfirmando] = useState(false)
-  const [avisos, setAvisos] = useState<readonly AvisoDaGeracao[]>([])
-
-  // Decide o modo e pré-preenche a partir do Usuario persistido (fonte canônica
-  // da biometria). Em "regeneracao" o formulário abre com os dados atuais para o
-  // usuário só ajustar o que mudou.
   useEffect(() => {
     let ativo = true
-    async function carregar() {
-      const usuario = await persistencia.usuarios.buscar(ID_USUARIO_LOCAL)
-      if (!ativo) return
-      const m = resolverModo(usuario)
-      setModo(m)
-      setUsuario(usuario)
-      if (m === "regeneracao" && usuario) setForm(formularioDeUsuario(usuario))
-      setCarregando(false)
-    }
-    void carregar()
+    void persistencia.usuarios.buscar(ID_USUARIO_LOCAL).then((u) => {
+      if (ativo) setUsuario(u)
+    })
     return () => {
       ativo = false
     }
   }, [persistencia])
 
+  // Enquanto decide o modo (leitura do Usuario), não pisca o formulário vazio.
+  if (usuario === undefined) return null
+  if (!usuario || resolverModo(usuario) === "inicial") return <FluxoOnboarding usuario={usuario} />
+  // Os passos já terminaram: é o voltar do aparelho, depois de gerar o primeiro Plano.
+  if (new URLSearchParams(search).has("passo")) return <Navigate to="/hoje" replace />
+  return <NovoPlano usuario={usuario} />
+}
+
+function NovoPlano({ usuario }: { usuario: Usuario }) {
+  const persistencia = usePersistencia()
+  const navigate = useNavigate()
+
+  // Abre com os dados atuais (o Usuario é a fonte canônica da biometria): a pessoa só
+  // ajusta o que mudou.
+  const [form, setForm] = useState<FormularioBruto>(() => formularioDeUsuario(usuario))
+  const [erros, setErros] = useState<ErrosValidacao>({})
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  // Etapa de confirmação: antes de arquivar o Plano atual, o usuário confirma a
+  // consequência. Cancelar volta ao formulário sem persistir nada.
+  const [confirmando, setConfirmando] = useState(false)
+  const [avisos, setAvisos] = useState<readonly AvisoDaGeracao[]>([])
+
   function atualizar(campo: keyof FormularioBruto, valor: string) {
     setForm((f) => ({ ...f, [campo]: valor }))
   }
 
-  // Persiste de fato: gera o novo Plano e, se já houver um Ativo, arquiva-o.
-  // Chamada direto no modo "inicial" sem avisos; nos outros casos, após confirmar.
+  // Persiste de fato, após confirmar: gera o novo Plano e arquiva o Ativo.
   async function gerar() {
     const resultado = validarFormulario(form)
     if (!resultado.ok) {
@@ -182,11 +175,10 @@ export function OnboardingPage() {
         return
       }
       const { usuario, plano } = construir(resultado.valor, atual)
-      // ADR-0002: instala o novo Plano como Ativo e, se já houver um Ativo,
-      // arquiva-o atomicamente. A data de arquivamento do anterior é o próprio
-      // início do novo (vigencia.inicio = hoje): Períodos de Vigência contíguos,
-      // sem lacuna nem sobreposição. Serve também ao primeiro Plano (nada a
-      // arquivar → só ativa).
+      // ADR-0002: instala o novo Plano como Ativo e arquiva o anterior
+      // atomicamente. A data de arquivamento do anterior é o próprio início do
+      // novo (vigencia.inicio = hoje): Períodos de Vigência contíguos, sem lacuna
+      // nem sobreposição.
       await persistencia.planos.arquivarEAtivar(plano, plano.vigencia.inicio)
       // O ponteiro plano_ativo_id é atualizado depois, fora da transação de
       // troca: buscarAtivo resolve pelo índice, não pelo ponteiro, então a
@@ -201,7 +193,7 @@ export function OnboardingPage() {
     }
   }
 
-  async function aoEnviar(evento: React.FormEvent) {
+  function aoEnviar(evento: React.FormEvent) {
     evento.preventDefault()
     setErroGeral(null)
 
@@ -217,15 +209,9 @@ export function OnboardingPage() {
       return
     }
 
-    // Regeneração exige confirmação (arquiva o Plano atual) antes de gerar. O
-    // primeiro Plano não tem nada a arquivar e, sem avisos, gera direto.
-    const { avisos: daGeracao } = construir(resultado.valor, usuario)
-    setAvisos(daGeracao)
-    if (modo === "regeneracao" || daGeracao.length > 0) {
-      setConfirmando(true)
-      return
-    }
-    await gerar()
+    // Exige confirmação (arquiva o Plano atual) antes de gerar.
+    setAvisos(construir(resultado.valor, usuario).avisos)
+    setConfirmando(true)
   }
 
   const props = (campo: keyof FormularioBruto) => ({
@@ -236,16 +222,7 @@ export function OnboardingPage() {
     style: estiloCampo,
   })
 
-  // Enquanto decide o modo (leitura do Usuario), não pisca o formulário vazio.
-  if (carregando) return null
-
-  const subcopy =
-    modo === "regeneracao"
-      ? "Ajuste o que mudou desde o plano atual."
-      : "Estes dados definem suas metas."
-  const rotuloEnviar = modo === "regeneracao" ? "Continuar" : "Gerar plano"
-
-  // Etapa de confirmação do modo "regeneracao": estado do formulário preservado
+  // Etapa de confirmação: estado do formulário preservado
   // por trás; cancelar apenas volta, sem tocar em nada persistido.
   if (confirmando) {
     return (
@@ -259,7 +236,7 @@ export function OnboardingPage() {
             marginBottom: "var(--space-2)",
           }}
         >
-          {modo === "regeneracao" ? "Gerar novo plano" : "Antes de gerar"}
+          Gerar novo plano
         </h1>
         <div
           style={{
@@ -279,17 +256,13 @@ export function OnboardingPage() {
               ))}
             </div>
           )}
-          {modo === "regeneracao" && (
-            <>
-              <p style={{ color: "var(--text)", marginBottom: "var(--space-3)" }}>
-                Isto arquiva seu plano atual.
-              </p>
-              <p style={{ color: "var(--text-muted)", marginBottom: "var(--space-5)", fontSize: "14px" }}>
-                Ele deixa de ser o ativo, mas continua consultável no histórico com os
-                registros que você fez durante sua vigência.
-              </p>
-            </>
-          )}
+          <p style={{ color: "var(--text)", marginBottom: "var(--space-3)" }}>
+            Isto arquiva seu plano atual.
+          </p>
+          <p style={{ color: "var(--text-muted)", marginBottom: "var(--space-5)", fontSize: "14px" }}>
+            Ele deixa de ser o ativo, mas continua consultável no histórico com os
+            registros que você fez durante sua vigência.
+          </p>
 
           {erroGeral && (
             <p style={{ ...estiloErro, marginBottom: "var(--space-4)" }}>{erroGeral}</p>
@@ -314,7 +287,7 @@ export function OnboardingPage() {
               opacity: enviando ? 0.7 : 1,
             }}
           >
-            {enviando ? "Gerando…" : modo === "regeneracao" ? "Arquivar plano atual e gerar" : "Gerar plano"}
+            {enviando ? "Gerando…" : "Arquivar plano atual e gerar"}
           </button>
           <button
             type="button"
@@ -355,10 +328,10 @@ export function OnboardingPage() {
         Novo plano
       </h1>
       <p style={{ color: "var(--text-muted)", marginBottom: "var(--space-5)" }}>
-        {subcopy}
+        Ajuste o que mudou desde o plano atual.
       </p>
 
-      {usuario?.rotina_informada ? (
+      {usuario.rotina_informada ? (
         <section className="rotina-do-plano" aria-labelledby="rotina-do-plano-titulo">
           <h2 id="rotina-do-plano-titulo" className="ui-titulo-secao rotina-do-plano__titulo">
             Sua rotina
@@ -482,12 +455,9 @@ export function OnboardingPage() {
             opacity: enviando ? 0.7 : 1,
           }}
         >
-          {enviando ? "Gerando…" : rotuloEnviar}
+          {enviando ? "Gerando…" : "Continuar"}
         </button>
       </form>
-
-      {/* Aparelho novo: em vez de gerar, trazer tudo de um backup (ADR-0026). */}
-      {modo === "inicial" ? <RestaurarBackup /> : null}
     </section>
   )
 }
