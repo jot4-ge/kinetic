@@ -5,58 +5,16 @@
 // Opções do Banco do tipo de cada slot, na ordem do Banco (ADR-0027). O que a
 // pessoa evita sai depois, em resolverMoldes.
 
-import { RESTRICOES_ALIMENTARES } from "@/types"
-import type { DiaDaSemana, RestricaoAlimentar } from "@/types"
+import {
+  LOCAIS_DE_TREINO, MAX_REFEICOES_LIVRES, NIVEIS_DE_EXPERIENCIA, RESTRICOES_ALIMENTARES, TEMPOS_DE_TREINO,
+} from "@/types"
+import type {
+  DiaDaSemana, IdDeSlotGerado, RefeicoesPorDia, RestricaoAlimentar, RotinaInformada, TreinoInformado,
+} from "@/types"
 import { BANCO_REFEICOES } from "./banco-refeicoes"
 import type { TipoDeRefeicao } from "./banco-refeicoes"
-import { LOCAIS_DE_TREINO, NIVEIS_DE_EXPERIENCIA } from "./classificacao-exercicios"
-import type { LocalDeTreino, NivelDeExperiencia } from "./classificacao-exercicios"
 import { MOLDES_PADRAO } from "./moldes"
 import type { Molde, SlotDoMolde } from "./moldes"
-
-export type RefeicoesPorDia = 3 | 4 | 5 | 6
-
-export type IdDeSlotGerado =
-  | "cafe-da-manha" | "lanche-manha" | "almoco" | "lanche" | "pre-treino" | "jantar" | "ceia"
-
-// A Refeição Livre ocupa o almoço ou o jantar de um dia da semana.
-export interface RefeicaoLivreInformada {
-  readonly dia: DiaDaSemana
-  readonly refeicao?: "almoco" | "jantar" // ausente = almoço
-}
-
-// Hoje, um dia por semana. A Rotina já recebe uma lista: liberar mais dias é
-// mudar este número (ADR-0029).
-export const MAX_REFEICOES_LIVRES = 1
-
-// O que a pessoa informa. Não é persistido, e não é a Rotina de treino do
-// Usuario (ADR-0021). Horários são "HH:MM".
-export interface RotinaInformada {
-  readonly dias_treino: readonly DiaDaSemana[]
-  readonly refeicoes_por_dia: RefeicoesPorDia
-  readonly acordar: string
-  readonly dormir: string // antes de `acordar` no relógio = depois da meia-noite
-  // Início do treino por dia. Dia sem horário: o pré-treino fica onde estaria o lanche.
-  readonly horario_treino?: Readonly<Partial<Record<DiaDaSemana, string>>>
-  // Edições sobre os horários propostos; valem para todos os dias com o slot.
-  readonly horarios?: Readonly<Partial<Record<IdDeSlotGerado, string>>>
-  readonly refeicoes_livres?: readonly RefeicaoLivreInformada[] // ausente ou vazia = desligada
-  // O que a pessoa evita; "carne" = vegetariano. O whey tem campo próprio.
-  readonly restricoes?: readonly Exclude<RestricaoAlimentar, "suplemento">[]
-  readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
-  readonly treino?: TreinoInformado // ausente = 60 min, intermediário, academia
-}
-
-export type TempoDeTreino = 30 | 45 | 60 | 75
-export const TEMPOS_DE_TREINO: readonly TempoDeTreino[] = [30, 45, 60, 75]
-
-// O que escolhe os exercícios da divisão (ADR-0030). `tempo_min` não é a duração de
-// cada dia, que é agenda e muda à vontade (ADR-0021).
-export interface TreinoInformado {
-  readonly tempo_min: TempoDeTreino // limita quantos exercícios cada sessão tem
-  readonly experiencia: NivelDeExperiencia
-  readonly local: LocalDeTreino
-}
 
 // Valor desconhecido é erro: ignorá-lo daria um treino que a pessoa não pediu.
 export function treinoDaRotina({ treino }: Pick<RotinaInformada, "treino">): TreinoInformado {
@@ -66,11 +24,6 @@ export function treinoDaRotina({ treino }: Pick<RotinaInformada, "treino">): Tre
   if (!NIVEIS_DE_EXPERIENCIA.includes(experiencia)) throw new Error(`Rotina: experiência desconhecida, "${experiencia}".`)
   if (!LOCAIS_DE_TREINO.includes(local)) throw new Error(`Rotina: local de treino desconhecido, "${local}".`)
   return treino
-}
-
-export interface SuplementosInformados {
-  readonly whey: boolean     // false = saem as Opções com whey
-  readonly creatina: boolean // false = sai o item de suplementação do checklist
 }
 
 // As restrições que o cardápio tem de respeitar. Valor desconhecido é erro:

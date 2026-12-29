@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { BANCO_EXERCICIOS } from "./exercicios"
 import { CLASSIFICACAO_EXERCICIOS } from "./classificacao-exercicios"
-import type { LocalDeTreino, NivelDeExperiencia, PadraoDeMovimento } from "./classificacao-exercicios"
-import type { GrupoMuscular } from "@/types"
+import type { PadraoDeMovimento } from "./classificacao-exercicios"
+import type { GrupoMuscular, LocalDeTreino, NivelDeExperiencia } from "@/types"
 
 const GRUPO: Readonly<Record<PadraoDeMovimento, GrupoMuscular>> = {
   "peito-composto": "Peito", "peito-isolado": "Peito", "triceps": "Triceps",

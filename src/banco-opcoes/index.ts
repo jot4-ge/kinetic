@@ -61,11 +61,13 @@ export type { EntradaDoBanco, TipoDeRefeicao } from "./banco-refeicoes"
 export { MOLDES_PADRAO } from "./moldes"
 export type { Molde, OpcaoDoSlot, SlotDoMolde } from "./moldes"
 export { resolverMoldes } from "./resolver-moldes"
-export { MAX_REFEICOES_LIVRES, TEMPOS_DE_TREINO, criarMolde, restricoesDaRotina, treinoDaRotina } from "./criar-molde"
+export { criarMolde, restricoesDaRotina, treinoDaRotina } from "./criar-molde"
+// A Rotina informada mora em "@/types", como o resto do domínio.
+export { LOCAIS_DE_TREINO, MAX_REFEICOES_LIVRES, NIVEIS_DE_EXPERIENCIA, TEMPOS_DE_TREINO } from "@/types"
 export type {
   RotinaInformada, RefeicaoLivreInformada, SuplementosInformados, RefeicoesPorDia, IdDeSlotGerado,
-  TempoDeTreino, TreinoInformado,
-} from "./criar-molde"
+  TempoDeTreino, TreinoInformado, LocalDeTreino, NivelDeExperiencia,
+} from "@/types"
 
 // Moldes padrão já resolvidos.
 export { PERFIS_REFEICAO_PADRAO, REFEICOES_CEDO } from "./refeicoes"
@@ -78,8 +80,8 @@ export type { SessaoTreinoTemplate } from "./treinos"
 // classificação que diz que exercício serve em cada vaga.
 export { ISOLADO_DO_MESMO_GRUPO, VAGAS_DA_SESSAO, sessoesDaSemana } from "./divisoes"
 export type { IdDeSessao } from "./divisoes"
-export { CLASSIFICACAO_EXERCICIOS, LOCAIS_DE_TREINO, NIVEIS_DE_EXPERIENCIA } from "./classificacao-exercicios"
-export type { LocalDeTreino, NivelDeExperiencia, PadraoDeMovimento } from "./classificacao-exercicios"
+export { CLASSIFICACAO_EXERCICIOS } from "./classificacao-exercicios"
+export type { PadraoDeMovimento } from "./classificacao-exercicios"
 
 // Default checklist items — product-approved set for new Planos.
 export { CHECKLIST_PADRAO, checklistPara } from "./checklist"
