@@ -15,6 +15,7 @@ export interface EscolhaMultiplaProps<T extends string> {
   opcoes: readonly OpcaoEscolhaMultipla<T>[]
   valores: readonly T[]
   onChange: (valores: readonly T[]) => void
+  erro?: string
   /** Chips por linha; o padrão é 3. */
   colunas?: number
   className?: string
@@ -27,12 +28,17 @@ export function EscolhaMultipla<T extends string>({
   opcoes,
   valores,
   onChange,
+  erro,
   colunas = 3,
   className,
 }: EscolhaMultiplaProps<T>) {
   const nome = useId()
+  const idErro = `${nome}-erro`
   return (
-    <fieldset className={cx("k-escolha", className)}>
+    <fieldset
+      className={cx("k-escolha", !!erro && "k-escolha--erro", className)}
+      aria-describedby={erro ? idErro : undefined}
+    >
       <legend className="visualmente-oculto">{rotulo}</legend>
       <div className="k-escolha__opcoes" style={{ "--k-escolha-colunas": colunas } as CSSProperties}>
         {opcoes.map((opcao) => {
@@ -56,6 +62,11 @@ export function EscolhaMultipla<T extends string>({
           )
         })}
       </div>
+      {erro ? (
+        <span id={idErro} className="k-escolha__erro">
+          {erro}
+        </span>
+      ) : null}
     </fieldset>
   )
 }

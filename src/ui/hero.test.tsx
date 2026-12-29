@@ -61,7 +61,7 @@ describe("Hero: eyebrow como nó (fase 6b)", () => {
 })
 
 describe("index", () => {
-  it("reexporta os 28 componentes (19 do DS + Painel e Escolha, fase 4, GraficoLinha, fase 5, LinhaNavegacao e DiasSemana, fase 6a, LinhaDia, Marca e MarcoLinhaDoTempo, fase 6b, e EscolhaMultipla, ADR-0032)", () => {
-    expect(Object.keys(ui)).toHaveLength(28)
+  it("reexporta os 29 componentes (19 do DS + Painel e Escolha, fase 4, GraficoLinha, fase 5, LinhaNavegacao e DiasSemana, fase 6a, LinhaDia, Marca e MarcoLinhaDoTempo, fase 6b, EscolhaMultipla, ADR-0032, e Passo, ADR-0033)", () => {
+    expect(Object.keys(ui)).toHaveLength(29)
   })
 })
