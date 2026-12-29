@@ -148,6 +148,12 @@ describe("academia: quando o tempo permite, a semana é completa", () => {
     }
   })
 
+  it("a panturrilha com carga máxima só chega ao adulto do nível avançado", () => {
+    const comCarga = grade.filter(g => g.sessoes.flatMap(idsDe).includes("panturrilha-em-pe"))
+    expect(comCarga.length).toBeGreaterThan(0)
+    expect(comCarga.filter(g => g.menor || g.treino.experiencia !== "avancado").map(g => g.nome)).toEqual([])
+  })
+
   it("o iniciante tem composto para ombros e posterior de coxa", () => {
     const [seg, ter] = criarDivisao(["Segunda", "Terca"], {
       treino: { tempo_min: 30, experiencia: "iniciante", local: "academia" }, menor: false,

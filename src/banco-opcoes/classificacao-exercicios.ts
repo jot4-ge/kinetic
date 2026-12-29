@@ -68,7 +68,8 @@ export const CLASSIFICACAO_EXERCICIOS: Readonly<Record<string, ClassificacaoDeEx
   "cadeira-extensora":        { padrao: "quadriceps-isolado",   local: "academia",              nivel: "iniciante" },
   "stiff-romeno":             { padrao: "posterior-composto",   local: "academia",              nivel: "intermediario" },
   "mesa-flexora":             { padrao: "posterior-isolado",    local: "academia",              nivel: "iniciante" },
-  "panturrilha-em-pe":        { padrao: "panturrilha",          local: "academia",              nivel: "iniciante" },
+  // O nome prescreve carga: só no nível avançado, que menor não recebe (PR 4d).
+  "panturrilha-em-pe":        { padrao: "panturrilha",          local: "academia",              nivel: "avancado" },
   "abdominal-crunch-maquina": { padrao: "abdomen",              local: "academia",              nivel: "iniciante" },
   "abdominal-remador":        { padrao: "abdomen",              local: "casa-sem-equipamento",  nivel: "intermediario" },
   "prancha-lateral":          { padrao: "abdomen",              local: "casa-sem-equipamento",  nivel: "iniciante" },

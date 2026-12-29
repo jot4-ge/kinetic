@@ -37,7 +37,7 @@ describe("classificação dos exercícios (ADR-0030)", () => {
   it.each<[LocalDeTreino, Partial<Record<GrupoMuscular, string>>]>([
     ["academia", {
       Peito: "5/10/10", Costas: "8/10/10", Ombros: "6/7/8", Biceps: "5/7/7", Triceps: "4/4/4",
-      Quadriceps: "6/9/9", Isquiotibiais: "4/6/6", Panturrilha: "4/4/4", Abdomen: "4/5/5",
+      Quadriceps: "6/9/9", Isquiotibiais: "4/6/6", Panturrilha: "3/3/4", Abdomen: "4/5/5",
     }],
     ["casa-halteres", {
       Peito: "3/5/5", Costas: "4/5/5", Ombros: "4/5/6", Biceps: "3/4/4", Triceps: "3/3/3",
