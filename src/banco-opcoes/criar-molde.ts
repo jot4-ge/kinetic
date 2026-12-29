@@ -9,6 +9,8 @@ import { RESTRICOES_ALIMENTARES } from "@/types"
 import type { DiaDaSemana, RestricaoAlimentar } from "@/types"
 import { BANCO_REFEICOES } from "./banco-refeicoes"
 import type { TipoDeRefeicao } from "./banco-refeicoes"
+import { LOCAIS_DE_TREINO, NIVEIS_DE_EXPERIENCIA } from "./classificacao-exercicios"
+import type { LocalDeTreino, NivelDeExperiencia } from "./classificacao-exercicios"
 import { MOLDES_PADRAO } from "./moldes"
 import type { Molde, SlotDoMolde } from "./moldes"
 
@@ -42,6 +44,28 @@ export interface RotinaInformada {
   // O que a pessoa evita; "carne" = vegetariano. O whey tem campo próprio.
   readonly restricoes?: readonly Exclude<RestricaoAlimentar, "suplemento">[]
   readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
+  readonly treino?: TreinoInformado // ausente = 60 min, intermediário, academia
+}
+
+export type TempoDeTreino = 30 | 45 | 60 | 75
+export const TEMPOS_DE_TREINO: readonly TempoDeTreino[] = [30, 45, 60, 75]
+
+// O que escolhe os exercícios da divisão (ADR-0030). `tempo_min` não é a duração de
+// cada dia, que é agenda e muda à vontade (ADR-0021).
+export interface TreinoInformado {
+  readonly tempo_min: TempoDeTreino // limita quantos exercícios cada sessão tem
+  readonly experiencia: NivelDeExperiencia
+  readonly local: LocalDeTreino
+}
+
+// Valor desconhecido é erro: ignorá-lo daria um treino que a pessoa não pediu.
+export function treinoDaRotina({ treino }: Pick<RotinaInformada, "treino">): TreinoInformado {
+  if (!treino) return { tempo_min: 60, experiencia: "intermediario", local: "academia" }
+  const { tempo_min, experiencia, local } = treino
+  if (!TEMPOS_DE_TREINO.includes(tempo_min)) throw new Error(`Rotina: tempo de treino desconhecido, "${tempo_min}".`)
+  if (!NIVEIS_DE_EXPERIENCIA.includes(experiencia)) throw new Error(`Rotina: experiência desconhecida, "${experiencia}".`)
+  if (!LOCAIS_DE_TREINO.includes(local)) throw new Error(`Rotina: local de treino desconhecido, "${local}".`)
+  return treino
 }
 
 export interface SuplementosInformados {

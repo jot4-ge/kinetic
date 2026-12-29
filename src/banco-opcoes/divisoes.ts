@@ -64,6 +64,17 @@ export const VAGAS_DA_SESSAO: Readonly<Record<IdDeSessao, readonly PadraoDeMovim
   "abdomen": ["abdomen", "abdomen", "abdomen", "abdomen"],
 }
 
+// Quando não há nenhum exercício do composto para o nível e o local da pessoa, a vaga
+// aceita o isolado do mesmo grupo principal.
+export const ISOLADO_DO_MESMO_GRUPO: Readonly<Partial<Record<PadraoDeMovimento, PadraoDeMovimento>>> = {
+  "peito-composto": "peito-isolado",
+  "costas-vertical": "costas-isolado",
+  "costas-horizontal": "costas-isolado",
+  "ombro-composto": "ombro-isolado",
+  "quadriceps-composto": "quadriceps-isolado",
+  "posterior-composto": "posterior-isolado",
+}
+
 const PERNAS_A = "inferior-a", PERNAS_B = "inferior-b"
 
 // As sessões da semana, na ordem dos dias. Vizinhas nunca repetem grupo principal,

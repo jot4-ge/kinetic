@@ -1,7 +1,7 @@
 // Propriedades da divisão de treino (ADR-0030) nas 127 combinações de dias.
 
 import { describe, it, expect } from "vitest"
-import { criarDivisao, EXERCICIOS_POR_SESSAO } from "./criar-divisao"
+import { criarDivisao, EXERCICIOS_POR_TEMPO } from "./criar-divisao"
 import { BANCO_EXERCICIOS, CLASSIFICACAO_EXERCICIOS } from "@/banco-opcoes"
 import { sessaoTreinoSchema } from "@/types"
 import type { DiaDaSemana, GrupoMuscular, SessaoTreino } from "@/types"
@@ -23,7 +23,7 @@ describe("divisão de treino — 127 combinações de dias", () => {
 
   it("nenhuma sessão vazia, curta (fora a de abdômen dos sete dias) ou com exercício repetido", () => {
     for (const { dias, sessoes } of divisoes) {
-      const curtas = sessoes.filter(s => s.slots.length < EXERCICIOS_POR_SESSAO)
+      const curtas = sessoes.filter(s => s.slots.length < EXERCICIOS_POR_TEMPO[60])
       expect(curtas.map(s => [...gruposDe(s)]), dias.join()).toEqual(dias.length === 7 ? [["Abdomen"]] : [])
       for (const s of sessoes) {
         expect(s.slots.length).toBeGreaterThanOrEqual(3)
