@@ -225,6 +225,10 @@ interface PlanoBase {
   readonly checklist_template: readonly ChecklistItemTemplate[]
 
   readonly criado_em: ISOTimestamp
+
+  // ADR-0032: a rotina que gerou este Plano, gravada na criação e nunca alterada.
+  // Ausente = gerado sem Rotina informada.
+  readonly rotina_informada?: RotinaInformada
 }
 
 export interface PlanoAtivo extends PlanoBase {
@@ -277,8 +281,9 @@ export interface SuplementosInformados {
   readonly creatina: boolean // false = sai o item de suplementação do checklist
 }
 
-// O que a pessoa informa. Não é persistido, e não é a Rotina de treino do
-// Usuario (ADR-0021). Horários são "HH:MM".
+// O que a pessoa informa para o Motor. Não é a Rotina de treino do Usuario
+// (ADR-0021). Horários são "HH:MM". No Plano, é o instantâneo da rotina que o
+// gerou (ADR-0032).
 export interface RotinaInformada {
   readonly dias_treino: readonly DiaDaSemana[]
   readonly refeicoes_por_dia: RefeicoesPorDia
@@ -294,6 +299,10 @@ export interface RotinaInformada {
   readonly suplementos?: SuplementosInformados // ausente = não informado: nada muda
   readonly treino?: TreinoInformado // ausente = 60 min, intermediário, academia
 }
+
+// O que a pessoa quer agora, no Usuario (ADR-0032). Sem o horário de treino: a
+// fonte dele é a Rotina de treino, juntada na hora de gerar.
+export type RotinaDesejada = Omit<RotinaInformada, "horario_treino"> & { readonly horario_treino?: never }
 
 // ─── Rotina de treino (embedded inside Usuario) — ADR-0021 ───────────────────
 // Mutável, fora do Plano. Os DIAS de treino vêm das sessões do Plano vigente;
@@ -332,6 +341,9 @@ export interface Usuario {
 
   // ADR-0021 (fase 4): opcional — Usuários gravados antes não o têm.
   readonly rotina_treino?: RotinaDeTreino
+
+  // ADR-0032: opcional e mutável. Ausente = não informada.
+  readonly rotina_informada?: RotinaDesejada
 }
 
 // ─── Registro de Refeição — discriminated union (ADR-0001) ────────────────────

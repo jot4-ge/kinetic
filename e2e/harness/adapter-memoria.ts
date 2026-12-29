@@ -14,7 +14,7 @@ import type {
   Usuario, Plano, PlanoAtivo, Exercicio, RegistroDeAderencia, RegistroDePeso, AtividadeLivre,
   UsuarioId, PlanoId, ExercicioId, RegistroId, AtividadeLivreId, ISODate,
 } from "@/types"
-import { parseAtividadeLivre } from "@/types"
+import { conferirRotinaInformada, parseAtividadeLivre } from "@/types"
 
 export interface DadosSemente {
   readonly usuario: Usuario
@@ -43,12 +43,13 @@ export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia
 
   return {
     usuarios: {
-      async salvar(usuario) { usuarios.set(usuario.id, usuario) },
+      // Mesma recusa do IdbAdapter: Rotina informada inválida não é gravada.
+      async salvar(usuario) { conferirRotinaInformada(usuario); usuarios.set(usuario.id, usuario) },
       async buscar(id: UsuarioId) { return usuarios.get(id) ?? null },
     },
 
     planos: {
-      async salvar(plano) { planos.set(plano.id, plano) },
+      async salvar(plano) { conferirRotinaInformada(plano); planos.set(plano.id, plano) },
       async buscar(id: PlanoId) { return planos.get(id) ?? null },
       async listarPorUsuario(usuarioId: UsuarioId) {
         return [...planos.values()].filter((p) => p.usuario_id === usuarioId)
@@ -60,6 +61,7 @@ export function criarAdapterMemoria(semente: DadosSemente): CamadaDePersistencia
         return (ativo as PlanoAtivo | undefined) ?? null
       },
       async arquivarEAtivar(novo: PlanoAtivo, dataArquivamento: ISODate) {
+        conferirRotinaInformada(novo)
         for (const [id, p] of planos) {
           if (p.usuario_id === novo.usuario_id && p.vigencia.status === "ativo") {
             planos.set(id, {

@@ -7,7 +7,9 @@
 //   const typed = parseRegistro(raw)       // RegistroDeAderencia | throws ZodError
 
 import { z } from "zod"
-import { RESTRICOES_ALIMENTARES } from "./domain"
+import {
+  LOCAIS_DE_TREINO, MAX_REFEICOES_LIVRES, NIVEIS_DE_EXPERIENCIA, RESTRICOES_ALIMENTARES, TEMPOS_DE_TREINO,
+} from "./domain"
 import type {
   UsuarioId, PlanoId, ExercicioId, RegistroId, RegistroPesoId,
   ISODate, ISOTimestamp,
@@ -19,6 +21,7 @@ import type {
   RegistroDeRefeicao, RegistroDeExercicio, RegistroDeAderencia,
   RegistroDePeso,
   RotinaDeTreino, TreinoNaRotina,
+  RotinaInformada, RotinaDesejada,
   AtividadeLivre, AtividadeLivreId, TipoAtividadeLivre,
 } from "./domain"
 
@@ -149,6 +152,44 @@ export const periodoDeVigenciaSchema = z.union([
   periodoArquivadoSchema,
 ]) satisfies z.ZodType<PeriodoDeVigencia>
 
+// ─── Rotina informada (ADR-0032) ──────────────────────────────────────────────
+// Confere cada valor. O que depende de mais de um campo (12 horas acordado, treino
+// dentro desse período) é do Motor (ADR-0029).
+//
+// Valor novo numa lista fechada daqui exige ADR e versão nova do backup: um app
+// antigo não lê o objeto que o tem.
+
+const horarioHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "horário deve ser HH:MM")
+
+export const rotinaInformadaSchema = z.object({
+  dias_treino: z.array(diaDaSemanaSchema).refine(
+    (dias) => new Set(dias).size === dias.length,
+    "dia de treino repetido",
+  ),
+  refeicoes_por_dia: z.literal([3, 4, 5, 6]),
+  acordar: horarioHHMM,
+  dormir: horarioHHMM,
+  horario_treino: z.partialRecord(diaDaSemanaSchema, horarioHHMM).optional(),
+  horarios: z.partialRecord(
+    z.enum(["cafe-da-manha", "lanche-manha", "almoco", "lanche", "pre-treino", "jantar", "ceia"]),
+    horarioHHMM,
+  ).optional(),
+  refeicoes_livres: z.array(z.object({
+    dia: diaDaSemanaSchema,
+    refeicao: z.enum(["almoco", "jantar"]).optional(),
+  })).max(MAX_REFEICOES_LIVRES).optional(),
+  // "suplemento" não entra: o whey tem campo próprio.
+  restricoes: z.array(z.enum(RESTRICOES_ALIMENTARES).exclude(["suplemento"])).optional(),
+  suplementos: z.object({ whey: z.boolean(), creatina: z.boolean() }).optional(),
+  treino: z.object({
+    tempo_min: z.literal(TEMPOS_DE_TREINO),
+    experiencia: z.enum(NIVEIS_DE_EXPERIENCIA),
+    local: z.enum(LOCAIS_DE_TREINO),
+  }).optional(),
+}) satisfies z.ZodType<RotinaInformada>
+
+export const rotinaDesejadaSchema = rotinaInformadaSchema.omit({ horario_treino: true }) satisfies z.ZodType<RotinaDesejada>
+
 // ─── Plano ────────────────────────────────────────────────────────────────────
 
 const planoBaseShape = {
@@ -165,6 +206,7 @@ const planoBaseShape = {
   sessoes_treino: z.array(sessaoTreinoSchema),
   checklist_template: z.array(checklistItemTemplateSchema),
   criado_em: isoTimestamp,
+  rotina_informada: rotinaInformadaSchema.optional(),
 }
 
 export const planoAtivoSchema = z.object({
@@ -184,7 +226,6 @@ export const planoSchema = z.union([
 
 // ─── Rotina de treino (ADR-0021) ──────────────────────────────────────────────
 
-const horarioHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "horário deve ser HH:MM")
 // Limites compartilhados por Rotina e Atividade livre (minutos inteiros).
 export const DURACAO_MIN_MINIMA = 1
 export const DURACAO_MIN_MAXIMA = 600
@@ -218,6 +259,7 @@ export const usuarioSchema = z.object({
   plano_ativo_id: planoId.nullable(),
   criado_em: isoTimestamp,
   rotina_treino: rotinaDeTreinoSchema.optional(),
+  rotina_informada: rotinaDesejadaSchema.optional(),
 }) satisfies z.ZodType<Usuario>
 
 // ─── Registros de Aderência ───────────────────────────────────────────────────
@@ -306,6 +348,12 @@ export function parseUsuario(raw: unknown): Usuario {
 
 export function parsePlano(raw: unknown): Plano {
   return planoSchema.parse(raw)
+}
+
+// Antes de gravar um Usuario ou um Plano: uma Rotina informada inválida no banco
+// faria a leitura seguinte falhar, e o app não abriria (ADR-0032).
+export function conferirRotinaInformada({ rotina_informada }: Pick<Usuario | Plano, "rotina_informada">): void {
+  rotinaInformadaSchema.optional().parse(rotina_informada)
 }
 
 export function parseExercicio(raw: unknown): Exercicio {
