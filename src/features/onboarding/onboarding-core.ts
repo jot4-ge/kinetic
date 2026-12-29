@@ -46,6 +46,14 @@ export const FAIXA_ALTURA_CM = { min: 100, max: 250 } as const
 export const FAIXA_IDADE     = { min: IDADE_MINIMA, max: 100 } as const
 export const NOME_TAMANHO_MAXIMO = 80
 
+export const FATOR_LABEL: Record<FatorAtividade, string> = {
+  Sedentario: "Sedentário",
+  LevementeAtivo: "Levemente ativo",
+  ModeramenteAtivo: "Moderadamente ativo",
+  MuitoAtivo: "Muito ativo",
+  ExtremamenteAtivo: "Extremamente ativo",
+}
+
 // ─── Formulário ───────────────────────────────────────────────────────────────
 
 export interface FormularioBruto {
@@ -198,7 +206,7 @@ export interface DepsConstrucao {
 
 // A rotina que o Motor recebe: a desejada mais o horário de treino, que só mora na
 // Rotina de treino (ADR-0032). Horário de um dia sem treino fica de fora.
-function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): RotinaInformada {
+export function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTreino): RotinaInformada {
   const doDia = (agenda?.treinos ?? []).filter(t => rotina.dias_treino.includes(t.dia_da_semana))
   if (doDia.length === 0) return rotina
   return { ...rotina, horario_treino: Object.fromEntries(doDia.map(t => [t.dia_da_semana, t.horario])) }
