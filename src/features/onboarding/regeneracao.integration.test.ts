@@ -1,10 +1,11 @@
 // Integração do fluxo de regeneração de Plano, através da Camada de Persistência
-// real (IndexedDB via fake-indexeddb). Prova, no nível de persistência, as duas
+// real (IndexedDB via fake-indexeddb). Prova, no nível de persistência, as três
 // garantias centrais desta fase:
 //   1. O formulário de regeneração vem PRÉ-PREENCHIDO com os dados do Usuário
 //      atual (não vazio) — a fonte é o Usuario persistido.
 //   2. Cancelar a confirmação NÃO arquiva nada — só a geração (arquivarEAtivar)
 //      arquiva; enquanto ela não roda, o Plano atual continua ativo intacto.
+//   3. Gerar de novo só troca o que vem do formulário: o resto do Usuário fica.
 //
 // A fiação do componente (cancelar chama setConfirmando(false) e nunca gerar())
 // é verificada por leitura de código: arquivarEAtivar só é chamado dentro de
@@ -45,8 +46,8 @@ const entradaB: EntradaCalculo & { nome: string } = {
   fator_atividade: "MuitoAtivo", objetivo: "Manutencao",
 }
 
-// Espelha exatamente o que OnboardingPage.gerar() faz ao persistir: constrói o
-// Usuario+Plano, arquiva-e-ativa atomicamente, atualiza o ponteiro do Usuario.
+// Espelha exatamente o que OnboardingPage.gerar() faz ao persistir: lê o Usuario
+// atual, constrói o Usuario+Plano, arquiva-e-ativa atomicamente, atualiza o ponteiro do Usuario.
 async function executarGeracao(
   adapter: CamadaDePersistencia,
   entrada: EntradaCalculo & { nome: string },
@@ -56,7 +57,7 @@ async function executarGeracao(
   const { usuario, plano } = construirUsuarioEPlano(entrada, {
     gerarId: () => planoId,
     agora: () => new Date(`${inicio}T09:00:00.000Z`),
-  })
+  }, await adapter.usuarios.buscar(ID_USUARIO_LOCAL))
   await adapter.planos.arquivarEAtivar(plano, plano.vigencia.inicio)
   await adapter.usuarios.salvar(usuario)
   return { usuario, plano }
@@ -145,5 +146,21 @@ describe("regeneração de Plano — integração", () => {
     // O ponteiro do Usuario aponta para o novo Plano
     const usuario = await adapter.usuarios.buscar(ID_USUARIO_LOCAL)
     expect(usuario?.plano_ativo_id).toBe("plano-2")
+  })
+
+  it("gerar de novo troca só o que vem do formulário: Rotina de treino, criado_em e e-mail ficam", async () => {
+    const { usuario: primeiro } = await executarGeracao(adapter, { ...entradaA, nome: "Atleta" }, "plano-1", "2026-06-01")
+    const antes = {
+      ...primeiro,
+      email: "atleta@exemplo.invalid",
+      rotina_treino: { treinos: [{ dia_da_semana: "Segunda" as const, horario: "18:30", duracao_min: 55 }] },
+    }
+    await adapter.usuarios.salvar(antes)
+
+    await executarGeracao(adapter, { ...entradaB, nome: "Atleta" }, "plano-2", "2026-07-16")
+
+    expect(await adapter.usuarios.buscar(ID_USUARIO_LOCAL)).toEqual({
+      ...antes, peso_kg: 76, objetivo: "Manutencao", plano_ativo_id: "plano-2",
+    })
   })
 })

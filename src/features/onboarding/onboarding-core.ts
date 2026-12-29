@@ -196,9 +196,13 @@ export interface DepsConstrucao {
   agora: () => Date
 }
 
+// `atual` é o Usuario já gravado (null no primeiro uso): gerar de novo troca só o
+// que vem do formulário e o Plano ativo. O resto, como a Rotina de treino
+// (ADR-0021) e o criado_em, continua como estava.
 export function construirUsuarioEPlano(
   entrada: EntradaCalculo & { nome: string },
   deps: DepsConstrucao,
+  atual: Usuario | null = null,
 ): { usuario: Usuario; plano: PlanoAtivo; avisos: readonly AvisoDaGeracao[] } {
   const criado_em = deps.agora().toISOString() as ISOTimestamp
   const inicio = formatarISODate(deps.agora())
@@ -218,9 +222,8 @@ export function construirUsuarioEPlano(
   }
 
   const usuario: Usuario = {
-    id: ID_USUARIO_LOCAL,
+    ...(atual ?? { id: ID_USUARIO_LOCAL, email: EMAIL_PLACEHOLDER, criado_em }),
     nome: entrada.nome,
-    email: EMAIL_PLACEHOLDER,
     peso_kg: entrada.peso_kg,
     altura_cm: entrada.altura_cm,
     idade: entrada.idade,
@@ -229,7 +232,6 @@ export function construirUsuarioEPlano(
     // O que a pessoa pediu; o Plano grava o efetivo (menor de 18, ADR-0029).
     objetivo: entrada.objetivo,
     plano_ativo_id: planoId,
-    criado_em,
   }
 
   return { usuario, plano, avisos }
