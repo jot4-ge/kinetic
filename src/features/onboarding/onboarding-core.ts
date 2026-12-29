@@ -218,11 +218,15 @@ export function comHorarioDeTreino(rotina: RotinaDesejada, agenda?: RotinaDeTrei
 //
 // Com `rotina` (ADR-0032), o Usuario guarda a desejada, e o Plano, a que o Motor
 // recebeu. Sem ela, o Plano sai do cronograma padrão e não ganha o campo.
+//
+// Com `agenda`, a Rotina de treino passa a ser ela (ADR-0033): no primeiro uso não
+// há Usuario de onde tirá-la. Sem ela, vale a de `atual`.
 export function construirUsuarioEPlano(
   entrada: EntradaCalculo & { nome: string },
   deps: DepsConstrucao,
   atual: Usuario | null = null,
   rotina?: RotinaDesejada,
+  agenda: RotinaDeTreino | undefined = atual?.rotina_treino,
 ): { usuario: Usuario; plano: PlanoAtivo; avisos: readonly AvisoDaGeracao[] } {
   const criado_em = deps.agora().toISOString() as ISOTimestamp
   const inicio = formatarISODate(deps.agora())
@@ -230,7 +234,7 @@ export function construirUsuarioEPlano(
 
   // Sem rotina, o Motor usa o cronograma padrão. Os avisos vão para a tela e não
   // são gravados (ADR-0029).
-  const informada = rotina && comHorarioDeTreino(rotina, atual?.rotina_treino)
+  const informada = rotina && comHorarioDeTreino(rotina, agenda)
   const { plano: conteudo, avisos } = gerarPlanoComAvisos(informada ? { ...entrada, rotina: informada } : entrada)
 
   const plano: PlanoAtivo = {
@@ -255,6 +259,7 @@ export function construirUsuarioEPlano(
     objetivo: entrada.objetivo,
     plano_ativo_id: planoId,
     ...(rotina && { rotina_informada: rotina }),
+    ...(agenda && { rotina_treino: agenda }),
   }
 
   return { usuario, plano, avisos }

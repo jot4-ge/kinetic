@@ -5,7 +5,7 @@
 
 import type {
   DiaDaSemana, FatorAtividade, LocalDeTreino, NivelDeExperiencia, ObjetivoDePlano, RefeicoesPorDia, RotinaDesejada,
-  RotinaDeTreino, TempoDeTreino,
+  RotinaDeTreino, TempoDeTreino, Usuario,
 } from "@/types"
 import { criarMolde } from "@/banco-opcoes"
 import { IDADE_MINIMA, MAIORIDADE } from "@/motor-geracao"
@@ -15,8 +15,8 @@ import { LOCAL_LABEL, NIVEL_LABEL, type LinhaDoResumo } from "@/features/rotina-
 import { validarHorario } from "@/features/semana/atividade-livre-core"
 import { definirTreinoNaRotina, treinoNaRotina } from "@/features/semana/rotina-core"
 import {
-  FATOR_LABEL, FORMULARIO_VAZIO, comHorarioDeTreino, validarFormulario,
-  type FormularioBruto,
+  FATOR_LABEL, FORMULARIO_VAZIO, comHorarioDeTreino, construirUsuarioEPlano, validarFormulario,
+  type DepsConstrucao, type FormularioBruto,
 } from "./onboarding-core"
 
 // ─── Rascunho ────────────────────────────────────────────────────────────────
@@ -263,4 +263,16 @@ export function horariosPropostos(r: Rascunho): readonly DiaProposto[] | null {
     dias: dias.length === 7 ? "Todos os dias" : abreviar(dias),
     refeicoes: slots.map(({ nome, horario }) => ({ nome, horario })),
   }))
+}
+
+// ─── Geração ─────────────────────────────────────────────────────────────────
+
+/** Usuario, Plano e avisos do rascunho completo. O primeiro uso sempre envia a
+ *  rotina ao Motor (ADR-0029, decisão 2). */
+export function gerarDoRascunho(r: Rascunho, deps: DepsConstrucao, atual: Usuario | null) {
+  const lido = validarFormulario(r.form)
+  if (!lido.ok) throw new Error("Onboarding: rascunho incompleto.")
+  return construirUsuarioEPlano(
+    lido.valor, deps, atual, rotinaDoRascunho(r, atual?.rotina_informada), agendaDoRascunho(r, atual?.rotina_treino),
+  )
 }

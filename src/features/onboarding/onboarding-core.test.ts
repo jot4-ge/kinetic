@@ -270,6 +270,22 @@ describe("construirUsuarioEPlano", () => {
       expect(plano).toMatchObject(gerarPlano({ ...entrada, rotina: recebida }))
     })
 
+    it("com a agenda nova (ADR-0033): grava a Rotina de treino, e o horário dela vai ao Motor", () => {
+      const agenda = { treinos: [{ dia_da_semana: "Quarta" as const, horario: "07:30", duracao_min: 45 }] }
+      for (const de of [null, atual(["Segunda"])]) {
+        const { usuario, plano } = construirUsuarioEPlano(entrada, deps, de, rotina, agenda)
+        expect(usuario.rotina_treino).toEqual(agenda)
+        expect(usuario.rotina_informada).toEqual(rotina)
+        expect(plano.rotina_informada).toEqual({ ...rotina, horario_treino: { Quarta: "07:30" } })
+      }
+    })
+
+    it("sem agenda nova, a Rotina de treino de quem já usa o app fica; o primeiro uso não ganha o campo", () => {
+      const antes = atual(["Segunda"])
+      expect(construirUsuarioEPlano(entrada, deps, antes, rotina).usuario.rotina_treino).toBe(antes.rotina_treino)
+      expect(construirUsuarioEPlano(entrada, deps, null, rotina).usuario).not.toHaveProperty("rotina_treino")
+    })
+
     it("sem nenhum horário de treino, o instantâneo não ganha o campo", () => {
       expect(construirUsuarioEPlano(entrada, deps, null, rotina).plano.rotina_informada).toEqual(rotina)
       expect(construirUsuarioEPlano(entrada, deps, null, rotina).plano.rotina_informada).not.toHaveProperty("horario_treino")

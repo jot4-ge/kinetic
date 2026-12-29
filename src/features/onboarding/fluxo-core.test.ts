@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest"
+import { parsePlano, parseUsuario } from "@/types"
+import type { DiaDaSemana, Usuario } from "@/types"
 import { criarMolde } from "@/banco-opcoes"
+import { compararRotinas } from "@/dominio/rotina-informada"
+import { formDaRotina } from "@/features/rotina-informada/rotina-informada-core"
 import {
-  PASSOS, RASCUNHO_INICIAL, agendaDoRascunho, avisaAvancado, avisaCutting, horariosPropostos, marcarDias,
+  PASSOS, RASCUNHO_INICIAL, agendaDoRascunho, avisaAvancado, avisaCutting, gerarDoRascunho, horariosPropostos, marcarDias,
   marcarSemTreino, marcarVariaPorDia, passoAnterior, passoSeguinte, posicaoDoPasso, primeiroPendente, resolverPasso,
   rotinaDoRascunho, type IdPasso, type Rascunho,
 } from "./fluxo-core"
@@ -13,6 +17,7 @@ const FORM = {
 const COMPLETO: Rascunho = {
   ...RASCUNHO_INICIAL, form: FORM, dias: ["Segunda", "Quarta"], experiencia: "intermediario", horarioTreino: "18:30",
 }
+const deps = { gerarId: () => "plano-1", agora: () => new Date(2026, 6, 29, 15) }
 const validar = (id: IdPasso, r: Rascunho) => PASSOS.find((p) => p.id === id)!.validar(r)
 const comForm = (parte: Partial<typeof FORM>): Rascunho => ({ ...COMPLETO, form: { ...FORM, ...parte } })
 
@@ -152,5 +157,51 @@ describe("horários propostos das refeições", () => {
     }])
     expect(horariosPropostos(COMPLETO)!.map((d) => d.dias)).toEqual(["Seg · Qua", "Dom · Ter · Qui · Sex · Sáb"])
     expect(horariosPropostos({ ...COMPLETO, dormir: "12:00" })).toBeNull()
+  })
+})
+
+describe("gerarDoRascunho", () => {
+  it("grava a desejada e a Rotina de treino no Usuario, o instantâneo no Plano, e nenhum aviso", () => {
+    const { usuario, plano, avisos } = gerarDoRascunho({ ...COMPLETO, form: { ...FORM, idade: "16" }, experiencia: "avancado" }, deps, null)
+    expect(() => parseUsuario(usuario)).not.toThrow()
+    expect(() => parsePlano(plano)).not.toThrow()
+    const rotina = {
+      dias_treino: ["Segunda", "Quarta"], refeicoes_por_dia: 4, acordar: "07:00", dormir: "23:00",
+      treino: { tempo_min: 60, experiencia: "avancado", local: "academia" },
+    }
+    expect(usuario).toMatchObject({ peso_kg: 76.5, idade: 16, objetivo: "Cutting", plano_ativo_id: plano.id })
+    expect(usuario.rotina_informada).toEqual(rotina)
+    expect(usuario.rotina_treino?.treinos).toHaveLength(2)
+    expect(plano.objetivo).toBe("Manutencao")
+    expect(plano.rotina_informada).toEqual({ ...rotina, horario_treino: { Segunda: "18:30", Quarta: "18:30" } })
+    expect(avisos.map((a) => a.tipo)).toEqual(expect.arrayContaining(["objetivo-ajustado", "treino-ajustado-idade"]))
+    for (const a of avisos) expect(JSON.stringify({ usuario, plano })).not.toContain(a.texto)
+  })
+
+  it("restrições e suplementos ficam ausentes, e o Perfil não oferece Plano novo em seguida", () => {
+    const { usuario, plano } = gerarDoRascunho(COMPLETO, deps, null)
+    for (const campo of ["restricoes", "suplementos", "refeicoes_livres"]) expect(usuario.rotina_informada).not.toHaveProperty(campo)
+    expect(compararRotinas(usuario.rotina_informada, plano.rotina_informada)).toEqual([])
+  })
+
+  it("Usuario sem Plano que já tinha restrições: elas continuam valendo", () => {
+    const antes: Usuario = {
+      ...gerarDoRascunho(COMPLETO, deps, null).usuario, plano_ativo_id: null,
+      rotina_informada: { ...rotinaDoRascunho(COMPLETO), restricoes: ["ovo"] },
+    }
+    expect(gerarDoRascunho(COMPLETO, deps, antes).plano.rotina_informada?.restricoes).toEqual(["ovo"])
+  })
+
+  it("zero e sete dias geram; zero sai sem sessões e sem os dados de treino", () => {
+    const zero = gerarDoRascunho(marcarSemTreino({ ...COMPLETO, experiencia: null }, true), deps, null)
+    expect(zero.plano.sessoes_treino).toEqual([])
+    expect(zero.usuario.rotina_informada).not.toHaveProperty("treino")
+    expect(formDaRotina(zero.usuario.rotina_informada!).dias).toEqual([])
+    const semana: DiaDaSemana[] = ["Domingo", "Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado"]
+    expect(gerarDoRascunho({ ...COMPLETO, dias: semana }, deps, null).avisos.map((a) => a.tipo)).toContain("treino-sem-descanso")
+  })
+
+  it("é determinístico: a revisão mostra o que será gravado", () => {
+    expect(gerarDoRascunho(COMPLETO, deps, null)).toEqual(gerarDoRascunho(COMPLETO, deps, null))
   })
 })
