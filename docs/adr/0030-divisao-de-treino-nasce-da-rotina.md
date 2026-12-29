@@ -1,6 +1,6 @@
 # A divisão de treino nasce da rotina informada
 
-> Status: proposta (28/12/2026). As decisões abaixo foram aprovadas pelo dono do projeto; o ADR passa a "aceita" quando a divisão estiver implementada. Estende o [ADR-0029](0029-molde-nasce-da-rotina-informada.md) (decisão 15). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0023](0023-atividade-livre-entidade-propria-fora-do-plano.md) e o [ADR-0024](0024-jiu-jitsu-unificado-na-atividade-livre.md). Pode revisar um trecho do [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md): ver "Pergunta aberta".
+> Status: aceita (29/12/2026), com as pendências listadas em "Depende de profissional de educação física". Estende o [ADR-0029](0029-molde-nasce-da-rotina-informada.md) (decisão 15). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Planos existentes não mudam), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (sem IA), o [ADR-0023](0023-atividade-livre-entidade-propria-fora-do-plano.md) e o [ADR-0024](0024-jiu-jitsu-unificado-na-atividade-livre.md). Um trecho do [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) foi revisado por causa dele, no [ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md).
 
 As sessões de treino são presas ao dia da semana (`SESSOES_SEMANA`), e o Motor só filtra as dos dias pedidos. Quem pede segunda, quarta e sexta recebe duas sessões, as duas de peito; quem pede sexta e domingo não recebe nenhuma, sem aviso. Das 127 combinações possíveis de dias, 96 deixam algum dia pedido sem sessão, 63 ficam sem quadríceps e só 12 saem completas. Hoje isso não aparece porque o onboarding não envia os dias, mas ele vai perguntar na fase 5.
 
@@ -113,7 +113,7 @@ O resultado é igual ao do intermediário na academia, que não mudou. A priorid
 - **4d:** em dois PRs. O primeiro é a curadoria, com casa com halteres. O segundo trata nas telas o dia sem exercícios (acima) e o exercício que o app não conhece (ADR-0031), e era **pré-requisito para o onboarding oferecer "casa"**.
 - **Oferecer Plano novo quando a rotina muda** (abaixo), em PR próprio, com ADR e aprovação separados: depois do 4d, junto da persistência de rotina, restrições e suplementos, e antes do onboarding da fase 5.
 
-**Mudar a rotina oferece um Plano novo (alternativa B escolhida, não implementada).** O ADR-0021 diz que "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo". Com a divisão gravada no Plano, mudar dias, tempo, experiência ou local não muda o treino. Esse trecho será revisado: a mudança **oferece** um Plano novo, reaproveitando a sugestão do [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (a que hoje aparece quando o peso diverge), **sem forçar**. Quem recusa fica com o Plano como está. Horário e duração de cada dia continuam mudando à vontade, como hoje. Entra no PR próprio citado acima, com capturas para validação visual do dono do projeto. Até lá, o ADR-0021 vale como está.
+**Mudar a rotina oferece um Plano novo (alternativa B, implementada pelo [ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)).** O ADR-0021 dizia que "dias, tempo e local podem mudar quando você quiser, sem criar um plano novo". Com a divisão gravada no Plano, mudar dias, tempo, experiência ou local não muda o treino. Esse trecho foi revisado: a mudança **oferece** um Plano novo, reaproveitando a sugestão do [ADR-0018](0018-progresso-de-peso-entidade-propria.md) (a que hoje aparece quando o peso diverge), **sem forçar**. Quem recusa fica com o Plano como está. Horário e duração de cada dia continuam mudando à vontade, como hoje.
 
 **As alternativas de interface.** Valem para dias, tempo por treino, experiência e local. Horário e duração de cada dia seguem fora disso.
 
@@ -148,6 +148,10 @@ Depois:
 - os tempos: descanso, aquecimento, troca, minutos por exercício e o teto de 8;
 - os limites para menores de 18 anos: nível, falha, carga e número de dias;
 - os limites para iniciantes;
+- como a pessoa decide se é iniciante, intermediária ou avançada: o texto de apoio do onboarding;
+- menores de 18 anos que escolhem 6 ou 7 dias, ou 75 min: hoje não há limite;
+- o padrão de 60 min, já marcado no onboarding;
+- o texto do aviso de sete dias;
 - a divisão por número de dias e a regra dos dias seguidos;
 - sete dias sem descanso, e a soma com lutas e corridas;
 - a ordem de prioridade dos exercícios em cada sessão, sobretudo a dos grupos pequenos (bíceps, tríceps, panturrilha e abdômen) em 30 e 45 min;
