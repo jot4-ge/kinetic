@@ -34,7 +34,7 @@ import { PersistenciaProvider } from "@/providers/persistencia"
 import App from "@/App"
 import { criarAdapterMemoria } from "./adapter-memoria"
 import {
-  montarSemente, semExercicios, type CenarioEras, type CenarioExercicio, type CenarioHoje, type CenarioObjetivo,
+  comRotinaInformada, montarSemente, semExercicios, type CenarioRotina, type CenarioEras, type CenarioExercicio, type CenarioHoje, type CenarioObjetivo,
   type CenarioPesos, type CenarioPlano, type CenarioSemana, type CenarioUso, type TreinoDaRotina,
 } from "./semente"
 
@@ -67,10 +67,16 @@ const nivel = params.get("nivel") as TreinoDaRotina["experiencia"] | null
 const treinoDaRotina = local || nivel
   ? { tempo_min: 60, experiencia: nivel ?? "intermediario", local: local ?? "academia" } as const
   : undefined
-const sementeCompleta = montarSemente(
+const sementeSemRotina = montarSemente(
   cenarioPesos, cenarioHoje, cenarioSemana, cenarioObjetivo, cenarioUso, cenarioPlano, cenarioEras, diasDaJornada, diasDeTreino,
   treinoDaRotina,
 )
+// ?rotina=igual|dias-e-tempo|restricoes|sem-instantaneo[&horario=fora] — Rotina
+// informada no Usuário e no Plano ativo (ADR-0032).
+const cenarioRotina = params.get("rotina") as CenarioRotina | null
+const sementeCompleta = cenarioRotina
+  ? comRotinaInformada(sementeSemRotina, cenarioRotina, cenarioObjetivo, params.get("horario") === "fora")
+  : sementeSemRotina
 // ?exercicio=ausente|ausente-todos — exercício do Plano que a store não tem.
 const cenarioExercicio = params.get("exercicio") as CenarioExercicio | null
 const sementeDoCenario = cenarioExercicio ? semExercicios(sementeCompleta, cenarioExercicio) : sementeCompleta

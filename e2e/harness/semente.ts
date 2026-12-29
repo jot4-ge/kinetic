@@ -18,7 +18,7 @@ import { diaDaSemanaDeISO, formatarISODate } from "@/utils/data"
 import type {
   Usuario, Plano, PlanoAtivo, RegistroDeAderencia, RegistroDePeso, DiaDaSemana,
   RegistroDeRefeicao, ISODate, ISOTimestamp, PlanoId, RegistroId, RegistroPesoId,
-  AtividadeLivre, AtividadeLivreId, RotinaDeTreino, TipoAtividadeLivre,
+  AtividadeLivre, AtividadeLivreId, RotinaDesejada, RotinaDeTreino, TipoAtividadeLivre,
 } from "@/types"
 import type { DadosSemente } from "./adapter-memoria"
 
@@ -481,6 +481,54 @@ export function montarSemente(
     pesos: montarPesos(cenarioPesos),
     atividades: cenarioSemana === "atividades" ? atividadesDoCenario() : [],
   }
+}
+
+// ?rotina=igual|dias-e-tempo|restricoes|sem-instantaneo — o Atleta tem Rotina
+// informada (ADR-0032). O Plano ativo saiu da rotina abaixo; "igual" é a mesma no
+// Usuário, "dias-e-tempo" e "restricoes" são o que mudou depois, e
+// "sem-instantaneo" deixa o Plano do cronograma padrão. &horario=fora põe o treino
+// de segunda às 05:00, antes de acordar. Omitido, ninguém tem rotina.
+export type CenarioRotina = "igual" | "dias-e-tempo" | "restricoes" | "sem-instantaneo"
+
+const ROTINA_DO_PLANO: RotinaDesejada = {
+  dias_treino: ["Segunda", "Quarta", "Sexta"],
+  refeicoes_por_dia: 5,
+  acordar: "07:00",
+  dormir: "23:00",
+  refeicoes_livres: [{ dia: "Sabado", refeicao: "almoco" }],
+  restricoes: ["lactose"],
+  suplementos: { whey: false, creatina: true },
+  treino: { tempo_min: 60, experiencia: "intermediario", local: "academia" },
+}
+
+const ROTINA_DESEJADA: Record<CenarioRotina, RotinaDesejada> = {
+  "igual": ROTINA_DO_PLANO,
+  "dias-e-tempo": {
+    ...ROTINA_DO_PLANO,
+    dias_treino: ["Segunda", "Terca", "Quinta", "Sexta"],
+    treino: { tempo_min: 45, experiencia: "intermediario", local: "academia" },
+  },
+  "restricoes": { ...ROTINA_DO_PLANO, restricoes: ["lactose", "ovo"] },
+  "sem-instantaneo": ROTINA_DO_PLANO,
+}
+
+export function comRotinaInformada(
+  dados: DadosSemente, cenario: CenarioRotina, objetivo?: CenarioObjetivo, horarioFora = false,
+): DadosSemente {
+  const usuario: Usuario = {
+    ...dados.usuario,
+    rotina_informada: ROTINA_DESEJADA[cenario],
+    ...(horarioFora && { rotina_treino: { treinos: [{ dia_da_semana: "Segunda", horario: "05:00", duracao_min: 60 }] } }),
+  }
+  if (cenario === "sem-instantaneo") return { ...dados, usuario }
+  // Gerado como o app gera: o instantâneo entra no Plano pela mesma função.
+  const { plano } = construirUsuarioEPlano(
+    entradaDoObjetivo(objetivo),
+    { gerarId: () => ID_ERA_ATIVA, agora: () => new Date(`${ERA_3_INICIO}T12:00:00`) },
+    dados.usuario,
+    ROTINA_DO_PLANO,
+  )
+  return { ...dados, usuario, planos: dados.planos.map((p) => (p.id === ID_ERA_ATIVA ? plano : p)) }
 }
 
 // ?exercicio=ausente|ausente-todos — a store não tem o último exercício do treino
