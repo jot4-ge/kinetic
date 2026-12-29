@@ -150,7 +150,7 @@ Depois:
 - sete dias sem descanso, e a soma com lutas e corridas;
 - a ordem de prioridade dos exercícios em cada sessão, sobretudo a dos grupos pequenos (bíceps, tríceps, panturrilha e abdômen) em 30 e 45 min;
 - séries e repetições iguais para todos os níveis e objetivos;
-- os nomes que prescrevem ou alegam ("carga máxima", "drop set", "superset", "saúde do manguito");
+- os nomes que prescrevem ("carga máxima", "drop set", "superset"). "Face pull (saúde do manguito)" virou "Face pull" no PR 4d;
 - quatro nomes que sugerem resultado ou ênfase, mantidos por ora: "Remada curvada (cotovelo para fora — foco V-taper)", "Crucifixo inverso (posterior 3D)", "Puxada frontal pegada larga (foco dorsais)" e "Pull-over com haltere (alongamento dorsal)".
 
 **Rejeitamos** o ABC para qualquer número de dias (sobra grupo com 1 ou 2 dias), estender a divisão atual (pernas só no quinto dia), calcular a divisão na leitura a partir da Rotina de treino (ela não guarda histórico, então mudar um dia mudaria o treino e a aderência de dias passados) e tirar um dia pedido sem avisar.

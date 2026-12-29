@@ -267,7 +267,7 @@ const crucifixo_inverso: Exercicio = {
 
 const face_pull: Exercicio = {
   id: eid("face-pull"),
-  nome: "Face pull (saúde do manguito)",
+  nome: "Face pull",
   grupos_musculares: ["Ombros"],
   series: 3,
   repeticao: { tipo: "Faixa", min: 15, max: 20 },

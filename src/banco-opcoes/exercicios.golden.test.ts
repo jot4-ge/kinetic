@@ -32,6 +32,10 @@ describe("ids e prescrição congelados", () => {
     expect(new Set(BANCO_EXERCICIOS.map(e => e.id)).size).toBe(BANCO_EXERCICIOS.length)
   })
 
+  it("nenhum nome alega saúde", () => {
+    expect(BANCO_EXERCICIOS.map(e => e.nome).filter(n => /sa[uú]de|manguito|les[aã]o|preven|postura/i.test(n))).toEqual([])
+  })
+
   it("aceita exercício novo e nome corrigido", () => {
     expect(problemas([...BANCO_EXERCICIOS, { ...BANCO_EXERCICIOS[0], id: "exercicio-novo" as ExercicioId }])).toEqual([])
     expect(problemas(comPrimeiro({ nome: "Nome corrigido" }))).toEqual([])
