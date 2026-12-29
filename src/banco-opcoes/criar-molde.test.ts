@@ -80,6 +80,15 @@ describe("criarMolde com rotina — slots e horários", () => {
     expect(agenda(rotina, "Segunda")).toEqual(agenda(rotina, "Terca"))
   })
 
+  it.each([4, 5, 6] as const)("treino 30 min depois de acordar, %i refeições: sem pré-treino, o lanche fica", n => {
+    const rotina: RotinaInformada = {
+      ...ROTINA, refeicoes_por_dia: n, acordar: "05:30", dormir: "22:00", horario_treino: { Segunda: "06:00" },
+    }
+    expect(agenda(rotina, "Segunda")[0]).toBe("cafe-da-manha 06:00")
+    expect(agenda(rotina, "Segunda")).toEqual(agenda(rotina, "Terca"))
+    expect(agenda(rotina, "Segunda").some(s => s.startsWith("lanche "))).toBe(true)
+  })
+
   it("sem horário de treino, o pré-treino fica onde estaria o lanche", () => {
     expect(agenda({ ...ROTINA, horario_treino: undefined }, "Segunda")[2]).toBe("pre-treino 16:15")
   })
@@ -159,6 +168,29 @@ describe("criarMolde com rotina — invariantes", () => {
       }
       expect(() => resolverMoldes(moldes)).not.toThrow()
     }
+  })
+
+  // Acordar × treino × refeições, com quem acorda à meia-noite e quem dorme depois dela.
+  it("nenhuma refeição antes de acordar nem depois de dormir; sem pré-treino, o dia é igual ao sem treino", () => {
+    const hora = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
+    const falhas: string[] = []
+    for (let acordar = 0; acordar < 1440; acordar += 55) for (const vigilia of [720, 960, 1200]) {
+      for (const refeicoes_por_dia of [3, 4, 5, 6] as const) for (let k = 0; k < vigilia; k += k < 120 ? 5 : 35) {
+        const rotina: RotinaInformada = {
+          dias_treino: ["Segunda"], refeicoes_por_dia, acordar: hora(acordar), dormir: hora(acordar + vigilia),
+          horario_treino: { Segunda: hora(acordar + k) },
+        }
+        const dia = agenda(rotina, "Segunda")
+        const dentro = dia.every(s => {
+          const [h, m] = s.split(" ")[1].split(":").map(Number)
+          return (h * 60 + m - acordar + 1440) % 1440 < vigilia
+        })
+        const comPre = dia.some(s => s.startsWith("pre-treino"))
+        const igual = dia.join() === agenda(rotina, "Terca").join()
+        if (!dentro || comPre === igual) falhas.push(`${rotina.acordar} treino ${hora(acordar + k)}: ${dia.join(", ")}`)
+      }
+    }
+    expect(falhas).toEqual([])
   })
 
   it("leva todas as Opções do tipo, na ordem do Banco, sem teto; as de restrição ficam fora", () => {
