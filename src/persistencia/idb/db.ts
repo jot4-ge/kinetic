@@ -1,6 +1,7 @@
 import { openDB, type IDBPDatabase, type DBSchema } from "idb"
 import type { Usuario, Plano, Exercicio, RegistroDeAderencia, RegistroDePeso, AtividadeLivre } from "@/types"
 import { BANCO_EXERCICIOS } from "@/banco-opcoes"
+import { sincronizarExercicios } from "./sincronizar-exercicios"
 
 export const DB_NAME    = "rotina-sync"
 // v3 (fase 4, ADR-0023): store atividades_livres. IndexedDB não volta de
@@ -51,18 +52,9 @@ interface RotinaDB extends DBSchema {
 
 export type RotinaIDB = IDBPDatabase<RotinaDB>
 
-// Populates exercicios from BANCO_EXERCICIOS when the store is empty.
-// "Empty = first launch" is safe because the Banco is curated and deterministic —
-// re-seeding always produces identical data. Usuarios and Planos are never seeded:
-// they only exist when the app actually creates them.
-async function seedIfNeeded(db: RotinaIDB): Promise<void> {
-  const count = await db.count("exercicios")
-  if (count > 0) return
-  const tx = db.transaction("exercicios", "readwrite")
-  await Promise.all([...BANCO_EXERCICIOS.map(e => tx.store.put(e)), tx.done])
-}
-
-export async function openDb(name = DB_NAME): Promise<RotinaIDB> {
+// Usuarios e Planos nunca são semeados: só existem quando o app os cria. O Banco de
+// exercícios é sincronizado a cada abertura (ADR-0031); `banco` só muda nos testes.
+export async function openDb(name = DB_NAME, banco: readonly Exercicio[] = BANCO_EXERCICIOS): Promise<RotinaIDB> {
   const db = await openDB<RotinaDB>(name, DB_VERSION, {
     // oldVersion guarda cada bloco: um banco existente na v1 só roda o bloco da
     // v2 (evita recriar stores já existentes, o que lançaria erro no IDB).
@@ -107,6 +99,6 @@ export async function openDb(name = DB_NAME): Promise<RotinaIDB> {
       db.close()
     },
   })
-  await seedIfNeeded(db)
+  await sincronizarExercicios(db, banco)
   return db
 }

@@ -327,9 +327,10 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
   uma refeição fica sem opção e regra de menores de 18 anos.
 - **4.** Divisão de treino por número de dias (ADR-0030), em cinco PRs: 4a (ADR,
   referência congelada e classificação dos exercícios), 4b (divisão por dias), 4c
-  (tempo, experiência, menores e avisos), sincronização do Banco de exercícios e
-  4d (curadoria e casa com halteres). Depois, em PR próprio com ADR, guardar rotina,
-  restrições e suplementos e oferecer Plano novo quando a rotina muda, antes da 5.
+  (tempo, experiência, menores e avisos), sincronização do Banco de exercícios
+  (ADR-0031) e 4d (curadoria e casa com halteres). Depois, em PR próprio com ADR,
+  guardar rotina, restrições e suplementos e oferecer Plano novo quando a rotina
+  muda, antes da 5.
 - **5.** Onboarding novo: perguntas, consentimento e campos opcionais. Depende
   de 3 e 4.
 - **6.** Revisão de nutricionista e de profissional de educação física. As duas
@@ -381,6 +382,10 @@ profissional de educação física"), e a revisão faz parte da fase 6.
   ficar sem exercício. O Hoje mostraria "Dia de treino" com "Treino do dia",
   "0 séries · 0 exercícios" e o subtítulo "Sem treino". As duas telas precisam de um
   texto próprio, a decidir. É pré-requisito para o onboarding oferecer "casa".
+- **Exercício que o app não conhece (PR 4d).** Quando o id do Plano não está na
+  store de exercícios, ele some da tela sem aviso (`painel-core.ts:258-259`). Pode
+  ocorrer com um backup de um app mais novo, até este app ser atualizado
+  (ADR-0031). O texto próprio entra no 4d, junto com o da sessão vazia.
 - **Exercícios de perna repetidos (PR 4d).** Com 4 dias ou mais, stiff romeno,
   cadeira extensora, mesa flexora e panturrilha em pé aparecem duas vezes na
   semana: a academia tem poucos exercícios de perna para o nível intermediário.
