@@ -27,5 +27,5 @@ O trecho "dias, tempo e local podem mudar quando você quiser, sem criar um plan
 
 > Mudar dias, tempo, experiência ou local oferece um Plano novo, sem forçar. Quem prefere manter fica com o Plano atual como está. Horário e duração de cada treino continuam mudando à vontade, sem Plano novo.
 
-- **A oferta entra no PR B do [ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md).** Até ela existir, o app não tem tela para mudar dias, tempo, experiência ou local, e nada é oferecido.
+- **A oferta fica no Perfil ([ADR-0032](0032-rotina-informada-gravada-e-oferta-de-plano-novo.md)).** O editor de dias, tempo, experiência e local só aparece para quem tem Rotina informada.
 - **Horário de treino:** `rotina_treino` continua sendo a única fonte. Quando há Rotina informada, o horário é juntado a ela na hora de gerar, e só assim o Motor o recebe. Sem Rotina informada, o Motor continua sem ler a Rotina de treino.

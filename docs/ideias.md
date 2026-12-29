@@ -341,18 +341,16 @@ Fases, cada uma com auditoria, aprovação e PR próprios:
 
 ---
 
-## Rotina informada: o que falta no PR B (ADR-0032)
+## Rotina informada: pendências da oferta de Plano novo (ADR-0032)
 
-O PR A guarda a rotina desejada no Usuário e o instantâneo no Plano, mas nenhuma tela
-os usa ainda. Falta:
+O editor, a pergunta ao salvar e o convite estão no Perfil, só para quem tem rotina
+informada. Falta:
 
-- comparar as duas rotinas, perguntar ao salvar uma mudança e mostrar o convite no
-  Perfil para quem mantém o Plano;
-- o editor da rotina no Perfil, só para quem já tem uma;
-- enviar a rotina ao gerar pelo formulário, que hoje usa o cronograma padrão;
-- conferir se o treino cai no período acordado antes de gerar, e dizer qual horário
-  ajustar: a Semana aceita qualquer um, e o Motor recusa;
-- citar as restrições alimentares no aviso do backup.
+- editar os horários das refeições: a rotina os guarda e a comparação os conta, mas
+  o editor não os mostra, só os preserva;
+- uma saída no formulário "Novo plano": ele não tem navegação nem botão para voltar
+  ao Perfil, e quem desiste depende do voltar do aparelho. Já era assim antes da
+  oferta, mas agora mais gente chega lá.
 
 ---
 

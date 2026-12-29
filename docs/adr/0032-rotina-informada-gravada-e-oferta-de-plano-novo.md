@@ -1,6 +1,6 @@
 # A rotina informada é gravada, e mudá-la oferece um Plano novo
 
-> Status: proposta (29/12/2026). As decisões abaixo foram aprovadas pelo dono do projeto; o ADR passa a "aceita" por decisão dele. Emenda o [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) (dias, tempo, experiência e local). Estende o [ADR-0029](0029-molde-nasce-da-rotina-informada.md) e o [ADR-0030](0030-divisao-de-treino-nasce-da-rotina.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Plano imutável), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (Motor determinístico) e o [ADR-0026](0026-backup-exportar-e-importar-json.md) (backup).
+> Status: aceita (29/12/2026). Emenda o [ADR-0021](0021-rotina-de-treino-fora-do-plano-imutavel.md) (dias, tempo, experiência e local). Estende o [ADR-0029](0029-molde-nasce-da-rotina-informada.md) e o [ADR-0030](0030-divisao-de-treino-nasce-da-rotina.md). Respeita o [ADR-0003](0003-plano-imutavel-registro-mutavel.md) (Plano imutável), o [ADR-0005](0005-motor-deterministico-sem-ia.md) (Motor determinístico) e o [ADR-0026](0026-backup-exportar-e-importar-json.md) (backup).
 
 O Motor aceita a rotina da pessoa (dias, tempo, nível, local, refeições, restrições e suplementos), mas o app não a guardava. Sem isso, o app não consegue gerar outro Plano com a mesma rotina nem perceber que ela mudou desde o Plano atual.
 
@@ -35,11 +35,21 @@ O Motor aceita a rotina da pessoa (dias, tempo, nível, local, refeições, rest
 | Backup novo em app antigo | Importa e funciona, mas a rotina some quando o app antigo salvar o Usuário ou arquivar o Plano. |
 | Valor inválido num campo conhecido | Recusa: "O backup está danificado ou incompleto." |
 
-**O que o PR B precisa fazer, além da pergunta e do convite:**
+**Como a diferença é calculada** (`compararRotinas`, em `src/dominio`):
 
-- **Conferir o período acordado antes de gerar.** A Semana aceita qualquer horário de treino, e o Motor recusa o que cai fora do período entre acordar e dormir. O app confere antes e diz qual horário ajustar.
-- **Citar as restrições no aviso do backup.** O arquivo é um JSON legível, sem senha: quem o tiver lê as restrições alimentares.
-- **Enviar a rotina ao gerar pelo Perfil.** Até lá, o formulário de gerar plano não a envia: o Plano sai do cronograma padrão e sem o instantâneo, e a rotina desejada continua no Usuário.
+- Formas equivalentes são iguais: a ordem dos dias e das restrições, lista vazia e campo ausente, treino ausente e 60 min, intermediário, academia, Refeição Livre sem refeição e no almoço.
+- **Suplementos ausentes equivalem aos dois ligados**, porque é assim que o Motor os trata (ADR-0029). Um teste garante que rotinas consideradas iguais geram o mesmo Plano.
+- Plano sem instantâneo, com rotina desejada, é um motivo próprio: "O plano atual foi feito sem a sua rotina."
+- Versão nova do Motor não é diferença.
+
+**Como a oferta funciona:**
+
+- **A mudança é gravada antes da pergunta.** Fechar o painel vale como "Manter o atual", que não grava nada.
+- **"Gerar plano novo" abre o formulário de sempre**, com o resumo da rotina, que vai para o Motor. O Plano atual só é arquivado na confirmação.
+- **O período acordado é conferido antes de gerar.** A Semana aceita qualquer horário de treino, e o Motor recusa o que cai fora do período entre acordar e dormir. O app diz qual treino ajustar.
+- **O convite é um só**, no cartão "Plano atual", com o motivo do peso (ADR-0018) e o da rotina.
+- **O aviso do backup cita as restrições** para quem tem rotina informada, no Usuário ou em algum Plano. O arquivo é um JSON legível, sem senha.
+- **"Casa sem equipamento" só aparece no editor para quem já a informou**, porque o Banco ainda não tem exercícios que bastem para ela (ADR-0030).
 
 **Consequências.**
 
